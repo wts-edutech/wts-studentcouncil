@@ -25,6 +25,31 @@ function getFreshCloudUrl(url) {
 }
 
 // ฟังก์ชันดึงและแปลง JSON จาก Cloud อย่างปลอดภัย โดยตัดโค้ด HTML/แบนเนอร์ส่วนเกินออกก่อน JSON.parse เสมอ
+function extractFirstValidJson(text) {
+  const s = String(text || '').trim();
+  const start = s.search(/[\{\[]/);
+  if (start === -1) return null;
+  let depth = 0, inStr = false, esc = false;
+  for (let i = start; i < s.length; i++) {
+    const ch = s[i];
+    if (esc) { esc = false; continue; }
+    if (inStr) {
+      if (ch === '\\') esc = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"') { inStr = true; continue; }
+    if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') {
+      depth--;
+      if (depth === 0) {
+        try { return JSON.parse(s.slice(start, i + 1)); } catch (e) { return null; }
+      }
+    }
+  }
+  return null;
+}
+
 async function fetchCleanJson(url, options = {}) {
   try {
     const res = await fetch(url, options);
@@ -40,13 +65,13 @@ async function fetchCleanJson(url, options = {}) {
     if (htmlIdx !== -1) {
       text = text.substring(0, htmlIdx).trim();
     }
-    const lastBrace = text.lastIndexOf('}');
-    const lastBracket = text.lastIndexOf(']');
-    const endIdx = Math.max(lastBrace, lastBracket);
-    if (endIdx !== -1 && endIdx < text.length - 1) {
-      text = text.substring(0, endIdx + 1).trim();
+    try {
+      return JSON.parse(text);
+    } catch (_) {
+      const recovered = extractFirstValidJson(text);
+      if (recovered !== null) return recovered;
+      throw _;
     }
-    return JSON.parse(text);
   } catch (err) {
     console.warn('fetchCleanJson parse error for', url, err);
     return null;
