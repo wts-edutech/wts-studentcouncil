@@ -1339,11 +1339,21 @@ const WDSDB = {
     }
     if (!storedColor || storedColor.includes('unsplash.com')) {
       localStorage.setItem(STORAGE_KEYS.COLOR, JSON.stringify([]));
-    } else if (storedColor.includes('COLOR-2570-00')) {
+    } else {
       try {
         const DEMO_COLOR_IDS = new Set(['COLOR-2570-001', 'COLOR-2570-002', 'COLOR-2570-003', 'COLOR-2570-004', 'COLOR-2570-005']);
-        const cleanedColor = (JSON.parse(storedColor) || []).filter(item => item && !DEMO_COLOR_IDS.has(item.id));
-        localStorage.setItem(STORAGE_KEYS.COLOR, JSON.stringify(cleanedColor));
+        let cleanedColor = (JSON.parse(storedColor) || []).filter(item => item && !DEMO_COLOR_IDS.has(item.id));
+        let changed = false;
+        cleanedColor.forEach(item => {
+          if (item && item.id === 'COLOR-2570-003-F0TU' && (item.colorId === 'euang' || (item.colorName && item.colorName.includes('แสด')))) {
+            item.colorId = 'nontri';
+            item.colorName = 'คณะสีนนทรี';
+            changed = true;
+          }
+        });
+        if (changed || cleanedColor.length !== (JSON.parse(storedColor) || []).length) {
+          localStorage.setItem(STORAGE_KEYS.COLOR, JSON.stringify(cleanedColor));
+        }
       } catch (e) {}
     }
   },
