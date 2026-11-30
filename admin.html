@@ -442,43 +442,18 @@
         </div>
 
         <div
-          class="bg-white border border-slate-300 rounded-lg p-3 sm:p-4 lg:p-5 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-slate-500 font-medium text-xs sm:text-sm flex items-center gap-1.5">
-                <span>ทีมประธานคณะสี (5 สี)</span>
-              </div>
-              <div class="text-xl sm:text-2xl lg:text-3xl font-bold text-amber-800 mt-1">
-                <span id="statColorTotal">0</span> <span class="text-xs sm:text-sm font-normal text-slate-500">ทีม</span>
-              </div>
+          class="bg-white border border-slate-300 rounded-lg p-3 sm:p-4 lg:p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-slate-500 font-medium text-xs sm:text-sm flex items-center gap-1.5">
+              <span>ทีมประธานคณะสี (5 สี)</span>
             </div>
-            <div
-              class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center text-base sm:text-lg lg:text-xl border border-amber-200 shrink-0">
-              <i class="fa-solid fa-flag"></i>
+            <div class="text-xl sm:text-2xl lg:text-3xl font-bold text-amber-800 mt-1">
+              <span id="statColorTotal">0</span> <span class="text-xs sm:text-sm font-normal text-slate-500">ทีม</span>
             </div>
           </div>
-          <!-- แถบยอดแยก 5 คณะสีจิ๋วในกล่องสถิติ -->
-          <div class="mt-2.5 pt-2 border-t border-slate-100 grid grid-cols-5 gap-1 text-center">
-            <div onclick="filterColorTable('anchan')" class="cursor-pointer bg-blue-50/90 hover:bg-blue-100 border border-blue-200 rounded p-1 transition" title="คณะสีอัญชัน (คลิกเพื่อดูรายชื่อ)">
-              <div class="text-[9px] sm:text-[10px] font-bold text-blue-900 truncate">อัญชัน</div>
-              <div class="text-xs sm:text-sm font-extrabold text-blue-800 mt-0.5"><span id="statColor_anchan">0</span></div>
-            </div>
-            <div onclick="filterColorTable('nontri')" class="cursor-pointer bg-amber-50/90 hover:bg-amber-100 border border-amber-200 rounded p-1 transition" title="คณะสีนนทรี (คลิกเพื่อดูรายชื่อ)">
-              <div class="text-[9px] sm:text-[10px] font-bold text-amber-900 truncate">นนทรี</div>
-              <div class="text-xs sm:text-sm font-extrabold text-amber-800 mt-0.5"><span id="statColor_nontri">0</span></div>
-            </div>
-            <div onclick="filterColorTable('parichat')" class="cursor-pointer bg-rose-50/90 hover:bg-rose-100 border border-rose-200 rounded p-1 transition" title="คณะปาริชาต (คลิกเพื่อดูรายชื่อ)">
-              <div class="text-[9px] sm:text-[10px] font-bold text-rose-900 truncate">ปาริชาต</div>
-              <div class="text-xs sm:text-sm font-extrabold text-rose-800 mt-0.5"><span id="statColor_parichat">0</span></div>
-            </div>
-            <div onclick="filterColorTable('euang')" class="cursor-pointer bg-orange-50/90 hover:bg-orange-100 border border-orange-200 rounded p-1 transition" title="คณะสีเอื้องช่อแสด (คลิกเพื่อดูรายชื่อ)">
-              <div class="text-[9px] sm:text-[10px] font-bold text-orange-900 truncate">ช่อแสด</div>
-              <div class="text-xs sm:text-sm font-extrabold text-orange-800 mt-0.5"><span id="statColor_euang">0</span></div>
-            </div>
-            <div onclick="filterColorTable('inthanin')" class="cursor-pointer bg-purple-50/90 hover:bg-purple-100 border border-purple-200 rounded p-1 transition" title="คณะสีอินทนิล (คลิกเพื่อดูรายชื่อ)">
-              <div class="text-[9px] sm:text-[10px] font-bold text-purple-900 truncate">อินทนิล</div>
-              <div class="text-xs sm:text-sm font-extrabold text-purple-800 mt-0.5"><span id="statColor_inthanin">0</span></div>
-            </div>
+          <div
+            class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center text-base sm:text-lg lg:text-xl border border-amber-200 shrink-0">
+            <i class="fa-solid fa-flag"></i>
           </div>
         </div>
 
