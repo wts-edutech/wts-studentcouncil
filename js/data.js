@@ -2297,6 +2297,8 @@ const WDSDB = {
 
   async updateStatus(type, id, newStatus, candidateNumber, notes, extra = {}) {
     this.init();
+    this._isMutatingApps = true;
+    this._lastAppMutationAt = Date.now();
     const key = type === 'council' ? STORAGE_KEYS.COUNCIL : STORAGE_KEYS.COLOR;
     const list = type === 'council' ? this.getCouncilList() : this.getColorList();
     const idx = list.findIndex(x => x.id === id);
@@ -2317,19 +2319,20 @@ const WDSDB = {
         notifyRealtimeSync('applications');
       }
 
-      // ซิงค์สถานะใหม่ขึ้นคลาวด์ทันที เพื่อให้อุปกรณ์อื่น (มือถือ) อัปเดตพร้อมกันทันที
-      if (CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
-        const url = type === 'council' ? CLOUD_SYNC.COUNCIL_URL : CLOUD_SYNC.COLOR_URL;
-        fetch(url, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(list)
-        }).then(r => {
-          if (r.ok) console.log(`WDSDB: ${type} status synced to Cloud!`);
-        }).catch(err => console.warn('WDSDB updateStatus Cloud Error:', err));
+      // ซิงค์สถานะใหม่ขึ้นคลาวด์ทันทีโดยใช้ pushApplicationsToCloud เพื่อป้องกันขนาดเกิน 413 และไม่ให้ sync ทับ
+      try {
+        if (CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
+          await this.pushApplicationsToCloud(type, list);
+        }
+      } catch (err) {
+        console.warn('WDSDB updateStatus Cloud Error:', err);
+      } finally {
+        this._isMutatingApps = false;
+        this._lastAppMutationAt = Date.now();
       }
       return true;
     }
+    this._isMutatingApps = false;
     return false;
   },
 

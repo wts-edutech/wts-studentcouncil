@@ -2240,7 +2240,33 @@
             </div>
           </div>
 
-
+          <!-- แถบตัวกรองเฉพาะคณะสี (แสดงเมื่อ activeTab === 'color') -->
+          <div id="colorHouseFilterBar" class="p-2.5 sm:p-3 bg-amber-50/70 border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-2 text-xs hidden">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-bold text-slate-700 mr-1"><i class="fa-solid fa-filter text-amber-700 mr-1"></i> กรองตามคณะสี:</span>
+              <button type="button" onclick="setColorFilter('all')" id="colorPill_all" class="color-filter-btn px-3 py-1 rounded-full font-bold text-xs bg-amber-800 text-white shadow-xs transition cursor-pointer">
+                ทุกคณะสี (<span id="pillColorCount_all">0</span>)
+              </button>
+              <button type="button" onclick="setColorFilter('anchan')" id="colorPill_anchan" class="color-filter-btn px-3 py-1 rounded-full font-medium text-xs bg-white text-blue-900 border border-blue-300 hover:bg-blue-50 transition cursor-pointer">
+                <span class="inline-block w-2 h-2 rounded-full bg-blue-600 mr-1"></span>อัญชัน (<span id="pillColorCount_anchan">0</span>)
+              </button>
+              <button type="button" onclick="setColorFilter('nontri')" id="colorPill_nontri" class="color-filter-btn px-3 py-1 rounded-full font-medium text-xs bg-white text-amber-900 border border-amber-300 hover:bg-amber-50 transition cursor-pointer">
+                <span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1"></span>นนทรี (<span id="pillColorCount_nontri">0</span>)
+              </button>
+              <button type="button" onclick="setColorFilter('parichat')" id="colorPill_parichat" class="color-filter-btn px-3 py-1 rounded-full font-medium text-xs bg-white text-rose-900 border border-rose-300 hover:bg-rose-50 transition cursor-pointer">
+                <span class="inline-block w-2 h-2 rounded-full bg-rose-600 mr-1"></span>ปาริชาต (<span id="pillColorCount_parichat">0</span>)
+              </button>
+              <button type="button" onclick="setColorFilter('euang')" id="colorPill_euang" class="color-filter-btn px-3 py-1 rounded-full font-medium text-xs bg-white text-orange-900 border border-orange-300 hover:bg-orange-50 transition cursor-pointer">
+                <span class="inline-block w-2 h-2 rounded-full bg-orange-500 mr-1"></span>เอื้องช่อแสด (<span id="pillColorCount_euang">0</span>)
+              </button>
+              <button type="button" onclick="setColorFilter('inthanin')" id="colorPill_inthanin" class="color-filter-btn px-3 py-1 rounded-full font-medium text-xs bg-white text-purple-900 border border-purple-300 hover:bg-purple-50 transition cursor-pointer">
+                <span class="inline-block w-2 h-2 rounded-full bg-purple-600 mr-1"></span>อินทนิล (<span id="pillColorCount_inthanin">0</span>)
+              </button>
+            </div>
+            <div id="currentColorActiveNotice" class="text-[11px] text-amber-900 font-semibold bg-white/90 px-2.5 py-1 rounded-md border border-amber-200">
+              กำลังแสดง: ทุกคณะสี
+            </div>
+          </div>
 
           <div class="overflow-x-auto p-4">
             <table class="gov-sys-table">
@@ -2687,18 +2713,7 @@
 
     function filterColorTable(key) {
       switchTab('color');
-      const searchInput = document.getElementById('adminTableSearch');
-      const colorNames = {
-        anchan: 'อัญชัน',
-        nontri: 'นนทรี',
-        parichat: 'ปาริชาต',
-        euang: 'เอื้องช่อแสด',
-        inthanin: 'อินทนิล'
-      };
-      if (searchInput && key && colorNames[key]) {
-        searchInput.value = colorNames[key];
-        renderTable();
-      }
+      setColorFilter(key);
       const regEl = document.getElementById('viewRegistries');
       if (regEl) {
         regEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2824,6 +2839,11 @@
 
       updateStatsDashboard();
 
+      const colorFilterBar = document.getElementById('colorHouseFilterBar');
+      if (colorFilterBar) {
+        if (tab === 'color') colorFilterBar.classList.remove('hidden');
+        else colorFilterBar.classList.add('hidden');
+      }
 
       if (tab === 'settings') {
         if (sBtn) sBtn.className = 'gov-tab-active px-3 sm:px-4 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap';
@@ -5706,6 +5726,9 @@
 
       let list = activeTab === 'council' ? WDSDB.getCouncilList() : WDSDB.getColorList();
 
+      if (activeTab === 'color' && currentColorHouseFilter && currentColorHouseFilter !== 'all') {
+        list = list.filter(item => getColorHouseKey(item) === currentColorHouseFilter);
+      }
 
       if (statusFilter !== 'all') {
         list = list.filter(item => item.status === statusFilter);
