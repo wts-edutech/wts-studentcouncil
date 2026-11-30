@@ -1132,14 +1132,14 @@ const DEFAULT_SITE_CONFIG = {
     },
     {
       id: 3,
-      headerText: 'สำหรับงานส่งเสริมกิจกรรมคณะสี',
+      headerText: '',
       hasStatusCheck: true,
       statusLabel: 'ผ่านคุณสมบัติ',
       signatureLabel: 'ลงชื่อ......................................................ผู้ตรวจรับ',
       signerType: 'custom',
       signerName: '',
-      positionText: 'หัวหน้ากลุ่มบริหารกิจการนักเรียน',
-      showDate: false,
+      positionText: 'คณะกรรมการการจัดการเลือกตั้ง',
+      showDate: true,
       dateText: ''
     }
   ],
