@@ -442,16 +442,43 @@
         </div>
 
         <div
-          class="bg-white border border-slate-300 rounded-lg p-3 sm:p-4 lg:p-5 shadow-sm flex items-center justify-between">
-          <div>
-            <div class="text-slate-500 font-medium text-xs sm:text-sm">ทีมประธานคณะสี (5 สี)</div>
-            <div class="text-xl sm:text-2xl lg:text-3xl font-bold text-amber-800 mt-1"><span
-                id="statColorTotal">0</span> <span class="text-xs sm:text-sm font-normal text-slate-500">ทีม</span>
+          class="bg-white border border-slate-300 rounded-lg p-3 sm:p-4 lg:p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-slate-500 font-medium text-xs sm:text-sm flex items-center gap-1.5">
+                <span>ทีมประธานคณะสี (5 สี)</span>
+              </div>
+              <div class="text-xl sm:text-2xl lg:text-3xl font-bold text-amber-800 mt-1">
+                <span id="statColorTotal">0</span> <span class="text-xs sm:text-sm font-normal text-slate-500">ทีม</span>
+              </div>
+            </div>
+            <div
+              class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center text-base sm:text-lg lg:text-xl border border-amber-200 shrink-0">
+              <i class="fa-solid fa-flag"></i>
             </div>
           </div>
-          <div
-            class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center text-base sm:text-lg lg:text-xl border border-amber-200">
-            <i class="fa-solid fa-flag"></i>
+          <!-- แถบยอดแยก 5 คณะสีจิ๋วในกล่องสถิติ -->
+          <div class="mt-2.5 pt-2 border-t border-slate-100 grid grid-cols-5 gap-1 text-center">
+            <div onclick="filterColorTable('anchan')" class="cursor-pointer bg-blue-50/90 hover:bg-blue-100 border border-blue-200 rounded p-1 transition" title="คณะสีอัญชัน (คลิกเพื่อดูรายชื่อ)">
+              <div class="text-[9px] sm:text-[10px] font-bold text-blue-900 truncate">อัญชัน</div>
+              <div class="text-xs sm:text-sm font-extrabold text-blue-800 mt-0.5"><span id="statColor_anchan">0</span></div>
+            </div>
+            <div onclick="filterColorTable('nontri')" class="cursor-pointer bg-amber-50/90 hover:bg-amber-100 border border-amber-200 rounded p-1 transition" title="คณะสีนนทรี (คลิกเพื่อดูรายชื่อ)">
+              <div class="text-[9px] sm:text-[10px] font-bold text-amber-900 truncate">นนทรี</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-800 mt-0.5"><span id="statColor_nontri">0</span></div>
+            </div>
+            <div onclick="filterColorTable('parichat')" class="cursor-pointer bg-rose-50/90 hover:bg-rose-100 border border-rose-200 rounded p-1 transition" title="คณะปาริชาต (คลิกเพื่อดูรายชื่อ)">
+              <div class="text-[9px] sm:text-[10px] font-bold text-rose-900 truncate">ปาริชาต</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-800 mt-0.5"><span id="statColor_parichat">0</span></div>
+            </div>
+            <div onclick="filterColorTable('euang')" class="cursor-pointer bg-orange-50/90 hover:bg-orange-100 border border-orange-200 rounded p-1 transition" title="คณะสีเอื้องช่อแสด (คลิกเพื่อดูรายชื่อ)">
+              <div class="text-[9px] sm:text-[10px] font-bold text-orange-900 truncate">ช่อแสด</div>
+              <div class="text-xs sm:text-sm font-extrabold text-orange-800 mt-0.5"><span id="statColor_euang">0</span></div>
+            </div>
+            <div onclick="filterColorTable('inthanin')" class="cursor-pointer bg-purple-50/90 hover:bg-purple-100 border border-purple-200 rounded p-1 transition" title="คณะสีอินทนิล (คลิกเพื่อดูรายชื่อ)">
+              <div class="text-[9px] sm:text-[10px] font-bold text-purple-900 truncate">อินทนิล</div>
+              <div class="text-xs sm:text-sm font-extrabold text-purple-800 mt-0.5"><span id="statColor_inthanin">0</span></div>
+            </div>
           </div>
         </div>
 
@@ -482,6 +509,93 @@
             <i class="fa-solid fa-clock"></i>
           </div>
         </div>
+      </div>
+
+      <!-- แผงสรุปยอดผู้สมัครแยกแต่ละคณะสี (5 สี) แบบเต็มแถว -->
+      <div class="bg-white border border-slate-300 rounded-lg p-3 sm:p-4 shadow-sm mt-3">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-2 mb-2.5 border-b border-slate-200 gap-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+            <span class="font-bold text-slate-800 text-xs sm:text-sm">ยอดผู้สมัครแยกตามคณะสี (5 สี)</span>
+            <span class="text-[11px] text-slate-500 hidden sm:inline">• คลิกที่การ์ดคณะสีเพื่อเปิดดูรายชื่อผู้สมัครในตารางได้ทันที</span>
+          </div>
+          <div class="text-xs font-semibold text-slate-600">
+            รวมผู้สมัครคณะสีทั้งหมด: <strong class="text-amber-800 text-sm font-bold" id="statColorTotalDetail">0</strong> ทีม
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3">
+          <!-- 1. อัญชัน -->
+          <div onclick="filterColorTable('anchan')" class="cursor-pointer group p-2.5 rounded-lg border border-blue-200 bg-blue-50/70 hover:bg-blue-100 hover:border-blue-400 transition flex items-center justify-between shadow-2xs">
+            <div class="flex items-center space-x-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-blue-600 border border-white shadow-xs shrink-0"></span>
+              <div>
+                <div class="font-bold text-blue-950 text-xs sm:text-sm group-hover:text-blue-700">คณะสีอัญชัน</div>
+                <div class="text-[10px] text-blue-600 font-medium">สีน้ำเงิน</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-base sm:text-lg font-extrabold text-blue-900"><span id="statDetail_anchan">0</span> <span class="text-[10px] font-normal text-slate-500">ทีม</span></div>
+            </div>
+          </div>
+
+          <!-- 2. นนทรี -->
+          <div onclick="filterColorTable('nontri')" class="cursor-pointer group p-2.5 rounded-lg border border-amber-200 bg-amber-50/70 hover:bg-amber-100 hover:border-amber-400 transition flex items-center justify-between shadow-2xs">
+            <div class="flex items-center space-x-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-amber-400 border border-white shadow-xs shrink-0"></span>
+              <div>
+                <div class="font-bold text-amber-950 text-xs sm:text-sm group-hover:text-amber-700">คณะสีนนทรี</div>
+                <div class="text-[10px] text-amber-600 font-medium">สีเหลือง</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-base sm:text-lg font-extrabold text-amber-900"><span id="statDetail_nontri">0</span> <span class="text-[10px] font-normal text-slate-500">ทีม</span></div>
+            </div>
+          </div>
+
+          <!-- 3. ปาริชาต -->
+          <div onclick="filterColorTable('parichat')" class="cursor-pointer group p-2.5 rounded-lg border border-rose-200 bg-rose-50/70 hover:bg-rose-100 hover:border-rose-400 transition flex items-center justify-between shadow-2xs">
+            <div class="flex items-center space-x-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-rose-600 border border-white shadow-xs shrink-0"></span>
+              <div>
+                <div class="font-bold text-rose-950 text-xs sm:text-sm group-hover:text-rose-700">คณะปาริชาต</div>
+                <div class="text-[10px] text-rose-600 font-medium">สีแดง</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-base sm:text-lg font-extrabold text-rose-900"><span id="statDetail_parichat">0</span> <span class="text-[10px] font-normal text-slate-500">ทีม</span></div>
+            </div>
+          </div>
+
+          <!-- 4. เอื้องช่อแสด -->
+          <div onclick="filterColorTable('euang')" class="cursor-pointer group p-2.5 rounded-lg border border-orange-200 bg-orange-50/70 hover:bg-orange-100 hover:border-orange-400 transition flex items-center justify-between shadow-2xs">
+            <div class="flex items-center space-x-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-orange-500 border border-white shadow-xs shrink-0"></span>
+              <div>
+                <div class="font-bold text-orange-950 text-xs sm:text-sm group-hover:text-orange-700">คณะสีเอื้องช่อแสด</div>
+                <div class="text-[10px] text-orange-600 font-medium">สีแสด</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-base sm:text-lg font-extrabold text-orange-900"><span id="statDetail_euang">0</span> <span class="text-[10px] font-normal text-slate-500">ทีม</span></div>
+            </div>
+          </div>
+
+          <!-- 5. อินทนิล -->
+          <div onclick="filterColorTable('inthanin')" class="cursor-pointer group p-2.5 rounded-lg border border-purple-200 bg-purple-50/70 hover:bg-purple-100 hover:border-purple-400 transition flex items-center justify-between col-span-2 sm:col-span-1 shadow-2xs">
+            <div class="flex items-center space-x-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-purple-600 border border-white shadow-xs shrink-0"></span>
+              <div>
+                <div class="font-bold text-purple-950 text-xs sm:text-sm group-hover:text-purple-700">คณะสีอินทนิล</div>
+                <div class="text-[10px] text-purple-600 font-medium">สีม่วง</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-base sm:text-lg font-extrabold text-purple-900"><span id="statDetail_inthanin">0</span> <span class="text-[10px] font-normal text-slate-500">ทีม</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
       </div>
     </div>
 
@@ -2065,15 +2179,25 @@
                 </button>
               </div>
 
-              <div class="bg-amber-50 border border-amber-200 rounded-lg p-3.5 flex items-center justify-between">
-                <div>
-                  <div class="text-slate-600 text-xs">ทีมประธานคณะสี (5 สี)</div>
-                  <div class="text-xl font-bold text-amber-900 mt-0.5"><span id="applyMgrStatColor">0</span> ทีม</div>
+              <div class="bg-amber-50 border border-amber-200 rounded-lg p-3.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-slate-600 text-xs">ทีมประธานคณะสี (5 สี)</div>
+                    <div class="text-xl font-bold text-amber-900 mt-0.5"><span id="applyMgrStatColor">0</span> ทีม</div>
+                  </div>
+                  <button type="button" onclick="switchTab('color')"
+                    class="gov-btn bg-amber-700 hover:bg-amber-800 text-white text-[11px] py-1 px-2.5">
+                    ดูรายชื่อ <i class="fa-solid fa-arrow-right ml-1"></i>
+                  </button>
                 </div>
-                <button type="button" onclick="switchTab('color')"
-                  class="gov-btn bg-amber-700 hover:bg-amber-800 text-white text-[11px] py-1 px-2.5">
-                  ดูรายชื่อ <i class="fa-solid fa-arrow-right ml-1"></i>
-                </button>
+                <!-- ยอดแยกแต่ละสีในแท็บจัดการ -->
+                <div class="mt-2 pt-2 border-t border-amber-200/80 grid grid-cols-5 gap-1 text-center text-[10px]">
+                  <div class="bg-white/80 rounded px-1 py-0.5 border border-amber-200/60"><div class="text-blue-900 font-bold truncate">อัญชัน</div><div id="applyMgr_anchan" class="font-extrabold text-blue-800">0</div></div>
+                  <div class="bg-white/80 rounded px-1 py-0.5 border border-amber-200/60"><div class="text-amber-900 font-bold truncate">นนทรี</div><div id="applyMgr_nontri" class="font-extrabold text-amber-800">0</div></div>
+                  <div class="bg-white/80 rounded px-1 py-0.5 border border-amber-200/60"><div class="text-rose-900 font-bold truncate">ปาริชาต</div><div id="applyMgr_parichat" class="font-extrabold text-rose-800">0</div></div>
+                  <div class="bg-white/80 rounded px-1 py-0.5 border border-amber-200/60"><div class="text-orange-900 font-bold truncate">ช่อแสด</div><div id="applyMgr_euang" class="font-extrabold text-orange-800">0</div></div>
+                  <div class="bg-white/80 rounded px-1 py-0.5 border border-amber-200/60"><div class="text-purple-900 font-bold truncate">อินทนิล</div><div id="applyMgr_inthanin" class="font-extrabold text-purple-800">0</div></div>
+                </div>
               </div>
 
               <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3.5 flex items-center justify-between">
@@ -2139,6 +2263,34 @@
                 <option value="approved">ผ่านคุณสมบัติ (อนุมัติ)</option>
                 <option value="rejected">เอกสารไม่ครบ / ต้องแก้ไข</option>
               </select>
+            </div>
+          </div>
+
+          <!-- แถบตัวกรองเฉพาะคณะสี (แสดงเมื่อ activeTab === 'color') -->
+          <div id="colorHouseFilterBar" class="p-2.5 sm:p-3 bg-amber-50/70 border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-2 text-xs hidden">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-bold text-slate-700 mr-1"><i class="fa-solid fa-filter text-amber-700 mr-1"></i> กรองตามคณะสี:</span>
+              <button type="button" onclick="setColorFilter('all')" id="colorPill_all" class="color-filter-btn px-3 py-1 rounded-full font-bold text-xs bg-amber-800 text-white shadow-xs transition cursor-pointer">
+                ทุกคณะสี (<span id="pillColorCount_all">0</span>)
+              </button>
+              <button type="button" onclick="setColorFilter('anchan')" id="colorPill_anchan" class="color-filter-btn px-3 py-1 rounded-full font-medium text-xs bg-white text-blue-900 border border-blue-300 hover:bg-blue-50 transition cursor-pointer">
+                <span class="inline-block w-2 h-2 rounded-full bg-blue-600 mr-1"></span>อัญชัน (<span id="pillColorCount_anchan">0</span>)
+              </button>
+              <button type="button" onclick="setColorFilter('nontri')" id="colorPill_nontri" class="color-filter-btn px-3 py-1 rounded-full font-medium text-xs bg-white text-amber-900 border border-amber-300 hover:bg-amber-50 transition cursor-pointer">
+                <span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1"></span>นนทรี (<span id="pillColorCount_nontri">0</span>)
+              </button>
+              <button type="button" onclick="setColorFilter('parichat')" id="colorPill_parichat" class="color-filter-btn px-3 py-1 rounded-full font-medium text-xs bg-white text-rose-900 border border-rose-300 hover:bg-rose-50 transition cursor-pointer">
+                <span class="inline-block w-2 h-2 rounded-full bg-rose-600 mr-1"></span>ปาริชาต (<span id="pillColorCount_parichat">0</span>)
+              </button>
+              <button type="button" onclick="setColorFilter('euang')" id="colorPill_euang" class="color-filter-btn px-3 py-1 rounded-full font-medium text-xs bg-white text-orange-900 border border-orange-300 hover:bg-orange-50 transition cursor-pointer">
+                <span class="inline-block w-2 h-2 rounded-full bg-orange-500 mr-1"></span>เอื้องช่อแสด (<span id="pillColorCount_euang">0</span>)
+              </button>
+              <button type="button" onclick="setColorFilter('inthanin')" id="colorPill_inthanin" class="color-filter-btn px-3 py-1 rounded-full font-medium text-xs bg-white text-purple-900 border border-purple-300 hover:bg-purple-50 transition cursor-pointer">
+                <span class="inline-block w-2 h-2 rounded-full bg-purple-600 mr-1"></span>อินทนิล (<span id="pillColorCount_inthanin">0</span>)
+              </button>
+            </div>
+            <div id="currentColorActiveNotice" class="text-[11px] text-amber-900 font-semibold bg-white/90 px-2.5 py-1 rounded-md border border-amber-200">
+              กำลังแสดง: ทุกคณะสี
             </div>
           </div>
 
@@ -2542,9 +2694,61 @@
       }
     }
 
+    let currentColorHouseFilter = 'all';
+
+    function getColorHouseKey(app) {
+      if (!app) return 'other';
+      const raw = `${app.colorId || ''} ${app.colorName || ''}`.toLowerCase();
+      if (raw.includes('anchan') || raw.includes('อัญชัน')) return 'anchan';
+      if (raw.includes('nontri') || raw.includes('นนทรี')) return 'nontri';
+      if (raw.includes('parichat') || raw.includes('ปาริชาต')) return 'parichat';
+      if (raw.includes('euang') || raw.includes('เอื้องช่อแสด') || raw.includes('แสด')) return 'euang';
+      if (raw.includes('inthanin') || raw.includes('อินทนิล')) return 'inthanin';
+      return 'other';
+    }
+
+    function setColorFilter(key) {
+      currentColorHouseFilter = key;
+      const colorNames = {
+        all: 'ทุกคณะสี',
+        anchan: 'คณะสีอัญชัน (สีน้ำเงิน)',
+        nontri: 'คณะสีนนทรี (สีเหลือง)',
+        parichat: 'คณะปาริชาต (สีแดง)',
+        euang: 'คณะสีเอื้องช่อแสด (สีแสด)',
+        inthanin: 'คณะสีอินทนิล (สีม่วง)'
+      };
+      const notice = document.getElementById('currentColorActiveNotice');
+      if (notice) {
+        notice.innerText = `กำลังแสดง: ${colorNames[key] || 'ทุกคณะสี'}`;
+      }
+
+      document.querySelectorAll('.color-filter-btn').forEach(btn => {
+        btn.className = 'color-filter-btn px-3 py-1 rounded-full font-medium text-xs bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition shadow-2xs cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`colorPill_${key}`);
+      if (activeBtn) {
+        if (key === 'all') activeBtn.className = 'color-filter-btn px-3 py-1 rounded-full font-bold text-xs bg-amber-800 text-white shadow-xs transition cursor-pointer';
+        else if (key === 'anchan') activeBtn.className = 'color-filter-btn px-3 py-1 rounded-full font-bold text-xs bg-blue-700 text-white shadow-xs transition cursor-pointer';
+        else if (key === 'nontri') activeBtn.className = 'color-filter-btn px-3 py-1 rounded-full font-bold text-xs bg-amber-500 text-white shadow-xs transition cursor-pointer';
+        else if (key === 'parichat') activeBtn.className = 'color-filter-btn px-3 py-1 rounded-full font-bold text-xs bg-rose-700 text-white shadow-xs transition cursor-pointer';
+        else if (key === 'euang') activeBtn.className = 'color-filter-btn px-3 py-1 rounded-full font-bold text-xs bg-orange-600 text-white shadow-xs transition cursor-pointer';
+        else if (key === 'inthanin') activeBtn.className = 'color-filter-btn px-3 py-1 rounded-full font-bold text-xs bg-purple-700 text-white shadow-xs transition cursor-pointer';
+      }
+      if (typeof renderTable === 'function') renderTable();
+    }
+
+    function filterColorTable(key) {
+      switchTab('color');
+      setColorFilter(key);
+      const regEl = document.getElementById('viewRegistries');
+      if (regEl) {
+        regEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
     function updateStatsDashboard() {
-      const councils = WDSDB.getCouncilList();
-      const colors = WDSDB.getColorList();
+      const councils = (typeof WDSDB !== 'undefined' && WDSDB.getCouncilList) ? WDSDB.getCouncilList() : [];
+      const colors = (typeof WDSDB !== 'undefined' && WDSDB.getColorList) ? WDSDB.getColorList() : [];
       const allApps = [...councils, ...colors];
 
       const approvedCount = allApps.filter(a => a.status === 'approved').length;
@@ -2552,13 +2756,47 @@
 
       const elCouncil = document.getElementById('statCouncilTotal');
       const elColor = document.getElementById('statColorTotal');
+      const elColorDetail = document.getElementById('statColorTotalDetail');
       const elApproved = document.getElementById('statApprovedTotal');
       const elPending = document.getElementById('statPendingTotal');
 
       if (elCouncil) elCouncil.innerText = councils.length;
       if (elColor) elColor.innerText = colors.length;
+      if (elColorDetail) elColorDetail.innerText = colors.length;
       if (elApproved) elApproved.innerText = approvedCount;
       if (elPending) elPending.innerText = pendingCount;
+
+      // นับยอดแยกราย 5 คณะสี
+      const colorCounts = {
+        anchan: 0,
+        nontri: 0,
+        parichat: 0,
+        euang: 0,
+        inthanin: 0
+      };
+
+      colors.forEach(app => {
+        const k = getColorHouseKey(app);
+        if (colorCounts[k] !== undefined) {
+          colorCounts[k]++;
+        }
+      });
+
+      const keys = ['anchan', 'nontri', 'parichat', 'euang', 'inthanin'];
+      keys.forEach(k => {
+        const c = colorCounts[k];
+        const elMini = document.getElementById(`statColor_${k}`);
+        if (elMini) elMini.innerText = c;
+        const elDetail = document.getElementById(`statDetail_${k}`);
+        if (elDetail) elDetail.innerText = c;
+        const elPill = document.getElementById(`pillColorCount_${k}`);
+        if (elPill) elPill.innerText = c;
+        const elApplyMgr = document.getElementById(`applyMgr_${k}`);
+        if (elApplyMgr) elApplyMgr.innerText = c;
+      });
+
+      const elPillAll = document.getElementById('pillColorCount_all');
+      if (elPillAll) elPillAll.innerText = colors.length;
     }
 
     async function triggerManualCloudSync() {
@@ -2626,6 +2864,12 @@
       if (pBtn) pBtn.className = 'gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap';
 
       updateStatsDashboard();
+
+      const colorFilterBar = document.getElementById('colorHouseFilterBar');
+      if (colorFilterBar) {
+        if (tab === 'color') colorFilterBar.classList.remove('hidden');
+        else colorFilterBar.classList.add('hidden');
+      }
 
       if (tab === 'settings') {
         if (sBtn) sBtn.className = 'gov-tab-active px-3 sm:px-4 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap';
@@ -5508,6 +5752,10 @@
 
       let list = activeTab === 'council' ? WDSDB.getCouncilList() : WDSDB.getColorList();
 
+      if (activeTab === 'color' && currentColorHouseFilter && currentColorHouseFilter !== 'all') {
+        list = list.filter(item => getColorHouseKey(item) === currentColorHouseFilter);
+      }
+
       if (statusFilter !== 'all') {
         list = list.filter(item => item.status === statusFilter);
       }
@@ -5550,13 +5798,27 @@
 
         const candidateNum = item.candidateNumber ? `<span class="font-bold text-blue-900 bg-blue-100 px-2 py-0.5 rounded border border-blue-200">เบอร์ ${item.candidateNumber}</span>` : '<span class="text-slate-400">-</span>';
 
+        let colorHouseBadge = '';
+        if (activeTab === 'color') {
+          const cKey = getColorHouseKey(item);
+          let badgeClass = 'bg-amber-100 text-amber-900 border-amber-300';
+          let dotColor = 'bg-amber-500';
+          if (cKey === 'anchan') { badgeClass = 'bg-blue-100 text-blue-900 border-blue-300'; dotColor = 'bg-blue-600'; }
+          else if (cKey === 'nontri') { badgeClass = 'bg-amber-100 text-amber-900 border-amber-300'; dotColor = 'bg-amber-400'; }
+          else if (cKey === 'parichat') { badgeClass = 'bg-rose-100 text-rose-900 border-rose-300'; dotColor = 'bg-rose-600'; }
+          else if (cKey === 'euang') { badgeClass = 'bg-orange-100 text-orange-900 border-orange-300'; dotColor = 'bg-orange-500'; }
+          else if (cKey === 'inthanin') { badgeClass = 'bg-purple-100 text-purple-900 border-purple-300'; dotColor = 'bg-purple-600'; }
+
+          colorHouseBadge = `<span class="inline-flex items-center text-[11px] px-2 py-0.5 rounded-full border font-bold mr-1.5 ${badgeClass}"><span class="w-2 h-2 rounded-full ${dotColor} mr-1"></span>${item.colorName || 'คณะสี'}</span>`;
+        }
+
         return `
           <tr>
             <td class="text-center font-bold">${idx + 1}</td>
             <td class="text-center">${candidateNum}</td>
             <td class="font-mono font-semibold text-slate-700 text-center">${item.id}</td>
             <td>
-              ${activeTab === 'color' ? `<span class="text-[11px] px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded mr-1 font-bold">${item.colorName}</span>` : ''}
+              ${colorHouseBadge}
               <strong>${item.partyName}</strong>
             </td>
             <td>${leaderName}</td>
