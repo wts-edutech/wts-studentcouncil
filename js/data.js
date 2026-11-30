@@ -1804,6 +1804,23 @@ const WDSDB = {
 
       if (isCloudNewer) {
         const merged = { ...DEFAULT_SITE_CONFIG, ...remote };
+        if (Array.isArray(merged.colorSignatures)) {
+          merged.colorSignatures = merged.colorSignatures.map(sig => {
+            if (sig && typeof sig.signatureLabel === 'string' && sig.signatureLabel.includes('ครูที่ปรึกษาคณะสี')) {
+              return {
+                ...sig,
+                signatureLabel: sig.signatureLabel.replace('ครูที่ปรึกษาคณะสี', 'ครูที่ปรึกษาพรรค')
+              };
+            }
+            return sig;
+          });
+        }
+        if (Array.isArray(merged.rulesColorList)) {
+          merged.rulesColorList = merged.rulesColorList.map(s => String(s || '').replace('ครูที่ปรึกษาคณะสี', 'ครูที่ปรึกษาพรรค'));
+        }
+        if (Array.isArray(merged.manualColorItems)) {
+          merged.manualColorItems = merged.manualColorItems.map(s => String(s || '').replace('ครูที่ปรึกษาคณะสี', 'ครูที่ปรึกษาพรรค'));
+        }
         if (Array.isArray(merged.councilPositions) && merged.councilPositions.length > 0) {
           COUNCIL_POSITIONS = merged.councilPositions;
         }
