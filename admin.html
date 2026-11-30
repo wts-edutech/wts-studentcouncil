@@ -2225,8 +2225,14 @@
             class="p-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
             <div class="flex items-center space-x-2 w-full sm:w-auto flex-grow max-w-lg">
               <span class="text-slate-600 font-semibold whitespace-nowrap">ค้นหาข้อมูล:</span>
-              <input type="text" id="adminTableSearch" oninput="renderTable()"
-                placeholder="พิมพ์ชื่อพรรค, ชื่อผู้สมัคร, เลขประจำตัว..." class="gov-input flex-grow">
+              <div class="relative flex-grow flex items-center">
+                <input type="text" id="adminTableSearch" oninput="renderTable()"
+                  placeholder="พิมพ์ชื่อพรรค, ชื่อคณะสี, ชื่อผู้สมัคร, เลขประจำตัว..." class="gov-input w-full pr-7">
+                <button type="button" onclick="document.getElementById('adminTableSearch').value=''; renderTable();"
+                  title="ล้างคำค้นหา" class="absolute right-2 text-slate-400 hover:text-slate-700 text-xs px-1">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
             </div>
 
             <div class="flex items-center space-x-2 w-full sm:w-auto">
@@ -2712,6 +2718,10 @@
     }
 
     function filterColorTable(key) {
+      const searchEl = document.getElementById('adminTableSearch');
+      if (searchEl) searchEl.value = '';
+      const statusEl = document.getElementById('statusFilter');
+      if (statusEl) statusEl.value = 'all';
       switchTab('color');
       setColorFilter(key);
       const regEl = document.getElementById('viewRegistries');
@@ -2841,8 +2851,13 @@
 
       const colorFilterBar = document.getElementById('colorHouseFilterBar');
       if (colorFilterBar) {
-        if (tab === 'color') colorFilterBar.classList.remove('hidden');
-        else colorFilterBar.classList.add('hidden');
+        if (tab === 'color') {
+          colorFilterBar.classList.remove('hidden');
+          colorFilterBar.style.display = 'flex';
+        } else {
+          colorFilterBar.classList.add('hidden');
+          colorFilterBar.style.display = 'none';
+        }
       }
 
       if (tab === 'settings') {
@@ -5736,10 +5751,10 @@
 
       if (q) {
         list = list.filter(item => {
-          const pName = (item.partyName || item.colorName || '').toLowerCase();
+          const pName = `${item.partyName || ''} ${item.colorName || ''}`.toLowerCase();
           const leaderName = activeTab === 'council' ? (item.members?.president?.fullname || '').toLowerCase() : (item.leader?.fullname || '').toLowerCase();
           const sid = activeTab === 'council' ? (item.members?.president?.studentId || '') : (item.leader?.studentId || '');
-          const id = item.id.toLowerCase();
+          const id = (item.id || '').toLowerCase();
           return pName.includes(q) || leaderName.includes(q) || sid.includes(q) || id.includes(q);
         });
       }
