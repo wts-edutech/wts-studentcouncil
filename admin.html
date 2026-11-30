@@ -2824,11 +2824,6 @@
 
       updateStatsDashboard();
 
-      const colorFilterBar = document.getElementById('colorHouseFilterBar');
-      if (colorFilterBar) {
-        if (tab === 'color') colorFilterBar.classList.remove('hidden');
-        else colorFilterBar.classList.add('hidden');
-      }
 
       if (tab === 'settings') {
         if (sBtn) sBtn.className = 'gov-tab-active px-3 sm:px-4 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap';
