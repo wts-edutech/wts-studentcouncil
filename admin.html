@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Custom CSS -->
   <link rel="stylesheet" href="css/style.css?v=257102">
-  <script src="js/data.js?v=257121"></script>
-  <script src="js/app.js?v=257121"></script>
+  <script src="js/data.js?v=257122"></script>
+  <script src="js/app.js?v=257122"></script>
   <script>
     function doDirectLogin() {
       try {
@@ -2926,7 +2926,7 @@
       document.getElementById('cfg_colorAgreementYear').value = cfg.colorAgreementYear || '';
       document.getElementById('cfg_regPeriod').value = cfg.regPeriod || '';
       const cdInputEl = document.getElementById('cfg_countdownDeadline');
-      if (cdInputEl) cdInputEl.value = (cfg.countdownDeadline || '2026-12-02T23:59').slice(0, 16);
+      if (cdInputEl) cdInputEl.value = (cfg.countdownDeadline || '2026-12-02T16:00').slice(0, 16);
       const announceInputEl = document.getElementById('cfg_announcementText');
       if (announceInputEl) announceInputEl.value = cfg.announcementText || '';
       document.getElementById('cfg_minBehaviorScore').value = cfg.minBehaviorScore || 80;
@@ -5634,7 +5634,7 @@
           councilAgreementYear: getTrimmed('cfg_councilAgreementYear'),
           colorAgreementYear: getTrimmed('cfg_colorAgreementYear'),
           regPeriod: getTrimmed('cfg_regPeriod'),
-          countdownDeadline: getTrimmed('cfg_countdownDeadline') || (currentCfg.countdownDeadline || '2026-12-02T23:59'),
+          countdownDeadline: getTrimmed('cfg_countdownDeadline') || (currentCfg.countdownDeadline || '2026-12-02T16:00'),
           announcementText: document.getElementById('cfg_announcementText')
             ? getTrimmed('cfg_announcementText')
             : (currentCfg.announcementText || ''),

@@ -988,7 +988,7 @@ const DEFAULT_SITE_CONFIG = {
   councilAgreementYear: '2568',
   colorAgreementYear: '2567',
   regPeriod: '16 - 30 พฤศจิกายน 2569',
-  countdownDeadline: '2026-12-02T23:59',
+  countdownDeadline: '2026-12-02T16:00',
   announcementText: 'เปิดรับสมัครเลือกตั้งประธานสภานักเรียน และประธานคณะสี ประจำปีการศึกษา 2570 ตั้งแต่วันที่ 16 - 30 พฤศจิกายน 2569',
   minBehaviorScore: 70,
   minGpaPresident: 2.80,

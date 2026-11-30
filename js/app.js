@@ -1275,16 +1275,16 @@ function initHomeLiveStatsAndCountdown() {
       const mm = String(dateObj.getMinutes()).padStart(2, '0');
       return `สิ้นสุด ${d} ${m} ${y} เวลา ${hh}:${mm} น.`;
     } catch (e) {
-      return 'สิ้นสุด 2 ธันวาคม 2569 เวลา 23:59 น.';
+      return 'สิ้นสุด 2 ธันวาคม 2569 เวลา 16:00 น.';
     }
   };
 
   const getTargetDeadlineMs = () => {
     const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
-    const raw = (cfg && cfg.countdownDeadline) ? String(cfg.countdownDeadline).trim() : '2026-12-02T23:59';
+    const raw = (cfg && cfg.countdownDeadline) ? String(cfg.countdownDeadline).trim() : '2026-12-02T16:00';
     const normalized = raw.includes('+') || raw.endsWith('Z')
       ? raw
-      : (raw.length === 16 ? `${raw}:59+07:00` : `${raw}+07:00`);
+      : (raw.length === 16 ? `${raw}:00+07:00` : `${raw}+07:00`);
     const parsed = new Date(normalized);
     const ms = parsed.getTime();
     if (!isNaN(ms)) {
@@ -1292,7 +1292,7 @@ function initHomeLiveStatsAndCountdown() {
       if (targetTxtEl) targetTxtEl.textContent = formatThaiDeadlineText(parsed);
       return ms;
     }
-    return new Date('2026-12-02T23:59:59+07:00').getTime();
+    return new Date('2026-12-02T16:00:00+07:00').getTime();
   };
 
   const tick = () => {
