@@ -6003,6 +6003,21 @@
             </div>
           </div>
 
+          ${activeTab === 'color' ? `
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">
+                <i class="fa-solid fa-flag text-amber-600 mr-1"></i> สังกัดคณะสี <span class="text-xs font-normal text-slate-500">(สามารถแก้ไขได้หากนักเรียนเลือกสีผิดตอนสมัคร)</span>
+              </label>
+              <select id="modalColorSelect" class="gov-select w-full font-bold">
+                <option value="anchan" ${(item.colorId === 'anchan' || (item.colorName && item.colorName.includes('อัญชัน'))) ? 'selected' : ''}>🔵 คณะสีอัญชัน (สีน้ำเงิน)</option>
+                <option value="nontri" ${(item.colorId === 'nontri' || (item.colorName && item.colorName.includes('นนทรี'))) ? 'selected' : ''}>🟡 คณะสีนนทรี (สีเหลือง)</option>
+                <option value="parichat" ${(item.colorId === 'parichat' || (item.colorName && item.colorName.includes('ปาริชาต'))) ? 'selected' : ''}>🔴 คณะปาริชาต (สีแดง)</option>
+                <option value="euang" ${(item.colorId === 'euang' || (item.colorName && item.colorName.includes('เอื้องช่อแสด'))) ? 'selected' : ''}>🟠 คณะสีเอื้องช่อแสด (สีแสด)</option>
+                <option value="inthanin" ${(item.colorId === 'inthanin' || (item.colorName && item.colorName.includes('อินทนิล'))) ? 'selected' : ''}>🟣 คณะสีอินทนิล (สีม่วง)</option>
+              </select>
+            </div>
+          ` : ''}
+
           <div>
             <label class="block font-semibold text-slate-700 mb-1">บันทึกความเห็น / ข้อสั่งการของคณะกรรมการผู้ตรวจรับ</label>
             <textarea id="modalNotes" rows="2" placeholder="ระบุสิ่งที่ต้องแก้ไขเพิ่มเติม หรือบันทึกการอนุมัติ..." class="gov-input w-full">${item.notes || ''}</textarea>
@@ -6052,7 +6067,23 @@
       const candidateNumber = document.getElementById('modalCandidateNumber').value.trim();
       const notes = document.getElementById('modalNotes').value.trim();
 
-      await WDSDB.updateStatus(activeTab, id, status, candidateNumber, notes);
+      const extra = {};
+      if (activeTab === 'color') {
+        const colorSel = document.getElementById('modalColorSelect');
+        if (colorSel) {
+          const colorMap = {
+            anchan: 'คณะสีอัญชัน',
+            nontri: 'คณะสีนนทรี',
+            parichat: 'คณะปาริชาต',
+            euang: 'คณะสีเอื้องช่อแสด',
+            inthanin: 'คณะสีอินทนิล'
+          };
+          extra.colorId = colorSel.value;
+          extra.colorName = colorMap[colorSel.value] || 'คณะสี';
+        }
+      }
+
+      await WDSDB.updateStatus(activeTab, id, status, candidateNumber, notes, extra);
       closeReviewModal();
       renderTable();
       updateStatsDashboard();

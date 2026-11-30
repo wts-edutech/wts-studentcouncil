@@ -2285,7 +2285,7 @@ const WDSDB = {
     return results;
   },
 
-  async updateStatus(type, id, newStatus, candidateNumber, notes) {
+  async updateStatus(type, id, newStatus, candidateNumber, notes, extra = {}) {
     this.init();
     const key = type === 'council' ? STORAGE_KEYS.COUNCIL : STORAGE_KEYS.COLOR;
     const list = type === 'council' ? this.getCouncilList() : this.getColorList();
@@ -2294,6 +2294,10 @@ const WDSDB = {
       list[idx].status = newStatus;
       if (candidateNumber !== undefined) list[idx].candidateNumber = candidateNumber;
       if (notes !== undefined) list[idx].notes = notes;
+      if (type === 'color' && extra && extra.colorId) {
+        list[idx].colorId = extra.colorId;
+        if (extra.colorName) list[idx].colorName = extra.colorName;
+      }
       list[idx].reviewedAt = new Date().toLocaleDateString('th-TH');
       localStorage.setItem(key, JSON.stringify(list));
       if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
