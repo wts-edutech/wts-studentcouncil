@@ -68,13 +68,13 @@
   </div>
 
   <!-- แถบแจ้งเตือนหากใบสมัครยังไม่มีรูปถ่าย (ซ่อนเมื่อกดพิมพ์) -->
-  <div id="missingPhotosNotice" class="no-print hidden max-w-4xl mx-auto mb-3 bg-amber-50 border-2 border-amber-300 text-amber-900 px-4 py-2.5 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs shadow-xs">
+  <div id="missingPhotosNotice" class="no-print hidden max-w-4xl mx-auto mb-3 bg-amber-50 border-2 border-amber-400 text-amber-950 px-4 py-3 rounded-lg flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
     <div class="flex items-center gap-2">
-      <i class="fa-solid fa-circle-exclamation text-amber-600 text-base"></i>
-      <span id="missingPhotosNoticeText" class="font-semibold">พบผู้สมัครที่ยังไม่ได้แนบรูปถ่ายในใบสมัครนี้</span>
+      <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base"></i>
+      <span id="missingPhotosNoticeText" class="font-bold">พบผู้สมัครที่ยังไม่ได้แนบรูปถ่ายในใบสมัครนี้</span>
     </div>
-    <button type="button" onclick="openEditPhotosModal()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded font-bold transition inline-flex items-center cursor-pointer">
-      <i class="fa-solid fa-upload mr-1.5"></i> แนบ/อัปเดตรูปถ่ายทันที
+    <button type="button" onclick="openEditPhotosModal()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md font-bold transition inline-flex items-center cursor-pointer shadow-xs">
+      <i class="fa-solid fa-camera mr-1.5"></i> คลิกที่นี่เพื่อแนบ/อัปเดตรูปถ่าย
     </button>
   </div>
 
@@ -151,7 +151,7 @@
       const noticeText = document.getElementById('missingPhotosNoticeText');
       if (!data || currentIsBlank) {
         if (editBtn) { editBtn.classList.add('hidden'); editBtn.classList.remove('flex'); }
-        if (notice) notice.classList.add('hidden');
+        if (notice) { notice.classList.add('hidden'); notice.classList.remove('flex'); }
         return;
       }
       if (editBtn) {
@@ -176,11 +176,13 @@
       if (notice) {
         if (missingCount > 0) {
           if (noticeText) {
-            noticeText.textContent = `ใบสมัครนี้ยังขาดรูปถ่ายผู้สมัครจำนวน ${missingCount} คน — สามารถกดปุ่มด้านขวาเพื่อแนบรูปถ่ายเพิ่มเติมให้แสดงบนใบสมัคร A4 ได้ทันที`;
+            noticeText.textContent = `ใบสมัครพรรค "${data.partyName || ''}" ยังไม่มีไฟล์รูปถ่ายในระบบจำนวน ${missingCount} คน (เนื่องจากส่งก่อนอัปเดตเซิร์ฟเวอร์รูป) — กรุณากดปุ่มสีเขียวเพื่อแนบรูปถ่าย หรือพิมพ์ไปติดรูปถ่ายจริงขนาด 1.5 นิ้ว`;
           }
           notice.classList.remove('hidden');
+          notice.classList.add('flex');
         } else {
           notice.classList.add('hidden');
+          notice.classList.remove('flex');
         }
       }
 
@@ -383,8 +385,10 @@
 
         <!-- Leader Photo & Info Highlights -->
         <div class="flex gap-4 p-2 bg-slate-50 border border-black mb-3">
-          <div class="photo-box border border-black flex-shrink-0 bg-white overflow-hidden flex items-center justify-center" style="width: 2.8cm; height: 3.5cm;">
-            ${presPhotoUrl ? `<img src="${escapeHTML(presPhotoUrl)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" alt=""><div style="display:none" class="text-[10px] p-2 text-center text-slate-500">ติดรูปถ่าย 1.5 นิ้ว<br>(สวมชุดนักเรียน)</div>` : '<div class="text-[10px] p-2 text-center text-slate-500">ติดรูปถ่าย 1.5 นิ้ว<br>(สวมชุดนักเรียน)</div>'}
+          <div onclick="${isFilled ? 'openEditPhotosModal()' : ''}" title="${isFilled ? 'คลิกเพื่อแนบหรือเปลี่ยนรูปถ่าย' : ''}" class="photo-box border border-black flex-shrink-0 bg-white overflow-hidden flex flex-col items-center justify-center ${isFilled ? 'cursor-pointer hover:border-emerald-600' : ''}" style="width: 2.8cm; height: 3.5cm;">
+            ${presPhotoUrl
+              ? `<img src="${escapeHTML(presPhotoUrl)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt=""><div style="display:none" class="text-[10px] p-2 text-center text-slate-500 flex-col items-center justify-center">ติดรูปถ่าย 1.5 นิ้ว<br>(สวมชุดนักเรียน)</div>`
+              : `<div class="text-[10px] p-1.5 text-center text-slate-500 leading-snug">ติดรูปถ่าย 1.5 นิ้ว<br>(สวมชุดนักเรียน)${isFilled ? '<div class="no-print mt-1.5 px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[9px] font-bold">+ คลิกแนบรูป</div>' : ''}</div>`}
           </div>
           <div class="flex-grow text-xs space-y-1">
             <div class="font-bold text-sm text-[#16325c] border-b border-slate-300 pb-1">
@@ -475,19 +479,17 @@
         `;
       }
       let photoUrl = getValidStudentPhotoSrc(mem.photo);
-      if (!photoUrl) {
-        if (posKey === 'president' || num === 1 || (mem.fullname && appData?.leader?.fullname && mem.fullname.trim() === appData.leader.fullname.trim())) {
-          photoUrl = getValidStudentPhotoSrc(appData?.leader?.photo) || THAI_STUDENT_MALE_PHOTO;
-        } else {
-          photoUrl = (num % 2 === 1) ? THAI_STUDENT_MALE_PHOTO : THAI_STUDENT_FEMALE_PHOTO;
-        }
+      if (!photoUrl && (posKey === 'president' || num === 1 || (mem.fullname && appData?.leader?.fullname && mem.fullname.trim() === appData.leader.fullname.trim()))) {
+        photoUrl = getValidStudentPhotoSrc(appData?.leader?.photo);
       }
       return `
         <tr>
           <td class="text-center font-bold">${num}</td>
           <td class="text-center p-0.5">
-            <div class="w-12 h-16 border border-black mx-auto overflow-hidden bg-white flex items-center justify-center">
-              <img src="${photoUrl}" class="w-full h-full object-cover" onerror="this.src='${THAI_STUDENT_MALE_PHOTO}'" alt="">
+            <div onclick="openEditPhotosModal()" title="คลิกเพื่อแนบหรือเปลี่ยนรูปถ่าย" class="w-12 h-16 border border-black mx-auto overflow-hidden bg-white flex flex-col items-center justify-center cursor-pointer hover:border-emerald-600">
+              ${photoUrl
+                ? `<img src="${escapeHTML(photoUrl)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt=""><div style="display:none" class="text-[8.5px] text-slate-400 text-center leading-tight p-0.5 flex-col items-center">ติดรูป<br>1.5"</div>`
+                : `<div class="text-[8.5px] text-slate-400 text-center leading-tight p-0.5">ติดรูป<br>1.5"<div class="no-print mt-1 px-1 py-0.5 bg-emerald-600 text-white rounded text-[8px] font-bold">+แนบรูป</div></div>`}
             </div>
           </td>
           <td><strong>${title}</strong></td>
@@ -572,8 +574,10 @@
 
         <!-- Leader Photo & Details -->
         <div class="flex gap-4 p-2.5 bg-slate-50 border border-black mb-3">
-          <div class="photo-box border border-black flex-shrink-0 bg-white overflow-hidden flex items-center justify-center" style="width: 2.8cm; height: 3.5cm;">
-            ${getValidStudentPhotoSrc(leader.photo) ? `<img src="${escapeHTML(getValidStudentPhotoSrc(leader.photo))}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" alt=""><div style="display:none" class="text-[10px] p-2 text-center text-slate-500">ติดรูปถ่าย 1.5 นิ้ว<br>(สวมชุดนักเรียน)</div>` : '<div class="text-[10px] p-2 text-center text-slate-500">ติดรูปถ่าย 1.5 นิ้ว<br>(สวมชุดนักเรียน)</div>'}
+          <div onclick="${isFilled ? 'openEditPhotosModal()' : ''}" title="${isFilled ? 'คลิกเพื่อแนบหรือเปลี่ยนรูปถ่าย' : ''}" class="photo-box border border-black flex-shrink-0 bg-white overflow-hidden flex flex-col items-center justify-center ${isFilled ? 'cursor-pointer hover:border-emerald-600' : ''}" style="width: 2.8cm; height: 3.5cm;">
+            ${getValidStudentPhotoSrc(leader.photo)
+              ? `<img src="${escapeHTML(getValidStudentPhotoSrc(leader.photo))}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt=""><div style="display:none" class="text-[10px] p-2 text-center text-slate-500 flex-col items-center justify-center">ติดรูปถ่าย 1.5 นิ้ว<br>(สวมชุดนักเรียน)</div>`
+              : `<div class="text-[10px] p-1.5 text-center text-slate-500 leading-snug">ติดรูปถ่าย 1.5 นิ้ว<br>(สวมชุดนักเรียน)${isFilled ? '<div class="no-print mt-1.5 px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[9px] font-bold">+ คลิกแนบรูป</div>' : ''}</div>`}
           </div>
           <div class="flex-grow text-xs space-y-1">
             <div class="font-bold text-sm text-slate-900 border-b border-slate-300 pb-1">
@@ -656,13 +660,15 @@
       }
 
       return members.map((mem, idx) => {
-        const photoUrl = getValidStudentPhotoSrc(mem.photo) || ((idx % 2 === 0) ? THAI_STUDENT_FEMALE_PHOTO : THAI_STUDENT_MALE_PHOTO);
+        const photoUrl = getValidStudentPhotoSrc(mem.photo);
         return `
         <tr>
           <td class="text-center font-bold">${idx + 1}</td>
           <td class="text-center p-0.5">
-            <div class="w-12 h-16 border border-black mx-auto overflow-hidden bg-white flex items-center justify-center">
-              <img src="${photoUrl}" class="w-full h-full object-cover" onerror="this.src='${THAI_STUDENT_MALE_PHOTO}'" alt="">
+            <div onclick="openEditPhotosModal()" title="คลิกเพื่อแนบหรือเปลี่ยนรูปถ่าย" class="w-12 h-16 border border-black mx-auto overflow-hidden bg-white flex flex-col items-center justify-center cursor-pointer hover:border-emerald-600">
+              ${photoUrl
+                ? `<img src="${escapeHTML(photoUrl)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt=""><div style="display:none" class="text-[8.5px] text-slate-400 text-center leading-tight p-0.5 flex-col items-center">ติดรูป<br>1.5"</div>`
+                : `<div class="text-[8.5px] text-slate-400 text-center leading-tight p-0.5">ติดรูป<br>1.5"<div class="no-print mt-1 px-1 py-0.5 bg-emerald-600 text-white rounded text-[8px] font-bold">+แนบรูป</div></div>`}
             </div>
           </td>
           <td>${mem.fullname}</td>
@@ -969,9 +975,13 @@
       renderApplication(); 
       initNavBackButton();
     });
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       initNavBackButton();
-      renderApplication();
+      await renderApplication();
+      if (typeof WDSDB !== 'undefined' && typeof WDSDB.syncApplicationsFromCloud === 'function') {
+        await WDSDB.syncApplicationsFromCloud();
+        await renderApplication();
+      }
     });
   </script>
 </body>
