@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Custom CSS -->
   <link rel="stylesheet" href="css/style.css?v=257102">
-  <script src="js/data.js?v=257124"></script>
-  <script src="js/app.js?v=257124"></script>
+  <script src="js/data.js?v=257200"></script>
+  <script src="js/app.js?v=257200"></script>
   <script>
     function doDirectLogin() {
       try {
@@ -4201,10 +4201,11 @@
           }
         }
         currentDocuments[idx].actionType = 'custom_file';
-        currentDocuments[idx].fileData = ref;
+        const isHttpRef = /^https?:\/\//i.test(ref);
+        currentDocuments[idx].fileData = isHttpRef ? '' : ref;
         currentDocuments[idx].cloudBinRef = ref.startsWith('cloudbins:') ? ref : '';
         // ล้าง fileUrl เดิมที่เป็น assets/documents/... ทันที เพื่อให้หน้าเว็บใช้ไฟล์ใหม่ที่อัปโหลด 100%
-        currentDocuments[idx].fileUrl = ref.startsWith('cloudbins:') ? ref : '';
+        currentDocuments[idx].fileUrl = (isHttpRef || ref.startsWith('cloudbins:')) ? ref : '';
         currentDocuments[idx].fileName = file.name;
         currentDocuments[idx].fileSize = sizeLabel;
         renderDocumentsAdminTable();
@@ -4748,14 +4749,16 @@
 
       // 1) อัปโหลดขึ้น Cloud Media Bin ส่วนตัวทันที (รูปละ ~70 KB ไม่จำกัดจำนวนรูปในเว็บ!)
       if (typeof uploadPrImageToCloudBin === 'function') {
-        const upRes = await uploadPrImageToCloudBin(compressed);
-        if (upRes && upRes.ok && upRes.uri) {
+        const upRes = await uploadPrImageToCloudBin(compressed, 'pr', 'pr-banner');
+        if (upRes && upRes.ok && (upRes.url || upRes.uri)) {
+          const finalUrl = upRes.url || upRes.uri;
+          const isDirectHttp = /^https?:\/\//i.test(finalUrl) && !finalUrl.includes('extendsclass.com');
           return {
             ok: true,
             item: {
               id: `pr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-              cloudBinUrl: upRes.uri,
-              src: '',
+              cloudBinUrl: isDirectHttp ? '' : finalUrl,
+              src: isDirectHttp ? finalUrl : '',
               caption: '',
               approxSize: formatFileSize(compressed.length * 0.75),
               isLink: false
@@ -5452,9 +5455,14 @@
         let finalHeroRef = '';
 
         if (typeof uploadPrImageToCloudBin === 'function' && hdData) {
-          const upRes = await uploadPrImageToCloudBin(hdData);
-          if (upRes && upRes.ok && upRes.id) {
-            finalHeroRef = `cloudbin:${upRes.id}`;
+          const upRes = await uploadPrImageToCloudBin(hdData, 'banners', 'hero-banner');
+          if (upRes && upRes.ok) {
+            const u = upRes.url || upRes.uri || '';
+            if (/^https?:\/\//i.test(u) && !u.includes('extendsclass.com')) {
+              finalHeroRef = u;
+            } else if (upRes.id) {
+              finalHeroRef = `cloudbin:${upRes.id}`;
+            }
           }
         }
         // Fallback กรณีอัปโหลด Bin แยกไม่สำเร็จ ให้ย่อพอดี Config หลัก
@@ -5833,6 +5841,43 @@
       }).join('');
     }
 
+    function cleanAdminStudentPhoto(raw) {
+      if (!raw || typeof raw !== 'string') return '';
+      const s = raw.trim();
+      if (!s || s.startsWith('cloudbin:') || s.startsWith('data:image/svg+xml')) return '';
+      if (/^https?:\/\//i.test(s) || s.startsWith('data:image/')) return s;
+      return '';
+    }
+
+    async function handleAdminInlinePhotoChange(input, appId, slotKey) {
+      if (!input || !input.files || !input.files[0]) return;
+      const file = input.files[0];
+      showToast('⏳ กำลังอัปโหลดรูปถ่ายผู้สมัคร...', 'info');
+      try {
+        const compressed = (typeof compressStudentPhotoFile === 'function')
+          ? await compressStudentPhotoFile(file)
+          : '';
+        input.value = '';
+        if (!compressed) {
+          showToast('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้ กรุณาใช้ JPG หรือ PNG', 'error');
+          return;
+        }
+        const payload = slotKey === '__leader__'
+          ? { leaderPhoto: compressed }
+          : { memberPhotos: { [slotKey]: compressed } };
+        const res = await WDSDB.updateApplicationPhotos(activeTab, appId, payload);
+        if (res && res.ok) {
+          showToast('✅ อัปเดตรูปถ่ายผู้สมัครเรียบร้อยแล้ว', 'success');
+          openReviewModal(appId);
+          if (typeof renderTable === 'function') renderTable();
+        } else {
+          showToast((res && res.error) || 'อัปเดตรูปถ่ายไม่สำเร็จ', 'error');
+        }
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาด: ' + (err.message || err), 'error');
+      }
+    }
+
     function openReviewModal(id) {
       const item = WDSDB.getById(activeTab, id);
       if (!item) return;
@@ -5859,10 +5904,11 @@
         });
         const rows = displayList.map((entry, i) => {
           const m = entry.m || {};
-          let photoUrl = m.photo;
+          let photoUrl = cleanAdminStudentPhoto(m.photo);
+          const hasRealPhoto = Boolean(photoUrl);
           if (!photoUrl) {
             if (entry.key === 'president' || i === 0 || (m.fullname && leader?.fullname && m.fullname.trim() === leader.fullname.trim())) {
-              photoUrl = leader?.photo || THAI_STUDENT_MALE_PHOTO;
+              photoUrl = cleanAdminStudentPhoto(leader?.photo) || THAI_STUDENT_MALE_PHOTO;
             } else {
               photoUrl = (i % 2 === 0) ? THAI_STUDENT_MALE_PHOTO : THAI_STUDENT_FEMALE_PHOTO;
             }
@@ -5871,8 +5917,14 @@
             <tr>
               <td class="text-center font-bold">${i + 1}</td>
               <td class="text-center p-1">
-                <div class="w-11 h-14 border border-slate-300 rounded overflow-hidden bg-slate-100 mx-auto flex items-center justify-center cursor-pointer shadow-xs hover:border-[#16325c] hover:shadow-md transition" title="คลิกเพื่อดูรูปขยาย" onclick="showPhotoPreview('${escapeHTML(photoUrl)}', '${escapeHTML(m.fullname || entry.title)}')">
-                  <img src="${escapeHTML(photoUrl)}" class="w-full h-full object-cover" onerror="this.src='${THAI_STUDENT_MALE_PHOTO}'" alt="${escapeHTML(m.fullname || '')}">
+                <div class="flex flex-col items-center gap-1">
+                  <div class="w-11 h-14 border ${hasRealPhoto ? 'border-slate-300' : 'border-amber-400'} rounded overflow-hidden bg-slate-100 flex items-center justify-center cursor-pointer shadow-xs hover:border-[#16325c] hover:shadow-md transition" title="คลิกเพื่อดูรูปขยาย" onclick="showPhotoPreview('${escapeHTML(photoUrl)}', '${escapeHTML(m.fullname || entry.title)}')">
+                    <img src="${escapeHTML(photoUrl)}" class="w-full h-full object-cover" onerror="this.src='${THAI_STUDENT_MALE_PHOTO}'" alt="${escapeHTML(m.fullname || '')}">
+                  </div>
+                  <label class="text-[9.5px] font-semibold ${hasRealPhoto ? 'text-blue-700 hover:underline' : 'text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-300'} cursor-pointer whitespace-nowrap">
+                    <input type="file" accept="image/*" class="sr-only" onchange="handleAdminInlinePhotoChange(this, '${escapeHTML(item.id)}', '${escapeHTML(entry.key)}')">
+                    <i class="fa-solid fa-camera mr-0.5"></i>${hasRealPhoto ? 'เปลี่ยนรูป' : 'แนบรูป'}
+                  </label>
                 </div>
               </td>
               <td>${escapeHTML(m.role || entry.title)}</td>
@@ -5958,8 +6010,14 @@
 
       content.innerHTML = `
         <div class="border border-slate-300 p-3 bg-slate-50 rounded flex items-start space-x-4">
-          <div class="photo-box flex-shrink-0 cursor-pointer" title="คลิกเพื่อดูรูปขยาย" onclick="showPhotoPreview('${escapeHTML(leader?.photo || THAI_STUDENT_MALE_PHOTO)}', '${escapeHTML(leader?.fullname || 'ผู้ลงสมัครประธาน')}')" style="width: 2.4cm; height: 3.0cm;">
-            ${leader?.photo ? `<img src="${leader.photo}" class="w-full h-full object-cover">` : `<img src="${THAI_STUDENT_MALE_PHOTO}" class="w-full h-full object-cover">`}
+          <div class="flex flex-col items-center gap-1 flex-shrink-0">
+            <div class="photo-box cursor-pointer" title="คลิกเพื่อดูรูปขยาย" onclick="showPhotoPreview('${escapeHTML(cleanAdminStudentPhoto(leader?.photo) || THAI_STUDENT_MALE_PHOTO)}', '${escapeHTML(leader?.fullname || 'ผู้ลงสมัครประธาน')}')" style="width: 2.4cm; height: 3.0cm;">
+              <img src="${escapeHTML(cleanAdminStudentPhoto(leader?.photo) || THAI_STUDENT_MALE_PHOTO)}" class="w-full h-full object-cover" onerror="this.src='${THAI_STUDENT_MALE_PHOTO}'">
+            </div>
+            <label class="text-[10px] font-semibold text-blue-700 hover:underline cursor-pointer">
+              <input type="file" accept="image/*" class="sr-only" onchange="handleAdminInlinePhotoChange(this, '${escapeHTML(item.id)}', '${activeTab === 'council' ? escapeHTML(cPositions[0]?.key || 'president') : '__leader__'}')">
+              <i class="fa-solid fa-camera mr-0.5"></i>${cleanAdminStudentPhoto(leader?.photo) ? 'เปลี่ยนรูปประธาน' : 'แนบรูปประธาน'}
+            </label>
           </div>
           <div class="flex-grow space-y-1">
             <div class="flex items-center justify-between">

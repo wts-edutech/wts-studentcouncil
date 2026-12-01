@@ -215,8 +215,8 @@
   </div>
 
   <!-- Scripts -->
-  <script src="js/data.js?v=257120"></script>
-  <script src="js/app.js?v=257120"></script>
+  <script src="js/data.js?v=257200"></script>
+  <script src="js/app.js?v=257200"></script>
   <script>
     let lastRenderedCouncilSig = '';
 
@@ -445,6 +445,18 @@
       const cfg = WDSDB.getConfig();
       const submitBtn = document.getElementById('submitCouncilBtn');
 
+      if (typeof waitForPendingStudentPhotos === 'function') {
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> กำลังประมวลผลรูปถ่ายที่แนบ...';
+        }
+        await waitForPendingStudentPhotos();
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1.5"></i> บันทึกและส่งใบสมัครสภานักเรียน';
+        }
+      }
+
       // 1. ตรวจสอบข้อมูลพรรค
       const partyNameEl = document.getElementById('partyName');
       if (!partyNameEl || !partyNameEl.value.trim()) {
@@ -543,9 +555,28 @@
           behaviorScore: rawBehavior,
           gpax: rawGpax.toFixed(2),
           phone: phoneEl.value.trim(),
-          photo: photo || ((idx % 2 === 0) ? THAI_STUDENT_MALE_PHOTO : THAI_STUDENT_FEMALE_PHOTO),
+          photo: photo || '',
           agreed: agreed
         };
+      }
+
+      // 2.5 แจ้งเตือนหากมีตำแหน่งที่ยังไม่ได้แนบรูปถ่าย เพื่อป้องกันการลืมแนบรูป
+      const missingPhotoPositions = councilPositions.filter(pos => !membersData[pos.key]?.photo);
+      if (missingPhotoPositions.length > 0) {
+        const firstMissingKey = missingPhotoPositions[0].key;
+        const missingNames = missingPhotoPositions.slice(0, 3).map((p, i) => `${i + 1}. ${p.title}`).join('\n');
+        const moreText = missingPhotoPositions.length > 3 ? `\n...และอีก ${missingPhotoPositions.length - 3} ตำแหน่ง` : '';
+        const goBackToAttach = !confirm(
+          `พบผู้สมัครที่ยังไม่ได้แนบรูปถ่ายจำนวน ${missingPhotoPositions.length} ตำแหน่ง:\n${missingNames}${moreText}\n\nกด "ยกเลิก (Cancel)" เพื่อกลับไปแนบรูปถ่ายให้ครบ\nหรือกด "ตกลง (OK)" หากต้องการส่งใบสมัครไปก่อนแล้วค่อยแนบรูปภายหลัง`
+        );
+        if (goBackToAttach) {
+          const btnEl = document.getElementById(`photoBtnText_${firstMissingKey}`);
+          if (btnEl) {
+            btnEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          showToast(`กรุณาแนบรูปถ่ายของ ${missingPhotoPositions[0].title}`, 'warning');
+          return;
+        }
       }
 
       // 3. ตรวจสอบการยอมรับข้อตกลงรวม

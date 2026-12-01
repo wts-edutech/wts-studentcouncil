@@ -1,7 +1,10 @@
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const PORT = process.env.PORT || 3000;
 
 const MIME_TYPES = {
@@ -12,6 +15,8 @@ const MIME_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.pdf': 'application/pdf',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon'
 };
@@ -42,11 +47,6 @@ server.listen(PORT, () => {
   console.log(` โรงเรียนวชิรธรรมสาธิต - ระบบรับสมัครเลือกตั้ง 2570`);
   console.log(` เว็บไซต์เปิดใช้งานแล้วที่: http://localhost:${PORT}`);
   console.log(` หน้าบ้าน: http://localhost:${PORT}/index.html`);
-  console.log(` หลังบ้าน: http://localhost:${PORT}/admin.html (admin / admin1234)`);
+  console.log(` หลังบ้าน: http://localhost:${PORT}/admin.html`);
   console.log(`=====================================================`);
 });
-
-module.exports = (req, res) => {
-  server.emit('request', req, res);
-};
-

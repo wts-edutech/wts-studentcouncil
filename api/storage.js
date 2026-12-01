@@ -1,0 +1,286 @@
+import { metric, waitUntil } from '@vercel/functions';
+import {
+  isValidStateType,
+  readJsonState,
+  writeJsonState,
+  ensureApplicationPhotosInBlob,
+  mergeItemPreservingPhotos,
+  normalizeConfigMediaInBlob,
+  normalizePersonPhotoObject
+} from '../lib/blobStore.js';
+
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate'
+};
+
+export async function GET(request) {
+  const startedAt = performance.now();
+  const { searchParams } = new URL(request.url);
+  const type = String(searchParams.get('type') || 'all').trim();
+
+  try {
+    if (type === 'all') {
+      const [config, council, color] = await Promise.all([
+        readJsonState('config'),
+        readJsonState('council'),
+        readJsonState('color')
+      ]);
+      metric('storage.read', 1, { type: 'all', outcome: 'success' });
+      return Response.json(
+        { ok: true, config, council: council || [], color: color || [] },
+        { headers: NO_STORE_HEADERS }
+      );
+    }
+
+    if (!isValidStateType(type)) {
+      return Response.json({ ok: false, error: 'Invalid type' }, { status: 400, headers: NO_STORE_HEADERS });
+    }
+
+    const data = await readJsonState(type);
+    metric('storage.read', 1, { type, outcome: 'success' });
+    return Response.json(
+      { ok: true, data: data ?? (type === 'config' ? null : []) },
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error) {
+    console.error('GET /api/storage error:', error);
+    metric('storage.read', 1, { type: isValidStateType(type) ? type : 'other', outcome: 'error' });
+    return Response.json(
+      { ok: false, error: error?.message || 'ไม่สามารถอ่านข้อมูลจากระบบคลาวด์ได้' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
+  } finally {
+    metric('storage.read.duration_ms', performance.now() - startedAt);
+  }
+}
+
+export async function POST(request) {
+  const startedAt = performance.now();
+  let actionTag = 'unknown';
+
+  try {
+    const body = await request.json();
+    const action = String(body?.action || '').trim();
+    const type = String(body?.type || '').trim();
+    actionTag = action || 'unknown';
+
+    if (action === 'saveApplication') {
+      if (type !== 'council' && type !== 'color') {
+        return Response.json({ ok: false, error: 'Invalid application type' }, { status: 400 });
+      }
+      const rawEntry = body?.entry;
+      if (!rawEntry || typeof rawEntry !== 'object' || !rawEntry.id) {
+        return Response.json({ ok: false, error: 'Missing application entry' }, { status: 400 });
+      }
+
+      const normalizedEntry = await ensureApplicationPhotosInBlob({
+        ...rawEntry,
+        _syncedToCloud: true
+      });
+
+      const currentList = (await readJsonState(type)) || [];
+      const arr = Array.isArray(currentList) ? [...currentList] : [];
+      const existingIdx = arr.findIndex(item => item && item.id === normalizedEntry.id);
+
+      let savedEntry = normalizedEntry;
+      if (existingIdx !== -1) {
+        savedEntry = mergeItemPreservingPhotos(normalizedEntry, arr[existingIdx]);
+        arr[existingIdx] = savedEntry;
+      } else {
+        // Check collision on generated sequence number if two students submitted simultaneously
+        arr.unshift(savedEntry);
+      }
+
+      const { cleanupPromise } = await writeJsonState(type, arr);
+      waitUntil(cleanupPromise);
+      metric('storage.mutation', 1, { action: 'saveApplication', type, outcome: 'success' });
+
+      return Response.json({ ok: true, entry: savedEntry, count: arr.length }, { headers: NO_STORE_HEADERS });
+    }
+
+    if (action === 'updateStatus') {
+      if (type !== 'council' && type !== 'color') {
+        return Response.json({ ok: false, error: 'Invalid application type' }, { status: 400 });
+      }
+      const id = String(body?.id || '').trim();
+      if (!id) {
+        return Response.json({ ok: false, error: 'Missing application id' }, { status: 400 });
+      }
+
+      const currentList = (await readJsonState(type)) || [];
+      const arr = Array.isArray(currentList) ? [...currentList] : [];
+      const idx = arr.findIndex(item => item && item.id === id);
+      if (idx === -1) {
+        return Response.json({ ok: false, error: 'Application not found' }, { status: 404 });
+      }
+
+      const updated = { ...arr[idx] };
+      if (body.status !== undefined) updated.status = body.status;
+      if (body.candidateNumber !== undefined) updated.candidateNumber = body.candidateNumber;
+      if (body.notes !== undefined) updated.notes = body.notes;
+      if (body.reviewedAt !== undefined) updated.reviewedAt = body.reviewedAt;
+      if (type === 'color' && body.extra && body.extra.colorId) {
+        updated.colorId = body.extra.colorId;
+        if (body.extra.colorName) updated.colorName = body.extra.colorName;
+      }
+      arr[idx] = updated;
+
+      const { cleanupPromise } = await writeJsonState(type, arr);
+      waitUntil(cleanupPromise);
+      metric('storage.mutation', 1, { action: 'updateStatus', type, outcome: 'success' });
+
+      return Response.json({ ok: true, entry: updated }, { headers: NO_STORE_HEADERS });
+    }
+
+    if (action === 'updatePhotos') {
+      if (type !== 'council' && type !== 'color') {
+        return Response.json({ ok: false, error: 'Invalid application type' }, { status: 400 });
+      }
+      const id = String(body?.id || '').trim();
+      if (!id) {
+        return Response.json({ ok: false, error: 'Missing application id' }, { status: 400 });
+      }
+
+      const currentList = (await readJsonState(type)) || [];
+      const arr = Array.isArray(currentList) ? [...currentList] : [];
+      const idx = arr.findIndex(item => item && item.id === id);
+      if (idx === -1) {
+        return Response.json({ ok: false, error: 'ไม่พบใบสมัครที่ระบุ' }, { status: 404 });
+      }
+
+      const target = JSON.parse(JSON.stringify(arr[idx]));
+      const appPrefix = id.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+
+      if (body.leaderPhoto !== undefined && target.leader) {
+        target.leader.photo = body.leaderPhoto;
+        target.leader = await normalizePersonPhotoObject(target.leader, `${appPrefix}-leader`);
+      }
+
+      if (body.memberPhotos && typeof body.memberPhotos === 'object' && target.members) {
+        if (Array.isArray(target.members)) {
+          for (const [k, photoVal] of Object.entries(body.memberPhotos)) {
+            const memIdx = Number(k);
+            if (!Number.isNaN(memIdx) && target.members[memIdx]) {
+              target.members[memIdx].photo = photoVal;
+              target.members[memIdx] = await normalizePersonPhotoObject(
+                target.members[memIdx],
+                `${appPrefix}-m${memIdx + 1}`
+              );
+            } else {
+              const byKeyIdx = target.members.findIndex(m => m && (m.key === k || m.studentId === k));
+              if (byKeyIdx !== -1) {
+                target.members[byKeyIdx].photo = photoVal;
+                target.members[byKeyIdx] = await normalizePersonPhotoObject(
+                  target.members[byKeyIdx],
+                  `${appPrefix}-${k}`
+                );
+              }
+            }
+          }
+        } else {
+          for (const [posKey, photoVal] of Object.entries(body.memberPhotos)) {
+            if (target.members[posKey]) {
+              target.members[posKey].photo = photoVal;
+              target.members[posKey] = await normalizePersonPhotoObject(
+                target.members[posKey],
+                `${appPrefix}-${posKey}`
+              );
+            }
+          }
+        }
+      }
+
+      arr[idx] = target;
+      const { cleanupPromise } = await writeJsonState(type, arr);
+      waitUntil(cleanupPromise);
+      metric('storage.mutation', 1, { action: 'updatePhotos', type, outcome: 'success' });
+
+      return Response.json({ ok: true, entry: target }, { headers: NO_STORE_HEADERS });
+    }
+
+    if (action === 'deleteApplication') {
+      if (type !== 'council' && type !== 'color') {
+        return Response.json({ ok: false, error: 'Invalid application type' }, { status: 400 });
+      }
+      const id = String(body?.id || '').trim();
+      if (!id) {
+        return Response.json({ ok: false, error: 'Missing application id' }, { status: 400 });
+      }
+
+      const currentList = (await readJsonState(type)) || [];
+      const arr = (Array.isArray(currentList) ? currentList : []).filter(item => item && item.id !== id);
+      const { cleanupPromise } = await writeJsonState(type, arr);
+      waitUntil(cleanupPromise);
+      metric('storage.mutation', 1, { action: 'deleteApplication', type, outcome: 'success' });
+
+      return Response.json({ ok: true, count: arr.length }, { headers: NO_STORE_HEADERS });
+    }
+
+    return Response.json({ ok: false, error: `Unsupported action: ${action}` }, { status: 400 });
+  } catch (error) {
+    console.error('POST /api/storage error:', error);
+    metric('storage.mutation', 1, { action: actionTag, outcome: 'error' });
+    return Response.json(
+      { ok: false, error: error?.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
+  } finally {
+    metric('storage.mutation.duration_ms', performance.now() - startedAt, { action: actionTag });
+  }
+}
+
+export async function PUT(request) {
+  const startedAt = performance.now();
+  const { searchParams } = new URL(request.url);
+  const type = String(searchParams.get('type') || '').trim();
+
+  try {
+    if (!isValidStateType(type)) {
+      return Response.json({ ok: false, error: 'Invalid state type' }, { status: 400 });
+    }
+
+    const payload = await request.json();
+
+    if (type === 'config') {
+      const normalizedCfg = await normalizeConfigMediaInBlob(payload);
+      const { cleanupPromise } = await writeJsonState('config', normalizedCfg);
+      waitUntil(cleanupPromise);
+      metric('storage.put', 1, { type: 'config', outcome: 'success' });
+      return Response.json({ ok: true, data: normalizedCfg }, { headers: NO_STORE_HEADERS });
+    }
+
+    if (!Array.isArray(payload)) {
+      return Response.json({ ok: false, error: 'Expected array payload' }, { status: 400 });
+    }
+
+    const existingList = (await readJsonState(type)) || [];
+    const existingMap = new Map(
+      (Array.isArray(existingList) ? existingList : [])
+        .filter(item => item && item.id)
+        .map(item => [item.id, item])
+    );
+
+    const normalizedList = await Promise.all(
+      payload.filter(Boolean).map(async item => {
+        const withPhotos = await ensureApplicationPhotosInBlob({ ...item, _syncedToCloud: true });
+        const existing = existingMap.get(withPhotos.id);
+        return existing ? mergeItemPreservingPhotos(withPhotos, existing) : withPhotos;
+      })
+    );
+
+    const { cleanupPromise } = await writeJsonState(type, normalizedList);
+    waitUntil(cleanupPromise);
+    metric('storage.put', 1, { type, outcome: 'success' });
+
+    return Response.json({ ok: true, count: normalizedList.length, data: normalizedList }, { headers: NO_STORE_HEADERS });
+  } catch (error) {
+    console.error('PUT /api/storage error:', error);
+    metric('storage.put', 1, { type: isValidStateType(type) ? type : 'other', outcome: 'error' });
+    return Response.json(
+      { ok: false, error: error?.message || 'ไม่สามารถบันทึกข้อมูลขึ้นระบบคลาวด์ได้' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
+  } finally {
+    metric('storage.put.duration_ms', performance.now() - startedAt);
+  }
+}

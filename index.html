@@ -941,8 +941,8 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="js/data.js?v=257122"></script>
-  <script src="js/app.js?v=257122"></script>
+  <script src="js/data.js?v=257200"></script>
+  <script src="js/app.js?v=257200"></script>
   <script>
     function setActiveTab(tabName) {
       const tabs = ['home', 'rules', 'apply', 'status'];
@@ -1041,8 +1041,11 @@
               <div class="text-[11px] text-slate-400 mt-0.5">ยื่นใบสมัครเมื่อ: ${escapeHTML(res.submittedAt)}${res.reviewedAt ? ' • ตรวจสอบล่าสุด: ' + escapeHTML(res.reviewedAt) : ''}</div>
               ${notesHtml}
             </div>
-            <div class="flex-shrink-0">
-              <a href="${printUrl}" target="_blank" class="btn-gov-outline text-xs">
+            <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+              <a href="${printUrl}&editPhotos=1" target="_blank" class="btn-gov-outline text-xs border-emerald-600 text-emerald-800 hover:bg-emerald-50">
+                <i class="fa-solid fa-camera mr-1"></i> แนบ/แก้ไขรูปถ่าย
+              </a>
+              <a href="${printUrl}" target="_blank" class="btn-gov-primary text-xs">
                 <i class="fa-solid fa-print mr-1"></i> พิมพ์ใบสมัคร A4
               </a>
             </div>

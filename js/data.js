@@ -10,12 +10,14 @@ const STORAGE_KEYS = {
   ADMIN_AUTH: 'wds_admin_logged_in'
 };
 
-// จุดเชื่อมต่อคลาวด์กลาง (Cloud Storage Sync API) เชื่อมข้อมูลระหว่างคอมพิวเตอร์และโทรศัพท์มือถือแบบ Real-time
+// จุดเชื่อมต่อระบบคลาวด์ Vercel Blob & Serverless Storage API (รันบน Deploy เดียวกัน รวดเร็ว เสถียร ไม่จำกัดขนาด 100KB)
 const CLOUD_SYNC = {
-  CONFIG_URL: 'https://extendsclass.com/api/json-storage/bin/cbeaaaf',
-  COUNCIL_URL: 'https://extendsclass.com/api/json-storage/bin/ebccaba',
-  COLOR_URL: 'https://extendsclass.com/api/json-storage/bin/bdbbfee',
-  IS_ENABLED: true
+  STORAGE_API: '/api/storage',
+  UPLOAD_API: '/api/upload',
+  CONFIG_URL: '/api/storage?type=config',
+  COUNCIL_URL: '/api/storage?type=council',
+  COLOR_URL: '/api/storage?type=color',
+  IS_ENABLED: typeof window === 'undefined' || window.location.protocol !== 'file:'
 };
 
 // ฟังก์ชันสร้าง URL ที่แนบตัวแปรสลายแคช (Cache Buster) ทะลวง CDN แคช 2 ชม. ของ ExtendsClass
@@ -201,39 +203,33 @@ function setCachedPrImage(binUrl, dataUrl) {
   }
 }
 
-async function uploadPrImageToCloudBin(dataUrl) {
-  if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+async function uploadPrImageToCloudBin(dataUrl, folder = 'photos', fileName = 'image') {
+  if (!dataUrl || typeof dataUrl !== 'string') {
     return { ok: false, error: 'รูปแบบไฟล์รูปภาพไม่ถูกต้อง' };
   }
-  if (typeof fetch === 'undefined') {
+  if (/^https?:\/\//i.test(dataUrl.trim())) {
+    const u = dataUrl.trim();
+    return { ok: true, uri: u, url: u, id: u };
+  }
+  if (!dataUrl.startsWith('data:image/')) {
+    return { ok: false, error: 'รูปแบบไฟล์รูปภาพไม่ถูกต้อง' };
+  }
+  if (typeof fetch === 'undefined' || !CLOUD_SYNC.IS_ENABLED) {
     return { ok: false, error: 'เบราว์เซอร์ไม่รองรับการอัปโหลด' };
   }
   try {
-    const res = await fetch(PR_CLOUD_BIN_ENDPOINT, {
+    const res = await fetch(CLOUD_SYNC.UPLOAD_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: dataUrl, createdAt: new Date().toISOString() })
+      body: JSON.stringify({ dataUrl, folder, fileName })
     });
-    let text = await res.text();
-    const docIdx = text.indexOf('<!doctype');
-    if (docIdx !== -1) text = text.substring(0, docIdx).trim();
-    const htmlIdx = text.indexOf('<html');
-    if (htmlIdx !== -1) text = text.substring(0, htmlIdx).trim();
-    const lastBrace = text.lastIndexOf('}');
-    if (lastBrace !== -1 && lastBrace < text.length - 1) {
-      text = text.substring(0, lastBrace + 1).trim();
-    }
-    const parsed = text ? JSON.parse(text) : null;
-    if (res.ok && parsed && parsed.uri) {
-      const cleanUri = normalizeCloudBinUrl(parsed.uri) || parsed.uri;
-      setCachedPrImage(cleanUri, dataUrl);
-      return { ok: true, uri: cleanUri, id: parsed.id || extractCloudBinId(cleanUri) };
+    const parsed = await res.json().catch(() => null);
+    if (res.ok && parsed && parsed.ok && parsed.url) {
+      return { ok: true, uri: parsed.url, url: parsed.url, id: parsed.url };
     }
     return {
       ok: false,
-      error: res.status === 413
-        ? 'ไฟล์รูปภาพหลังบีบอัดยังมีขนาดใหญ่เกินเพดาน 100 KB ต่อภาพ'
-        : `เซิร์ฟเวอร์อัปโหลดตอบกลับ HTTP ${res.status}`
+      error: (parsed && parsed.error) || `เซิร์ฟเวอร์อัปโหลดตอบกลับ HTTP ${res.status}`
     };
   } catch (err) {
     return { ok: false, error: err.message || 'ไม่สามารถเชื่อมต่อคลาวด์อัปโหลดรูปภาพได้' };
@@ -351,62 +347,34 @@ async function uploadDocDataToCloudBins(dataUrl, fileName = '') {
   if (!dataUrl || typeof dataUrl !== 'string') {
     return { ok: false, error: 'ไม่มีข้อมูลไฟล์สำหรับอัปโหลด' };
   }
+  if (/^https?:\/\//i.test(dataUrl.trim())) {
+    return { ok: true, ref: dataUrl.trim(), url: dataUrl.trim(), ids: [] };
+  }
   if (isCloudBinsRef(dataUrl)) {
     return { ok: true, ref: dataUrl.trim(), ids: parseCloudBinsIds(dataUrl) };
   }
   if (!dataUrl.startsWith('data:')) {
     return { ok: false, error: 'รูปแบบข้อมูลไฟล์ไม่ใช่ Data URL' };
   }
-  if (typeof fetch === 'undefined') {
+  if (typeof fetch === 'undefined' || !CLOUD_SYNC.IS_ENABLED) {
     return { ok: false, error: 'เบราว์เซอร์ไม่รองรับการอัปโหลดคลาวด์' };
   }
 
   try {
-    const CHUNK_SIZE = 78000; // ~78KB ต่อ 1 Bin (ปลอดภัยต่ำกว่าเพดาน 95KB ของ ExtendsClass)
-    const chunks = [];
-    for (let i = 0; i < dataUrl.length; i += CHUNK_SIZE) {
-      chunks.push(dataUrl.slice(i, i + CHUNK_SIZE));
+    const res = await fetch(CLOUD_SYNC.UPLOAD_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dataUrl,
+        folder: 'docs',
+        fileName: fileName || 'document.pdf'
+      })
+    });
+    const parsed = await res.json().catch(() => null);
+    if (res.ok && parsed && parsed.ok && parsed.url) {
+      return { ok: true, ref: parsed.url, url: parsed.url, ids: [] };
     }
-
-    const ids = new Array(chunks.length);
-    const BATCH_SIZE = 4;
-    for (let start = 0; start < chunks.length; start += BATCH_SIZE) {
-      const slice = chunks.slice(start, start + BATCH_SIZE);
-      await Promise.all(slice.map(async (chunkStr, offset) => {
-        const idx = start + offset;
-        const res = await fetch(PR_CLOUD_BIN_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chunk: chunkStr,
-            idx,
-            total: chunks.length,
-            fileName: fileName || '',
-            createdAt: new Date().toISOString()
-          })
-        });
-        if (!res.ok) {
-          throw new Error(`Cloud Bin chunk ${idx + 1}/${chunks.length} HTTP ${res.status}`);
-        }
-        let text = (await res.text() || '').trim();
-        const dIdx = text.toLowerCase().indexOf('<!doctype');
-        if (dIdx !== -1) text = text.substring(0, dIdx).trim();
-        const hIdx = text.toLowerCase().indexOf('<html');
-        if (hIdx !== -1) text = text.substring(0, hIdx).trim();
-        const lastBrace = text.lastIndexOf('}');
-        if (lastBrace !== -1 && lastBrace < text.length - 1) {
-          text = text.substring(0, lastBrace + 1).trim();
-        }
-        const parsed = JSON.parse(text);
-        const binId = parsed.id || extractCloudBinId(parsed.uri || '');
-        if (!binId) throw new Error('ไม่ได้รับรหัส Bin จากเซิร์ฟเวอร์คลาวด์');
-        ids[idx] = binId;
-      }));
-    }
-
-    const ref = 'cloudbins:' + ids.join(',');
-    setCachedDocDataUrl(ref, dataUrl);
-    return { ok: true, ref, ids };
+    throw new Error((parsed && parsed.error) || `อัปโหลดไฟล์ไม่สำเร็จ (HTTP ${res.status})`);
   } catch (err) {
     console.warn('uploadDocDataToCloudBins error:', err);
     return { ok: false, error: err.message || 'อัปโหลดไฟล์ขึ้นคลาวด์ไม่สำเร็จ' };
@@ -675,11 +643,14 @@ function triggerDataUrlBlobAction(dataUrl, fileName = 'document.pdf', forceDownl
 function resolveDocumentUploadSource(doc) {
   if (!doc) return '';
   if (typeof doc === 'string') return doc.trim();
-  // ให้ความสำคัญกับไฟล์ที่อัปโหลดใหม่ (fileData / cloudBinRef / cloudbins: ใน fileUrl) ก่อนลิงก์ไฟล์เริ่มต้นเสมอ
-  if (doc.fileData && (doc.fileData.startsWith('data:') || isCloudBinsRef(doc.fileData))) {
+  // ให้ความสำคัญกับลิงก์ Vercel Blob / HTTPS หรือไฟล์ที่อัปโหลดใหม่ก่อนลิงก์ไฟล์เริ่มต้นเสมอ
+  if (doc.fileUrl && /^https?:\/\//i.test(doc.fileUrl.trim())) {
+    return doc.fileUrl.trim();
+  }
+  if (doc.fileData && (/^https?:\/\//i.test(doc.fileData.trim()) || doc.fileData.startsWith('data:') || isCloudBinsRef(doc.fileData))) {
     return doc.fileData.trim();
   }
-  if (doc.cloudBinRef && isCloudBinsRef(doc.cloudBinRef)) {
+  if (doc.cloudBinRef && (/^https?:\/\//i.test(doc.cloudBinRef.trim()) || isCloudBinsRef(doc.cloudBinRef))) {
     return doc.cloudBinRef.trim();
   }
   if (Array.isArray(doc.cloudBinUrls) && doc.cloudBinUrls.length > 0) {
@@ -1529,42 +1500,52 @@ const WDSDB = {
     }
   },
 
-  // อัปโหลดรูปถ่ายผู้สมัครแยกเก็บใน Cloud Bin ย่อย เพื่อไม่ให้ข้อมูลรวมเกิน 150KB (ป้องกัน HTTP 413 และซิงค์รูปถ่ายครบ 100% ทุกเครื่อง)
+  // อัปโหลดรูปถ่ายผู้สมัครขึ้น Vercel Blob ผ่าน /api/upload เพื่อให้ได้ลิงก์ HTTPS ถาวร แสดงผลรวดเร็ว 100% ทุกอุปกรณ์
   async uploadApplicationPhotosToCloudBins(entry) {
     if (!entry || typeof entry !== 'object' || !CLOUD_SYNC.IS_ENABLED || typeof fetch === 'undefined') return entry;
     const isCustomDataPhoto = (p) => (
       typeof p === 'string' &&
       p.startsWith('data:image/') &&
+      !p.startsWith('data:image/svg+xml') &&
       (typeof THAI_STUDENT_MALE_PHOTO === 'undefined' || p !== THAI_STUDENT_MALE_PHOTO) &&
       (typeof THAI_STUDENT_FEMALE_PHOTO === 'undefined' || p !== THAI_STUDENT_FEMALE_PHOTO)
     );
 
     const tasks = [];
-    if (entry.leader && isCustomDataPhoto(entry.leader.photo) && !entry.leader.photoBinUrl) {
-      tasks.push((async () => {
-        const up = await uploadPrImageToCloudBin(entry.leader.photo);
-        if (up && up.ok && up.uri) {
-          entry.leader.photoBinUrl = 'cloudbin:' + (up.id || extractCloudBinId(up.uri));
-          setCachedPrImage(entry.leader.photoBinUrl, entry.leader.photo);
-        }
-      })());
-    }
+    const appPrefix = String(entry.id || 'student').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+
+    const queueUpload = (personObj, roleKey) => {
+      if (!personObj || typeof personObj !== 'object') return;
+      if (typeof personObj.photo === 'string' && personObj.photo.startsWith('data:image/svg+xml')) {
+        personObj.photo = '';
+        delete personObj.photoBinUrl;
+        return;
+      }
+      if (isCustomDataPhoto(personObj.photo)) {
+        tasks.push(async () => {
+          const sid = String(personObj.studentId || roleKey || 'photo').replace(/[^a-z0-9_-]/g, '');
+          const up = await uploadPrImageToCloudBin(personObj.photo, 'photos', `${appPrefix}-${sid}`);
+          if (up && up.ok && (up.url || up.uri)) {
+            personObj.photo = up.url || up.uri;
+            delete personObj.photoBinUrl;
+          }
+        });
+      }
+    };
+
+    if (entry.leader) queueUpload(entry.leader, 'leader');
     if (entry.members) {
-      const memList = Array.isArray(entry.members) ? entry.members : Object.values(entry.members);
-      memList.forEach(mem => {
-        if (mem && isCustomDataPhoto(mem.photo) && !mem.photoBinUrl) {
-          tasks.push((async () => {
-            const up = await uploadPrImageToCloudBin(mem.photo);
-            if (up && up.ok && up.uri) {
-              mem.photoBinUrl = 'cloudbin:' + (up.id || extractCloudBinId(up.uri));
-              setCachedPrImage(mem.photoBinUrl, mem.photo);
-            }
-          })());
-        }
-      });
+      if (Array.isArray(entry.members)) {
+        entry.members.forEach((mem, i) => queueUpload(mem, `m${i + 1}`));
+      } else {
+        Object.entries(entry.members).forEach(([k, mem]) => queueUpload(mem, k));
+      }
     }
-    if (tasks.length > 0) {
-      await Promise.allSettled(tasks);
+
+    // อัปโหลดทีละชุดละ 4 รูปเพื่อความเสถียรสูงสุดบนเน็ตมือถือ
+    const BATCH = 4;
+    for (let i = 0; i < tasks.length; i += BATCH) {
+      await Promise.allSettled(tasks.slice(i, i + BATCH).map(fn => fn()));
     }
     return entry;
   },
@@ -1574,11 +1555,14 @@ const WDSDB = {
     const tasks = [];
     const resolveMemberPhoto = (obj) => {
       if (!obj || typeof obj !== 'object') return;
+      if (typeof obj.photo === 'string' && /^https?:\/\//i.test(obj.photo.trim()) && !obj.photo.includes('extendsclass.com')) {
+        delete obj.photoBinUrl;
+        return;
+      }
       const binRef = obj.photoBinUrl || (typeof obj.photo === 'string' && (obj.photo.startsWith('cloudbin:') || obj.photo.includes('extendsclass.com/api/json-storage/bin/')) ? obj.photo : '');
       if (!binRef) return;
       const norm = normalizeCloudBinUrl(binRef);
       if (!norm) return;
-      obj.photoBinUrl = 'cloudbin:' + extractCloudBinId(norm);
       const cached = getCachedPrImage(norm);
       if (cached) {
         obj.photo = cached;
@@ -1588,6 +1572,7 @@ const WDSDB = {
         tasks.push((async () => {
           const dataUrl = await fetchPrImageFromCloudBin(norm);
           if (dataUrl) obj.photo = dataUrl;
+          else if (typeof obj.photo === 'string' && obj.photo.startsWith('cloudbin:')) obj.photo = '';
         })());
       }
     };
@@ -1607,77 +1592,29 @@ const WDSDB = {
     return list;
   },
 
-  // ฟังก์ชันส่งข้อมูลใบสมัครขึ้นคลาวด์ พร้อมระบบบีบอัดรูปป้องกัน 413 Payload Too Large
+  // ฟังก์ชันส่งข้อมูลใบสมัครขึ้นคลาวด์ Vercel Blob Storage โดยเก็บรักษารูปถ่ายครบ 100% ทุกตำแหน่ง (ไม่ตัดรูปทิ้ง)
   async pushApplicationsToCloud(type, list) {
     if (!CLOUD_SYNC.IS_ENABLED || typeof fetch === 'undefined') return false;
     const url = type === 'council' ? CLOUD_SYNC.COUNCIL_URL : CLOUD_SYNC.COLOR_URL;
 
-    // อัปโหลดรูปถ่ายที่ยังไม่มี Cloud Bin ย่อยขึ้นคลาวด์ก่อน เพื่อให้แทนที่ด้วยรหัส cloudbin:... ขนาดเล็กได้
     await Promise.allSettled((list || []).map(item => this.uploadApplicationPhotosToCloudBins(item)));
 
-    const sanitizeList = (origList, stripMemberPhotos = false, stripAllPhotos = false) => {
-      return origList.map(item => {
-        const copy = JSON.parse(JSON.stringify(item));
-        const compactPhoto = (obj, allowBase64) => {
-          if (!obj) return;
-          if (obj.photoBinUrl) {
-            obj.photo = obj.photoBinUrl;
-          } else if (!allowBase64 && typeof obj.photo === 'string' && obj.photo.startsWith('data:image/')) {
-            obj.photo = '';
-          }
-        };
-        if (stripAllPhotos) {
-          compactPhoto(copy.leader, false);
-          if (copy.members) {
-            if (Array.isArray(copy.members)) copy.members.forEach(m => compactPhoto(m, false));
-            else Object.keys(copy.members).forEach(k => compactPhoto(copy.members[k], false));
-          }
-        } else if (stripMemberPhotos) {
-          compactPhoto(copy.leader, true);
-          if (copy.members) {
-            if (Array.isArray(copy.members)) copy.members.forEach(m => compactPhoto(m, false));
-            else Object.keys(copy.members).forEach(k => {
-              compactPhoto(copy.members[k], k === 'president' || k === 'leader');
-            });
-          }
-        } else {
-          compactPhoto(copy.leader, true);
-          if (copy.members) {
-            if (Array.isArray(copy.members)) copy.members.forEach(m => compactPhoto(m, true));
-            else Object.keys(copy.members).forEach(k => compactPhoto(copy.members[k], true));
-          }
-        }
-        return copy;
-      });
-    };
-
     try {
-      let payload = JSON.stringify(sanitizeList(list, false, false));
-      // หากขนาดเกิน 150KB ให้ตัดรูปรองในคลาวด์ออกเพื่อป้องกัน 413 (ข้อมูลตัวหนังสือและรูปในเครื่องผู้สมัครยังอยู่ครบ 100%)
-      if (payload.length > 150000) {
-        payload = JSON.stringify(sanitizeList(list, true, false));
-      }
-
-      let res = await fetch(url, {
+      const res = await fetch(url, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: payload
+        body: JSON.stringify(list || [])
       });
-
-      if (res.status === 413 || !res.ok) {
-        console.warn('WDSDB: Retrying app push without bulky photos to guarantee sync...');
-        const lightweight = sanitizeList(list, true, true);
-        res = await fetch(url, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(lightweight)
-        });
-      }
-
       if (res.ok) {
-        console.log(`WDSDB: ${type} applications synced to Cloud successfully!`);
+        const parsed = await res.json().catch(() => null);
+        if (parsed && Array.isArray(parsed.data)) {
+          const key = type === 'council' ? STORAGE_KEYS.COUNCIL : STORAGE_KEYS.COLOR;
+          localStorage.setItem(key, JSON.stringify(parsed.data));
+        }
+        console.log(`WDSDB: ${type} applications synced to Vercel Blob successfully!`);
+        return true;
       }
-      return res.ok;
+      return false;
     } catch (e) {
       console.warn(`WDSDB pushApplicationsToCloud ${type} error:`, e);
       return false;
@@ -1691,7 +1628,7 @@ const WDSDB = {
       const timestamp = new Date().toISOString();
       const curVer = typeof current.configVersion === 'string' ? parseFloat(current.configVersion) : 2570.9;
       const nextVer = ((isNaN(curVer) ? 2570.9 : curVer) + 0.01).toFixed(2);
-      const merged = { ...current, ...newConfig, _lastUpdated: timestamp, configVersion: nextVer };
+      let merged = { ...current, ...newConfig, _lastUpdated: timestamp, configVersion: nextVer };
       if (Array.isArray(merged.councilPositions) && merged.councilPositions.length > 0) {
         COUNCIL_POSITIONS = merged.councilPositions;
       }
@@ -1699,7 +1636,7 @@ const WDSDB = {
         COLOR_MEMBER_POSITIONS = merged.colorPositions.filter((p, idx) => idx > 0 && !p.isLeader);
       }
 
-      // อัปโหลดไฟล์เอกสาร Base64 ขึ้น Dedicated Chunked Cloud Bins อัตโนมัติ เพื่อให้ซิงค์ได้ทุกเครื่องโดยไม่ติด HTTP 413
+      // อัปโหลดไฟล์เอกสาร Base64 ขึ้น Vercel Blob อัตโนมัติ
       if (syncToCloud && CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
         if (Array.isArray(merged.documentsList)) {
           merged.documentsList = await Promise.all(merged.documentsList.map(async (doc) => {
@@ -1709,38 +1646,58 @@ const WDSDB = {
             }
             if (d.fileData && typeof d.fileData === 'string' && d.fileData.startsWith('data:')) {
               const up = await uploadDocDataToCloudBins(d.fileData, d.fileName || d.title || 'document.pdf');
-              if (up && up.ok && up.ref) {
-                d.cloudBinRef = up.ref;
-                d.fileData = up.ref;
-                d.fileUrl = up.ref;
-              } else if (d.fileUrl && d.fileUrl.startsWith('assets/documents/')) {
-                d.fileUrl = '';
+              if (up && up.ok && (up.url || up.ref)) {
+                const blobUrl = up.url || up.ref;
+                d.fileUrl = blobUrl;
+                d.fileData = '';
+                d.cloudBinRef = '';
               }
-            } else if (isCloudBinsRef(d.fileData)) {
-              d.cloudBinRef = d.fileData;
-              if (!d.fileUrl || d.fileUrl.startsWith('assets/documents/')) {
-                d.fileUrl = d.fileData;
-              }
-            } else if (isCloudBinsRef(d.cloudBinRef)) {
-              d.fileData = d.cloudBinRef;
-              if (!d.fileUrl || d.fileUrl.startsWith('assets/documents/')) {
-                d.fileUrl = d.cloudBinRef;
-              }
+            } else if (d.fileData && /^https?:\/\//i.test(d.fileData)) {
+              d.fileUrl = d.fileData;
+              d.fileData = '';
+              d.cloudBinRef = '';
             }
             return d;
           }));
         }
         if (merged.rulesCouncilPdfData && typeof merged.rulesCouncilPdfData === 'string' && merged.rulesCouncilPdfData.startsWith('data:')) {
           const up = await uploadDocDataToCloudBins(merged.rulesCouncilPdfData, merged.rulesCouncilPdfFileName || 'council-rules.pdf');
-          if (up && up.ok && up.ref) {
-            merged.rulesCouncilPdfData = up.ref;
+          if (up && up.ok && (up.url || up.ref)) {
+            merged.rulesCouncilPdfUrl = up.url || up.ref;
+            merged.rulesCouncilPdfData = '';
           }
         }
         if (merged.rulesColorPdfData && typeof merged.rulesColorPdfData === 'string' && merged.rulesColorPdfData.startsWith('data:')) {
           const up = await uploadDocDataToCloudBins(merged.rulesColorPdfData, merged.rulesColorPdfFileName || 'color-rules.pdf');
-          if (up && up.ok && up.ref) {
-            merged.rulesColorPdfData = up.ref;
+          if (up && up.ok && (up.url || up.ref)) {
+            merged.rulesColorPdfUrl = up.url || up.ref;
+            merged.rulesColorPdfData = '';
           }
+        }
+      }
+
+      let cloudSyncOk = true;
+      let cloudSyncError = '';
+      if (syncToCloud && CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
+        cloudSyncOk = false;
+        try {
+          const putRes = await fetch(CLOUD_SYNC.CONFIG_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(merged)
+          });
+          const resJson = await putRes.json().catch(() => null);
+          if (putRes.ok && resJson && resJson.ok) {
+            cloudSyncOk = true;
+            if (resJson.data && typeof resJson.data === 'object') {
+              merged = { ...merged, ...resJson.data };
+            }
+          } else {
+            cloudSyncError = (resJson && resJson.error) || `เซิร์ฟเวอร์ตอบกลับสถานะ HTTP ${putRes.status}`;
+          }
+        } catch (err) {
+          cloudSyncError = err.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์คลาวด์ได้';
+          console.warn('WDSDB Cloud Sync Warning:', err);
         }
       }
 
@@ -1752,45 +1709,6 @@ const WDSDB = {
         notifyRealtimeSync('config', merged);
       }
 
-      // ส่งข้อมูลขึ้นคลาวด์กลางทันที และตรวจสอบสถานะผลลัพธ์จริง
-      let cloudSyncOk = true;
-      let cloudSyncError = '';
-      if (syncToCloud && CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
-        cloudSyncOk = false;
-        let cloudPayload = buildCloudSafeConfigPayload(merged, false);
-        try {
-          let payloadStr = JSON.stringify(cloudPayload);
-          let putRes = await fetch(CLOUD_SYNC.CONFIG_URL, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: payloadStr
-          });
-
-          // หากติด 413 เพราะไฟล์เอกสารแนบขนาดใหญ่ ให้ตัด fileData เฉพาะเอกสารก่อนเพื่อรักษารูปแบนเนอร์/โลโก้ไว้
-          if (putRes.status === 413) {
-            cloudPayload = buildCloudSafeConfigPayload(merged, true);
-            payloadStr = JSON.stringify(cloudPayload);
-            putRes = await fetch(CLOUD_SYNC.CONFIG_URL, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: payloadStr
-            });
-          }
-
-          if (putRes.ok) {
-            cloudSyncOk = true;
-            console.log('WDSDB: Config successfully synced to Cloud!');
-          } else {
-            cloudSyncError = putRes.status === 413
-              ? 'ขนาดข้อมูล รูปภาพ หรือไฟล์ PDF ที่อัปโหลดใหญ่เกินขีดจำกัดคลาวด์ (HTTP 413) แนะนำให้ฝากไฟล์ PDF บน Google Drive แล้วนำลิงก์มาวางแทน'
-              : `เซิร์ฟเวอร์คลาวด์ตอบกลับสถานะ HTTP ${putRes.status}`;
-            console.warn('WDSDB Cloud Sync Status:', putRes.status, cloudSyncError);
-          }
-        } catch (err) {
-          cloudSyncError = err.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์คลาวด์ได้';
-          console.warn('WDSDB Cloud Sync Warning:', err);
-        }
-      }
       return { ...merged, _cloudSyncOk: cloudSyncOk, _cloudSyncError: cloudSyncError };
     } catch (e) {
       console.error('WDSDB saveConfig error:', e);
@@ -1808,34 +1726,17 @@ const WDSDB = {
     if (!CLOUD_SYNC.IS_ENABLED || typeof fetch === 'undefined') return null;
     try {
       const freshUrl = getFreshCloudUrl(CLOUD_SYNC.CONFIG_URL);
-      const remote = await fetchCleanJson(freshUrl, { cache: 'no-store' });
+      const rawResp = await fetchCleanJson(freshUrl, { cache: 'no-store' });
+      const remote = (rawResp && rawResp.ok !== undefined && rawResp.data !== undefined) ? rawResp.data : rawResp;
       if (!remote || typeof remote !== 'object') return null;
 
       const stored = localStorage.getItem(STORAGE_KEYS.CONFIG);
       const local = stored ? JSON.parse(stored) : null;
       const remoteTime = new Date(remote._lastUpdated || 0).getTime();
       const localTime = new Date(local?._lastUpdated || 0).getTime();
+      const localHasLegacyCloudBins = Boolean(stored && /cloudbins?:/i.test(stored));
 
-      // ตรวจสอบว่าในเครื่องมีไฟล์เอกสารที่เพิ่งอัปโหลดไว้ใน localStorage แต่ยังไม่ถูกย้ายขึ้น Cloud Bins หรือไม่
-      let hasUnmigratedLocalDocs = false;
-      if (local && Array.isArray(local.documentsList)) {
-        hasUnmigratedLocalDocs = local.documentsList.some(d => d && typeof d.fileData === 'string' && d.fileData.startsWith('data:'));
-      }
-      if (!hasUnmigratedLocalDocs && local) {
-        if ((typeof local.rulesCouncilPdfData === 'string' && local.rulesCouncilPdfData.startsWith('data:')) ||
-            (typeof local.rulesColorPdfData === 'string' && local.rulesColorPdfData.startsWith('data:'))) {
-          hasUnmigratedLocalDocs = true;
-        }
-      }
-
-      if (hasUnmigratedLocalDocs) {
-        // อัปโหลดไฟล์เอกสารที่ค้างอยู่ในเครื่องขึ้น Cloud Bins ทันทีและซิงค์ขึ้นคลาวด์
-        const migrated = await this.saveConfig(local, true);
-        return migrated || local;
-      }
-
-      // ดึงข้อมูลคลาวด์มาแสดงผลเมื่อคลาวด์ใหม่กว่า หรือเมื่อยังไม่มีข้อมูลในเครื่อง
-      const isCloudNewer = !local || !local._lastUpdated || (remoteTime > localTime);
+      const isCloudNewer = !local || !local._lastUpdated || (remoteTime > localTime) || (localHasLegacyCloudBins && remoteTime >= localTime);
 
       if (isCloudNewer) {
         const merged = { ...DEFAULT_SITE_CONFIG, ...remote };
@@ -1867,8 +1768,7 @@ const WDSDB = {
           window.dispatchEvent(new CustomEvent('wds-cloud-synced', { detail: merged }));
         }
         return merged;
-      } else if (localTime > remoteTime && remoteTime > 0) {
-        // หากข้อมูลในเครื่องใหม่กว่าคลาวด์ (เช่น เพิ่งกดบันทึกในหลังบ้าน) ให้ดันข้อมูลขึ้นคลาวด์อัตโนมัติ ป้องกันข้อมูลเด้งกลับ
+      } else if (localTime > remoteTime && remoteTime > 0 && !localHasLegacyCloudBins) {
         this.saveConfig(local, true).catch(() => {});
       }
       return local;
@@ -1910,7 +1810,7 @@ const WDSDB = {
   // ซิงค์ใบสมัครจากคลาวด์เข้าหน้าหลังบ้านและหน้าตรวจสอบสถานะ
   async syncApplicationsFromCloud() {
     if (!CLOUD_SYNC.IS_ENABLED || typeof fetch === 'undefined') return;
-    if (this._isMutatingApps || (this._lastAppMutationAt && Date.now() - this._lastAppMutationAt < 10000)) {
+    if (this._isMutatingApps || (this._lastAppMutationAt && Date.now() - this._lastAppMutationAt < 6000)) {
       return;
     }
     if (this._inFlightAppsSyncPromise) {
@@ -1919,14 +1819,10 @@ const WDSDB = {
     const syncStartedAt = Date.now();
     this._inFlightAppsSyncPromise = (async () => {
     try {
-      const councilUrl = getFreshCloudUrl(CLOUD_SYNC.COUNCIL_URL);
-      const colorUrl = getFreshCloudUrl(CLOUD_SYNC.COLOR_URL);
-      const [rCouncil, rColor] = await Promise.all([
-        fetchCleanJson(councilUrl, { cache: 'no-store' }),
-        fetchCleanJson(colorUrl, { cache: 'no-store' })
-      ]);
+      const allResp = await fetchCleanJson(getFreshCloudUrl(`${CLOUD_SYNC.STORAGE_API}?type=all`), { cache: 'no-store' });
+      const rCouncil = allResp && Array.isArray(allResp.council) ? allResp.council : null;
+      const rColor = allResp && Array.isArray(allResp.color) ? allResp.color : null;
 
-      // ป้องกันการเขียนทับข้อมูลหากมีการลบ/แก้ไขเกิดขึ้นระหว่างกำลังดึงข้อมูลจากคลาวด์
       if (this._isMutatingApps || (this._lastAppMutationAt && this._lastAppMutationAt >= syncStartedAt)) {
         return;
       }
@@ -1937,20 +1833,21 @@ const WDSDB = {
       } catch (e) {}
 
       const now = Date.now();
-      const RECENT_PENDING_MS = 10 * 60 * 1000; // 10 นาทีสำหรับรายการที่เพิ่งสมัครจากเครื่องนี้และยังรออัปโหลด
+      const RECENT_PENDING_MS = 10 * 60 * 1000;
+      const isUsableLocalPhoto = (p) => (
+        typeof p === 'string' &&
+        (p.startsWith('https://') || (p.startsWith('data:image/') && !p.startsWith('data:image/svg+xml')))
+      );
 
       if (Array.isArray(rCouncil)) {
-        // กรองข้อมูลตัวอย่างและรายการที่ถูกลบแล้วออกถาวร
-        const cleanRemote = rCouncil.filter(item => 
+        const cleanRemote = rCouncil.filter(item =>
           item && item.id && item.id !== 'COUNCIL-2570-001' && item.id !== 'COUNCIL-2570-002' && item.partyName !== 'พรรคก้าวใหม่ วชิรธรรม' && !deletedSet.has(item.id)
         ).map(item => ({ ...item, _syncedToCloud: true }));
         const localCouncil = this.getCouncilList().filter(item => item && item.id && !deletedSet.has(item.id));
         const map = new Map();
         cleanRemote.forEach(item => map.set(item.id, item));
 
-        // ยึดคลาวด์เป็นหลัก เพื่อให้มือถือและคอมพิวเตอร์ตรงกัน 100%
-        // เฉพาะรายการที่เพิ่งสร้างใหม่บนเครื่องนี้และยังไม่ได้ซิงค์ขึ้นคลาวด์เท่านั้นที่จะถูกผสานและส่งขึ้นคลาวด์
-        let needPush = cleanRemote.length !== rCouncil.filter(item => item && item.id && item.id !== 'COUNCIL-2570-001' && item.id !== 'COUNCIL-2570-002' && item.partyName !== 'พรรคก้าวใหม่ วชิรธรรม').length;
+        let needPush = false;
         localCouncil.forEach(locItem => {
           if (locItem && locItem.id && locItem.id !== 'COUNCIL-2570-001' && locItem.partyName !== 'พรรคก้าวใหม่ วชิรธรรม') {
             if (!map.has(locItem.id)) {
@@ -1960,12 +1857,15 @@ const WDSDB = {
                 needPush = true;
               }
             } else {
-              // ดึงภาพจากเครื่องท้องถิ่นมาเสริมหากคลาวด์ลดทอนภาพไว้
+              // หากเครื่องผู้สมัครยังมีรูปต้นฉบับแต่บนคลาวด์ว่าง (เช่น สมัครช่วงก่อนย้ายระบบ) ให้กู้คืนรูปจากเครื่องผู้สมัครขึ้นคลาวด์ให้อัตโนมัติ!
               const remoteItem = map.get(locItem.id);
               if (locItem.members && remoteItem.members) {
                 Object.keys(locItem.members).forEach(k => {
-                  if (locItem.members[k]?.photo && !remoteItem.members[k]?.photo) {
-                    remoteItem.members[k].photo = locItem.members[k].photo;
+                  const locP = locItem.members[k]?.photo;
+                  const remP = remoteItem.members[k]?.photo;
+                  if (isUsableLocalPhoto(locP) && (!remP || remP.startsWith('cloudbin:') || remP.startsWith('data:image/svg+xml'))) {
+                    remoteItem.members[k].photo = locP;
+                    needPush = true;
                   }
                 });
               }
@@ -1980,7 +1880,8 @@ const WDSDB = {
         if (needPush && CLOUD_SYNC.IS_ENABLED) {
           const ok = await this.pushApplicationsToCloud('council', mergedCouncil);
           if (ok) {
-            localStorage.setItem(STORAGE_KEYS.COUNCIL, JSON.stringify(mergedCouncil.map(x => ({ ...x, _syncedToCloud: true }))));
+            const refreshed = this.getCouncilList().map(x => ({ ...x, _syncedToCloud: true }));
+            localStorage.setItem(STORAGE_KEYS.COUNCIL, JSON.stringify(refreshed));
           }
         }
       }
@@ -1993,7 +1894,7 @@ const WDSDB = {
         const mapColor = new Map();
         cleanRemoteColor.forEach(item => mapColor.set(item.id, item));
 
-        let needPushColor = cleanRemoteColor.length !== rColor.filter(item => item && item.id && !DEMO_COLOR_IDS.has(item.id)).length;
+        let needPushColor = false;
         localColor.forEach(locItem => {
           if (locItem && locItem.id && !DEMO_COLOR_IDS.has(locItem.id)) {
             if (!mapColor.has(locItem.id)) {
@@ -2004,8 +1905,11 @@ const WDSDB = {
               }
             } else {
               const remoteItem = mapColor.get(locItem.id);
-              if (locItem.leader?.photo && (!remoteItem.leader?.photo || remoteItem.leader.photo.startsWith('cloudbin:'))) {
-                remoteItem.leader.photo = locItem.leader.photo;
+              const locP = locItem.leader?.photo;
+              const remP = remoteItem.leader?.photo;
+              if (isUsableLocalPhoto(locP) && (!remP || remP.startsWith('cloudbin:') || remP.startsWith('data:image/svg+xml'))) {
+                remoteItem.leader.photo = locP;
+                needPushColor = true;
               }
             }
           }
@@ -2018,7 +1922,8 @@ const WDSDB = {
         if (needPushColor && CLOUD_SYNC.IS_ENABLED) {
           const ok = await this.pushApplicationsToCloud('color', mergedColor);
           if (ok) {
-            localStorage.setItem(STORAGE_KEYS.COLOR, JSON.stringify(mergedColor.map(x => ({ ...x, _syncedToCloud: true }))));
+            const refreshed = this.getColorList().map(x => ({ ...x, _syncedToCloud: true }));
+            localStorage.setItem(STORAGE_KEYS.COLOR, JSON.stringify(refreshed));
           }
         }
       }
@@ -2071,11 +1976,13 @@ const WDSDB = {
 
   async saveCouncilApplication(data) {
     this.init();
+    this._isMutatingApps = true;
+    this._lastAppMutationAt = Date.now();
     const cfg = this.getConfig();
     const list = this.getCouncilList();
     const uniq = Math.random().toString(36).substring(2, 6).toUpperCase();
     const id = `COUNCIL-${cfg.academicYear}-` + String(list.length + 1).padStart(3, '0') + '-' + uniq;
-    const newEntry = {
+    let newEntry = {
       ...data,
       id,
       status: 'pending',
@@ -2085,8 +1992,35 @@ const WDSDB = {
       _createdTimestamp: Date.now(),
       _syncedToCloud: false
     };
-    list.unshift(newEntry);
-    localStorage.setItem(STORAGE_KEYS.COUNCIL, JSON.stringify(list));
+
+    try {
+      if (CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
+        await this.uploadApplicationPhotosToCloudBins(newEntry);
+        const res = await fetch(CLOUD_SYNC.STORAGE_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'saveApplication',
+            type: 'council',
+            entry: newEntry
+          })
+        });
+        const resJson = await res.json().catch(() => null);
+        if (res.ok && resJson && resJson.ok && resJson.entry) {
+          newEntry = { ...resJson.entry, _syncedToCloud: true };
+        }
+      }
+    } catch (err) {
+      console.warn('Cloud council save error:', err);
+    } finally {
+      this._isMutatingApps = false;
+      this._lastAppMutationAt = Date.now();
+    }
+
+    const updatedList = [newEntry, ...this.getCouncilList().filter(x => x && x.id !== newEntry.id)];
+    try {
+      localStorage.setItem(STORAGE_KEYS.COUNCIL, JSON.stringify(updatedList));
+    } catch (e) {}
     if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
       window.dispatchEvent(new CustomEvent('wds-apps-synced'));
     }
@@ -2094,43 +2028,19 @@ const WDSDB = {
       notifyRealtimeSync('applications');
     }
 
-    // ซิงค์ใบสมัครขึ้นคลาวด์ทันที (หากเน็ตช้า ให้รันต่อเบื้องหลังเพื่อให้ผู้สมัครเห็นหน้าต่างสำเร็จทันทีโดยไม่ค้าง)
-    if (CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
-      const syncPromise = (async () => {
-        try {
-          const bustUrl = getFreshCloudUrl(CLOUD_SYNC.COUNCIL_URL);
-          const remoteList = await fetchCleanJson(bustUrl, { cache: 'no-store' });
-          const arr = Array.isArray(remoteList)
-            ? remoteList.filter(item => item && item.id !== 'COUNCIL-2570-001' && item.id !== 'COUNCIL-2570-002' && item.partyName !== 'พรรคก้าวใหม่ วชิรธรรม')
-            : [];
-          if (!arr.some(item => item.id === newEntry.id)) {
-            arr.unshift({ ...newEntry, _syncedToCloud: true });
-            const ok = await WDSDB.pushApplicationsToCloud('council', arr);
-            if (ok) {
-              const cur = WDSDB.getCouncilList().map(x => x.id === newEntry.id ? { ...x, _syncedToCloud: true } : x);
-              localStorage.setItem(STORAGE_KEYS.COUNCIL, JSON.stringify(cur));
-            }
-          }
-        } catch (err) {
-          console.warn('Cloud council sync:', err);
-        }
-      })();
-      try {
-        await Promise.race([syncPromise, new Promise(r => setTimeout(r, 2500))]);
-      } catch (e) {}
-    }
-
     return newEntry;
   },
 
   async saveColorApplication(data) {
     this.init();
+    this._isMutatingApps = true;
+    this._lastAppMutationAt = Date.now();
     const cfg = this.getConfig();
     const list = this.getColorList();
     const uniq = Math.random().toString(36).substring(2, 6).toUpperCase();
     const id = `COLOR-${cfg.academicYear}-` + String(list.length + 1).padStart(3, '0') + '-' + uniq;
     const colorObj = COLOR_HOUSES.find(c => c.id === data.colorId) || {};
-    const newEntry = {
+    let newEntry = {
       ...data,
       id,
       colorName: colorObj.name || data.colorId,
@@ -2141,38 +2051,40 @@ const WDSDB = {
       _createdTimestamp: Date.now(),
       _syncedToCloud: false
     };
-    list.unshift(newEntry);
-    localStorage.setItem(STORAGE_KEYS.COLOR, JSON.stringify(list));
+
+    try {
+      if (CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
+        await this.uploadApplicationPhotosToCloudBins(newEntry);
+        const res = await fetch(CLOUD_SYNC.STORAGE_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'saveApplication',
+            type: 'color',
+            entry: newEntry
+          })
+        });
+        const resJson = await res.json().catch(() => null);
+        if (res.ok && resJson && resJson.ok && resJson.entry) {
+          newEntry = { ...resJson.entry, _syncedToCloud: true };
+        }
+      }
+    } catch (err) {
+      console.warn('Cloud color save error:', err);
+    } finally {
+      this._isMutatingApps = false;
+      this._lastAppMutationAt = Date.now();
+    }
+
+    const updatedList = [newEntry, ...this.getColorList().filter(x => x && x.id !== newEntry.id)];
+    try {
+      localStorage.setItem(STORAGE_KEYS.COLOR, JSON.stringify(updatedList));
+    } catch (e) {}
     if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
       window.dispatchEvent(new CustomEvent('wds-apps-synced'));
     }
     if (typeof notifyRealtimeSync === 'function') {
       notifyRealtimeSync('applications');
-    }
-
-    // ซิงค์ใบสมัครขึ้นคลาวด์ทันที (หากเน็ตช้า ให้รันต่อเบื้องหลังเพื่อให้ผู้สมัครเห็นหน้าต่างสำเร็จทันทีโดยไม่ค้าง)
-    if (CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
-      const syncPromise = (async () => {
-        try {
-          const bustUrl = getFreshCloudUrl(CLOUD_SYNC.COLOR_URL);
-          const remoteList = await fetchCleanJson(bustUrl, { cache: 'no-store' });
-          const DEMO_COLOR_IDS = new Set(['COLOR-2570-001', 'COLOR-2570-002', 'COLOR-2570-003', 'COLOR-2570-004', 'COLOR-2570-005']);
-          const arr = Array.isArray(remoteList) ? remoteList.filter(item => item && !DEMO_COLOR_IDS.has(item.id)) : [];
-          if (!arr.some(item => item.id === newEntry.id)) {
-            arr.unshift({ ...newEntry, _syncedToCloud: true });
-            const ok = await WDSDB.pushApplicationsToCloud('color', arr);
-            if (ok) {
-              const cur = WDSDB.getColorList().map(x => x.id === newEntry.id ? { ...x, _syncedToCloud: true } : x);
-              localStorage.setItem(STORAGE_KEYS.COLOR, JSON.stringify(cur));
-            }
-          }
-        } catch (err) {
-          console.warn('Cloud color sync:', err);
-        }
-      })();
-      try {
-        await Promise.race([syncPromise, new Promise(r => setTimeout(r, 2500))]);
-      } catch (e) {}
     }
 
     return newEntry;
@@ -2328,6 +2240,7 @@ const WDSDB = {
     const list = type === 'council' ? this.getCouncilList() : this.getColorList();
     const idx = list.findIndex(x => x.id === id);
     if (idx !== -1) {
+      const reviewedAt = new Date().toLocaleDateString('th-TH');
       list[idx].status = newStatus;
       if (candidateNumber !== undefined) list[idx].candidateNumber = candidateNumber;
       if (notes !== undefined) list[idx].notes = notes;
@@ -2335,7 +2248,7 @@ const WDSDB = {
         list[idx].colorId = extra.colorId;
         if (extra.colorName) list[idx].colorName = extra.colorName;
       }
-      list[idx].reviewedAt = new Date().toLocaleDateString('th-TH');
+      list[idx].reviewedAt = reviewedAt;
       localStorage.setItem(key, JSON.stringify(list));
       if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
         window.dispatchEvent(new CustomEvent('wds-apps-synced'));
@@ -2344,10 +2257,25 @@ const WDSDB = {
         notifyRealtimeSync('applications');
       }
 
-      // ซิงค์สถานะใหม่ขึ้นคลาวด์ทันทีโดยใช้ pushApplicationsToCloud เพื่อป้องกันขนาดเกิน 413 และไม่ให้ sync ทับ
       try {
         if (CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
-          await this.pushApplicationsToCloud(type, list);
+          const res = await fetch(CLOUD_SYNC.STORAGE_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'updateStatus',
+              type,
+              id,
+              status: newStatus,
+              candidateNumber,
+              notes,
+              reviewedAt,
+              extra
+            })
+          });
+          if (!res.ok) {
+            await this.pushApplicationsToCloud(type, list);
+          }
         }
       } catch (err) {
         console.warn('WDSDB updateStatus Cloud Error:', err);
@@ -2359,6 +2287,103 @@ const WDSDB = {
     }
     this._isMutatingApps = false;
     return false;
+  },
+
+  async updateApplicationPhotos(type, id, { leaderPhoto, memberPhotos } = {}) {
+    this.init();
+    this._isMutatingApps = true;
+    this._lastAppMutationAt = Date.now();
+    const key = type === 'council' ? STORAGE_KEYS.COUNCIL : STORAGE_KEYS.COLOR;
+    const list = type === 'council' ? this.getCouncilList() : this.getColorList();
+    const idx = list.findIndex(x => x && x.id === id);
+    if (idx === -1) {
+      this._isMutatingApps = false;
+      return { ok: false, error: 'ไม่พบใบสมัครที่ระบุ' };
+    }
+
+    const appPrefix = String(id).toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    const resolvedMemberPhotos = {};
+    let resolvedLeaderPhoto = leaderPhoto;
+
+    try {
+      if (typeof resolvedLeaderPhoto === 'string' && resolvedLeaderPhoto.startsWith('data:image/')) {
+        const up = await uploadPrImageToCloudBin(resolvedLeaderPhoto, 'photos', `${appPrefix}-leader`);
+        if (up && up.ok && (up.url || up.uri)) resolvedLeaderPhoto = up.url || up.uri;
+      }
+
+      if (memberPhotos && typeof memberPhotos === 'object') {
+        const entries = Object.entries(memberPhotos);
+        for (const [posKey, rawVal] of entries) {
+          if (typeof rawVal === 'string' && rawVal.startsWith('data:image/')) {
+            const up = await uploadPrImageToCloudBin(rawVal, 'photos', `${appPrefix}-${posKey}`);
+            resolvedMemberPhotos[posKey] = (up && up.ok && (up.url || up.uri)) ? (up.url || up.uri) : rawVal;
+          } else {
+            resolvedMemberPhotos[posKey] = rawVal;
+          }
+        }
+      }
+
+      // อัปเดตในเครื่องทันที
+      if (resolvedLeaderPhoto !== undefined && list[idx].leader) {
+        list[idx].leader.photo = resolvedLeaderPhoto;
+        delete list[idx].leader.photoBinUrl;
+      }
+      if (Object.keys(resolvedMemberPhotos).length > 0 && list[idx].members) {
+        if (Array.isArray(list[idx].members)) {
+          for (const [k, v] of Object.entries(resolvedMemberPhotos)) {
+            const mIdx = Number(k);
+            if (!Number.isNaN(mIdx) && list[idx].members[mIdx]) {
+              list[idx].members[mIdx].photo = v;
+              delete list[idx].members[mIdx].photoBinUrl;
+            }
+          }
+        } else {
+          for (const [posKey, v] of Object.entries(resolvedMemberPhotos)) {
+            if (list[idx].members[posKey]) {
+              list[idx].members[posKey].photo = v;
+              delete list[idx].members[posKey].photoBinUrl;
+            }
+          }
+        }
+      }
+      localStorage.setItem(key, JSON.stringify(list));
+
+      // อัปเดตขึ้นเซิร์ฟเวอร์ Vercel Blob แบบ Atomic
+      if (CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
+        const res = await fetch(CLOUD_SYNC.STORAGE_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'updatePhotos',
+            type,
+            id,
+            leaderPhoto: resolvedLeaderPhoto,
+            memberPhotos: resolvedMemberPhotos
+          })
+        });
+        const resJson = await res.json().catch(() => null);
+        if (res.ok && resJson && resJson.ok && resJson.entry) {
+          list[idx] = { ...resJson.entry, _syncedToCloud: true };
+          localStorage.setItem(key, JSON.stringify(list));
+        } else {
+          await this.pushApplicationsToCloud(type, list);
+        }
+      }
+
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('wds-apps-synced'));
+      }
+      if (typeof notifyRealtimeSync === 'function') {
+        notifyRealtimeSync('applications');
+      }
+      return { ok: true, entry: list[idx] };
+    } catch (err) {
+      console.error('updateApplicationPhotos error:', err);
+      return { ok: false, error: err.message || 'ไม่สามารถบันทึกรูปถ่ายได้' };
+    } finally {
+      this._isMutatingApps = false;
+      this._lastAppMutationAt = Date.now();
+    }
   },
 
   async deleteApplication(type, id) {
@@ -2381,10 +2406,20 @@ const WDSDB = {
       window.dispatchEvent(new CustomEvent('wds-apps-synced'));
     }
 
-    // ซิงค์การลบข้อมูลขึ้นคลาวด์ทันที โดยใช้ pushApplicationsToCloud เพื่อป้องกันขนาดเกิน 413 และรอให้เสร็จจริง
     try {
       if (CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
-        await this.pushApplicationsToCloud(type, list);
+        const res = await fetch(CLOUD_SYNC.STORAGE_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'deleteApplication',
+            type,
+            id
+          })
+        });
+        if (!res.ok) {
+          await this.pushApplicationsToCloud(type, list);
+        }
       }
     } catch (err) {
       console.warn('WDSDB deleteApplication Cloud Error:', err);

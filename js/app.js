@@ -937,9 +937,168 @@ function handleImageUpload(inputElement, previewImgElement, hiddenInputElement, 
   }
 }
 
-// ====== ระบบอัปโหลดและบีบอัดรูปถ่ายนักเรียนสำหรับมือถือทุกรุ่น (iOS Safari / Android / LINE In-App Browser) ======
+// ====== ระบบอัปโหลดและบีบอัดรูปถ่ายนักเรียนสำหรับมือถือทุกรุ่น (iOS Safari / Android / HEIC / LINE In-App Browser) ======
 window._wdsUploadedPhotos = window._wdsUploadedPhotos || {};
+window._wdsPendingPhotoPromises = window._wdsPendingPhotoPromises || new Map();
 window._wdsPhotoUploading = false;
+
+function loadHeicConverterOnDemand() {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+  if (typeof window.heic2any === 'function') return Promise.resolve(window.heic2any);
+  if (window._wdsHeicPromise) return window._wdsHeicPromise;
+  window._wdsHeicPromise = new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+    s.onload = () => resolve(typeof window.heic2any === 'function' ? window.heic2any : null);
+    s.onerror = () => resolve(null);
+    document.head.appendChild(s);
+  });
+  return window._wdsHeicPromise;
+}
+
+async function waitForPendingStudentPhotos() {
+  if (!window._wdsPendingPhotoPromises || window._wdsPendingPhotoPromises.size === 0) return;
+  await Promise.allSettled(Array.from(window._wdsPendingPhotoPromises.values()));
+}
+window.waitForPendingStudentPhotos = waitForPendingStudentPhotos;
+
+function compressStudentPhotoFile(file) {
+  return new Promise((resolve) => {
+    const encodeImageSource = (source, origW, origH) => {
+      const drawAt = (dimLimit, q) => {
+        let w = origW || 360;
+        let h = origH || 450;
+        if (w > dimLimit || h > dimLimit) {
+          if (w > h) {
+            h = Math.max(1, Math.round((h * dimLimit) / w));
+            w = dimLimit;
+          } else {
+            w = Math.max(1, Math.round((w * dimLimit) / h));
+            h = dimLimit;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(source, 0, 0, w, h);
+        return canvas.toDataURL('image/jpeg', q);
+      };
+
+      // ความคมชัดระดับงานพิมพ์ 1.5 นิ้วบนกระดาษ A4 (~25-45 KB/รูป บน Vercel Blob ไม่ติดเพดาน 100KB)
+      let out = drawAt(480, 0.82);
+      if (out.length > 90000) out = drawAt(400, 0.76);
+      if (out.length > 70000) out = drawAt(340, 0.70);
+      return out;
+    };
+
+    const tryDecodeBlob = (targetBlob, allowHeicFallback) => {
+      const fallbackWithFileReader = () => {
+        try {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            const rawData = e.target?.result || '';
+            if (!rawData) {
+              if (allowHeicFallback) return tryHeicConversion();
+              return resolve('');
+            }
+            const img = new Image();
+            img.onload = function () {
+              try {
+                resolve(encodeImageSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height));
+              } catch (err) {
+                resolve(rawData.startsWith('data:image/') ? rawData : '');
+              }
+            };
+            img.onerror = function () {
+              if (allowHeicFallback) return tryHeicConversion();
+              resolve('');
+            };
+            img.src = rawData;
+          };
+          reader.onerror = function () {
+            if (allowHeicFallback) return tryHeicConversion();
+            resolve('');
+          };
+          reader.readAsDataURL(targetBlob);
+        } catch (err) {
+          resolve('');
+        }
+      };
+
+      const fallbackWithImageBitmap = () => {
+        if (typeof createImageBitmap === 'function') {
+          createImageBitmap(targetBlob).then(bitmap => {
+            try {
+              const out = encodeImageSource(bitmap, bitmap.width, bitmap.height);
+              if (typeof bitmap.close === 'function') bitmap.close();
+              resolve(out);
+            } catch (err) {
+              fallbackWithFileReader();
+            }
+          }).catch(() => {
+            fallbackWithFileReader();
+          });
+        } else {
+          fallbackWithFileReader();
+        }
+      };
+
+      const tryHeicConversion = async () => {
+        try {
+          const heic2any = await loadHeicConverterOnDemand();
+          if (!heic2any) return resolve('');
+          const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
+          const jpegBlob = Array.isArray(converted) ? converted[0] : converted;
+          if (jpegBlob) {
+            return tryDecodeBlob(jpegBlob, false);
+          }
+        } catch (e) { }
+        resolve('');
+      };
+
+      if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        try {
+          const objUrl = URL.createObjectURL(targetBlob);
+          const img = new Image();
+          img.onload = function () {
+            try {
+              const out = encodeImageSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+              URL.revokeObjectURL(objUrl);
+              resolve(out);
+            } catch (err) {
+              URL.revokeObjectURL(objUrl);
+              fallbackWithImageBitmap();
+            }
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(objUrl);
+            const isHeic = /heic|heif/i.test(file.type || '') || /\.(heic|heif)$/i.test(file.name || '');
+            if (allowHeicFallback && isHeic) {
+              tryHeicConversion();
+            } else {
+              fallbackWithImageBitmap();
+            }
+          };
+          img.src = objUrl;
+          return;
+        } catch (e) {
+          fallbackWithImageBitmap();
+          return;
+        }
+      }
+
+      fallbackWithImageBitmap();
+    };
+
+    tryDecodeBlob(file, true);
+  });
+}
+window.compressStudentPhotoFile = compressStudentPhotoFile;
 
 function handleStudentPhotoSelect(input, key) {
   if (!input || !input.files || !input.files[0]) return;
@@ -954,164 +1113,79 @@ function handleStudentPhotoSelect(input, key) {
   window._wdsPhotoUploading = true;
 
   const placeholderNow = document.getElementById(`placeholder_${key}`);
-  const origPlaceholderHtml = placeholderNow ? placeholderNow.innerHTML : '';
+  const origPlaceholderHtml = placeholderNow ? (placeholderNow.dataset.origHtml || placeholderNow.innerHTML) : '';
   if (placeholderNow) {
+    if (!placeholderNow.dataset.origHtml) placeholderNow.dataset.origHtml = origPlaceholderHtml;
     placeholderNow.classList.remove('hidden');
     placeholderNow.innerHTML = `
       <i class="fa-solid fa-spinner fa-spin text-xl text-blue-600 mb-1"></i>
-      <div class="text-[11px] font-semibold text-blue-700">กำลังโหลดรูป...</div>
+      <div class="text-[11px] font-semibold text-blue-700">กำลังอัปโหลดรูป...</div>
     `;
   }
 
-  const encodeImageSource = (source, origW, origH) => {
-    const drawAt = (dimLimit, q) => {
-      let w = origW || 160;
-      let h = origH || 200;
-      if (w > dimLimit || h > dimLimit) {
-        if (w > h) {
-          h = Math.max(1, Math.round((h * dimLimit) / w));
-          w = dimLimit;
-        } else {
-          w = Math.max(1, Math.round((w * dimLimit) / h));
-          h = dimLimit;
+  const taskPromise = (async () => {
+    try {
+      const compressedData = await compressStudentPhotoFile(file);
+      try { input.value = ''; } catch (e) { }
+
+      if (!compressedData || typeof compressedData !== 'string' || !compressedData.startsWith('data:image/') || compressedData.length < 100) {
+        const ph = document.getElementById(`placeholder_${key}`);
+        if (ph && origPlaceholderHtml) ph.innerHTML = origPlaceholderHtml;
+        alert('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้ กรุณาเลือกรูปภาพชนิด JPG หรือ PNG หรือใช้กล้องถ่ายรูปใหม่ค่ะ');
+        return;
+      }
+
+      // แสดงตัวอย่างรูปถ่ายบนหน้าจอทันทีจากไฟล์บีบอัดในเครื่อง
+      let finalPhotoValue = compressedData;
+      window._wdsUploadedPhotos[key] = finalPhotoValue;
+
+      const img = document.getElementById(`preview_${key}`);
+      const ph = document.getElementById(`placeholder_${key}`);
+      const hiddenInput = document.getElementById(`photoData_${key}`);
+      const btnSpan = document.getElementById(`photoBtnText_${key}`);
+
+      if (ph) {
+        if (origPlaceholderHtml) ph.innerHTML = origPlaceholderHtml;
+        ph.classList.add('hidden');
+      }
+      if (img) {
+        img.src = compressedData;
+        img.classList.remove('hidden');
+      }
+      if (hiddenInput) {
+        hiddenInput.value = finalPhotoValue;
+      }
+      if (btnSpan) {
+        btnSpan.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-blue-600 mr-1"></i> กำลังบันทึกขึ้นระบบ...';
+      }
+
+      // อัปโหลดขึ้น Vercel Blob ทันทีเบื้องหลัง เพื่อให้ได้ลิงก์ HTTPS ถาวรที่แสดงผลได้ทุกเครื่อง 100%
+      if (typeof uploadPrImageToCloudBin === 'function') {
+        const upRes = await uploadPrImageToCloudBin(compressedData, 'photos', `student-${key}`);
+        if (upRes && upRes.ok && (upRes.url || upRes.uri)) {
+          finalPhotoValue = upRes.url || upRes.uri;
+          window._wdsUploadedPhotos[key] = finalPhotoValue;
+          const latestHidden = document.getElementById(`photoData_${key}`);
+          if (latestHidden) latestHidden.value = finalPhotoValue;
         }
       }
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(source, 0, 0, w, h);
-      return canvas.toDataURL('image/jpeg', q);
-    };
 
-    // ย่อขนาดรูปถ่ายนักเรียนให้เล็กกะทัดรัด (~4-7KB/รูป) เพื่อไม่ให้เปลืองพื้นที่คลาวด์และซิงค์ได้ครบทุกคน
-    let out = drawAt(180, 0.58);
-    if (out.length > 8500) out = drawAt(150, 0.50);
-    if (out.length > 6500) out = drawAt(130, 0.44);
-    return out;
-  };
-
-  const applyCompressedPhoto = (compressedData) => {
-    window._wdsPhotoUploading = false;
-    try { input.value = ''; } catch (e) { }
-
-    if (!compressedData || typeof compressedData !== 'string' || !compressedData.startsWith('data:image/') || compressedData.length < 100) {
-      const ph = document.getElementById(`placeholder_${key}`);
-      if (ph && origPlaceholderHtml) ph.innerHTML = origPlaceholderHtml;
-      alert('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้ กรุณาเลือกรูปภาพชนิด JPG หรือ PNG หรือใช้กล้องถ่ายรูปใหม่ค่ะ');
-      return;
+      const latestBtn = document.getElementById(`photoBtnText_${key}`);
+      if (latestBtn) {
+        latestBtn.innerHTML = '<i class="fa-solid fa-check text-emerald-600 mr-1"></i> เปลี่ยนรูปถ่าย';
+      }
+      if (typeof scheduleSaveCouncilDraft === 'function') scheduleSaveCouncilDraft();
+      if (typeof scheduleSaveColorDraft === 'function') scheduleSaveColorDraft();
+      if (typeof showToast === 'function') {
+        showToast('แนบรูปถ่ายเรียบร้อยแล้ว', 'success');
+      }
+    } finally {
+      window._wdsPendingPhotoPromises.delete(key);
+      window._wdsPhotoUploading = window._wdsPendingPhotoPromises.size > 0;
     }
+  })();
 
-    window._wdsUploadedPhotos[key] = compressedData;
-
-    const img = document.getElementById(`preview_${key}`);
-    const ph = document.getElementById(`placeholder_${key}`);
-    const hiddenInput = document.getElementById(`photoData_${key}`);
-    const btnSpan = document.getElementById(`photoBtnText_${key}`);
-
-    if (ph) {
-      if (origPlaceholderHtml) ph.innerHTML = origPlaceholderHtml;
-      ph.classList.add('hidden');
-    }
-    if (img) {
-      img.src = compressedData;
-      img.classList.remove('hidden');
-    }
-    if (hiddenInput) {
-      hiddenInput.value = compressedData;
-    }
-    if (btnSpan) {
-      btnSpan.innerHTML = '<i class="fa-solid fa-check text-emerald-600 mr-1"></i> เปลี่ยนรูปถ่าย';
-    }
-    if (typeof scheduleSaveCouncilDraft === 'function') scheduleSaveCouncilDraft();
-    if (typeof scheduleSaveColorDraft === 'function') scheduleSaveColorDraft();
-    if (typeof showToast === 'function') {
-      showToast('แนบรูปถ่ายเรียบร้อยแล้ว', 'success');
-    }
-  };
-
-  const fallbackWithFileReader = () => {
-    try {
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const rawData = e.target?.result || '';
-        if (!rawData) {
-          applyCompressedPhoto('');
-          return;
-        }
-        const img = new Image();
-        img.onload = function () {
-          try {
-            const out = encodeImageSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
-            applyCompressedPhoto(out);
-          } catch (err) {
-            applyCompressedPhoto(rawData.startsWith('data:image/') ? rawData : '');
-          }
-        };
-        img.onerror = function () {
-          applyCompressedPhoto('');
-        };
-        img.src = rawData;
-      };
-      reader.onerror = function () {
-        applyCompressedPhoto('');
-      };
-      reader.readAsDataURL(file);
-    } catch (err) {
-      applyCompressedPhoto('');
-    }
-  };
-
-  const fallbackWithImageBitmap = () => {
-    if (typeof createImageBitmap === 'function') {
-      createImageBitmap(file).then(bitmap => {
-        try {
-          const out = encodeImageSource(bitmap, bitmap.width, bitmap.height);
-          if (typeof bitmap.close === 'function') bitmap.close();
-          applyCompressedPhoto(out);
-        } catch (err) {
-          fallbackWithFileReader();
-        }
-      }).catch(() => {
-        fallbackWithFileReader();
-      });
-    } else {
-      fallbackWithFileReader();
-    }
-  };
-
-  // วิธีที่ 1: ใช้ Blob Object URL (ประหยัดหน่วยความจำบนมือถือ iOS/Android สูงสุด ไม่ค้างเมื่อถ่ายรูปความละเอียดสูง)
-  if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-    try {
-      const objUrl = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = function () {
-        try {
-          const out = encodeImageSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
-          URL.revokeObjectURL(objUrl);
-          applyCompressedPhoto(out);
-        } catch (err) {
-          URL.revokeObjectURL(objUrl);
-          fallbackWithImageBitmap();
-        }
-      };
-      img.onerror = function () {
-        URL.revokeObjectURL(objUrl);
-        fallbackWithImageBitmap();
-      };
-      img.src = objUrl;
-      return;
-    } catch (e) {
-      fallbackWithImageBitmap();
-      return;
-    }
-  }
-
-  fallbackWithImageBitmap();
+  window._wdsPendingPhotoPromises.set(key, taskPromise);
 }
 window.handleStudentPhotoSelect = handleStudentPhotoSelect;
 
