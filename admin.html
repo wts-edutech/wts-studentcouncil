@@ -405,6 +405,12 @@
             <i class="fa-solid fa-arrows-rotate"></i>
             <span class="hidden md:inline">ซิงค์คลาวด์</span>
           </button>
+          <button type="button" onclick="openAttendanceExportModal('all')"
+            class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+            title="ส่งออกไฟล์ Excel ใบลงชื่อเข้าประชุม / เซ็นชื่อผู้สมัคร">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>ใบเซ็นชื่อประชุม (Excel)</span>
+          </button>
           <div id="adminUserBadge"
             class="hidden md:flex items-center gap-1.5 px-3 py-1 bg-white/10 rounded-full border border-white/20 text-xs text-white">
             <i class="fa-solid fa-user-shield text-amber-300"></i>
@@ -611,12 +617,15 @@
             </button>
           </div>
 
-          <div class="pb-1.5 hidden flex items-center gap-2" id="toolbarExportGroup">
+          <div class="pb-1.5 hidden flex flex-wrap items-center gap-2" id="toolbarExportGroup">
             <button type="button" onclick="triggerManualSyncApplications()" class="gov-btn gov-btn-navy text-xs">
               <i class="fa-solid fa-rotate mr-1"></i> ซิงค์ดึงข้อมูลล่าสุด
             </button>
-            <button onclick="exportCurrentTable()" class="gov-btn gov-btn-green text-xs">
-              <i class="fa-solid fa-file-excel mr-1"></i> ส่งออก Excel (CSV)
+            <button type="button" onclick="openAttendanceExportModal()" class="gov-btn bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-xs cursor-pointer">
+              <i class="fa-solid fa-signature mr-1"></i> ใบเซ็นชื่อประชุม (Excel .xlsx)
+            </button>
+            <button onclick="exportCurrentTable()" class="gov-btn gov-btn-gray text-xs">
+              <i class="fa-solid fa-file-csv mr-1"></i> ทะเบียนสรุป (CSV)
             </button>
           </div>
         </div>
@@ -2235,14 +2244,19 @@
               </div>
             </div>
 
-            <div class="flex items-center space-x-2 w-full sm:w-auto">
-              <span class="text-slate-600 font-semibold whitespace-nowrap">สถานะคุณสมบัติ:</span>
-              <select id="statusFilter" onchange="renderTable()" class="gov-select">
-                <option value="all">แสดงทุกสถานะ</option>
-                <option value="pending">รอการตรวจสอบ</option>
-                <option value="approved">ผ่านคุณสมบัติ (อนุมัติ)</option>
-                <option value="rejected">เอกสารไม่ครบ / ต้องแก้ไข</option>
-              </select>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+              <div class="flex items-center space-x-2">
+                <span class="text-slate-600 font-semibold whitespace-nowrap">สถานะคุณสมบัติ:</span>
+                <select id="statusFilter" onchange="renderTable()" class="gov-select">
+                  <option value="all">แสดงทุกสถานะ</option>
+                  <option value="pending">รอการตรวจสอบ</option>
+                  <option value="approved">ผ่านคุณสมบัติ (อนุมัติ)</option>
+                  <option value="rejected">เอกสารไม่ครบ / ต้องแก้ไข</option>
+                </select>
+              </div>
+              <button type="button" onclick="openAttendanceExportModal()" class="gov-btn bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs py-2 px-3.5 shadow-xs cursor-pointer flex items-center">
+                <i class="fa-solid fa-file-excel mr-1.5"></i> ดาวน์โหลดใบเซ็นชื่อประชุม (.xlsx)
+              </button>
             </div>
           </div>
 
@@ -2612,6 +2626,124 @@
           <button onclick="closePhotoPreviewModal()" class="gov-btn gov-btn-gray w-full text-xs">
             ปิดหน้าต่าง
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal ส่งออกใบลงชื่อเข้าประชุม / เซ็นชื่อผู้สมัคร (Excel .xlsx & พิมพ์ A4) -->
+    <div id="attendanceExportModal" class="fixed inset-0 bg-slate-900/70 z-[65] flex items-center justify-center p-3 sm:p-5 hidden"
+      onclick="if(event.target===this) closeAttendanceExportModal()">
+      <div class="bg-white rounded-xl border border-slate-300 max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden font-formal">
+        <div class="bg-gradient-to-r from-[#0f2942] to-[#065f46] text-white px-4 sm:px-5 py-3.5 flex items-center justify-between flex-shrink-0">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center text-emerald-300 text-lg">
+              <i class="fa-solid fa-file-excel"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-sm sm:text-base leading-tight">สร้างใบลงชื่อเข้าประชุม / เซ็นชื่อผู้สมัคร (Excel .xlsx)</h4>
+              <p class="text-[11px] text-emerald-200">จัดตารางมาตรฐานราชการ มีช่องเซ็นชื่อกว้างพิเศษ พร้อมสั่งพิมพ์กระดาษ A4 ได้ทันที</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeAttendanceExportModal()" class="text-slate-200 hover:text-white px-2 py-1 cursor-pointer">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm flex-grow">
+          <!-- เลือกแม่แบบหัวข้อการประชุมด่วน -->
+          <div class="space-y-1.5">
+            <label class="block font-bold text-slate-800">
+              1. เลือกโอกาสการใช้งาน (คลิกปุ่มลัด หรือแก้ไขข้อความด้านล่างได้อิสระ)
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <button type="button" onclick="applyAttendancePreset('verify')" class="p-2.5 rounded-lg border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 text-left transition cursor-pointer">
+                <div class="font-bold text-emerald-900"><i class="fa-solid fa-clipboard-check mr-1"></i>1. วันตรวจคุณสมบัติ</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">4 ธ.ค. 2569 • ห้อง Minting Room</div>
+              </button>
+              <button type="button" onclick="applyAttendancePreset('briefing')" class="p-2.5 rounded-lg border border-blue-300 bg-blue-50/70 hover:bg-blue-100 text-left transition cursor-pointer">
+                <div class="font-bold text-blue-900"><i class="fa-solid fa-bullhorn mr-1"></i>2. ประชุมชี้แจง & จับเบอร์</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">9 ธ.ค. 2569 • หอประชุมโรงเรียน</div>
+              </button>
+              <button type="button" onclick="applyAttendancePreset('debate')" class="p-2.5 rounded-lg border border-amber-300 bg-amber-50/70 hover:bg-amber-100 text-left transition cursor-pointer">
+                <div class="font-bold text-amber-900"><i class="fa-solid fa-microphone-lines mr-1"></i>3. กิจกรรมดีเบต / ทั่วไป</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">27 ม.ค. 2570 • หอประชุมโรงเรียน</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- ข้อความหัวกระดาษ -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3.5">
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">หัวข้อใบลงชื่อบนหัวกระดาษ</label>
+              <input type="text" id="attTitleInput" class="gov-input w-full bg-white font-semibold"
+                value="ใบลงชื่อเข้าร่วมประชุมและตรวจสอบคุณสมบัติผู้สมัครรับเลือกตั้ง">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">วันที่ประชุม / กิจกรรม</label>
+              <input type="text" id="attDateInput" class="gov-input w-full bg-white"
+                value="วันที่ 4 ธันวาคม พ.ศ. 2569">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">สถานที่</label>
+              <input type="text" id="attLocationInput" class="gov-input w-full bg-white"
+                value="ณ ห้องประชุม Minting Room โรงเรียนวชิรธรรมสาธิต">
+            </div>
+          </div>
+
+          <!-- ขอบเขตรายชื่อ -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-800 mb-1">2. กลุ่มรายชื่อที่ต้องการดึงออก</label>
+              <select id="attScopeSelect" class="gov-select w-full font-semibold">
+                <option value="all">ครบทุกกลุ่มในไฟล์เดียว (สภาทุกคน + หัวหน้าพรรค + คณะสี + ครูที่ปรึกษา)</option>
+                <option value="council_all">เฉพาะสภานักเรียน — สมาชิกทุกคนในทุกพรรค</option>
+                <option value="council_leaders">เฉพาะสภานักเรียน — หัวหน้าพรรคเท่านั้น</option>
+                <option value="color_all">เฉพาะประธานคณะสี (ครบทั้ง 5 คณะสี)</option>
+                <option value="advisors">เฉพาะครูที่ปรึกษาพรรค (สภานักเรียน + คณะสี)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-800 mb-1">3. กรองสถานะคุณสมบัติ</label>
+              <select id="attStatusSelect" class="gov-select w-full">
+                <option value="all">ผู้สมัครทั้งหมดทุกคน (รวมรอตรวจสอบ & ผ่านแล้ว)</option>
+                <option value="approved">เฉพาะผู้ที่ผ่านการตรวจคุณสมบัติแล้ว (อนุมัติ)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ตัวเลือกการจัดหน้า Excel -->
+          <div class="bg-emerald-50/60 border border-emerald-200 rounded-lg p-3 space-y-2 text-xs">
+            <div class="font-bold text-emerald-950"><i class="fa-solid fa-sliders mr-1.5 text-emerald-700"></i>ตัวเลือกแผ่นงานและหน้ากระดาษ</div>
+            <label class="flex items-center gap-2 cursor-pointer text-slate-800">
+              <input type="checkbox" id="attPerPartySheets" checked class="rounded text-emerald-700">
+              <span><strong>สร้างชีตแยกตามรายพรรคเพิ่มเติม</strong> (พรรคละ 1 หน้า A4 พอดี 10 คน สำหรับวางแยกแฟ้ม/โต๊ะลงทะเบียน)</span>
+            </label>
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <span class="font-semibold text-slate-700">แนวกระดาษ A4:</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="attOrientation" value="landscape" checked class="text-emerald-700">
+                <span>แนวนอน (Landscape - ช่องเซ็นชื่อกว้างพิเศษ แนะนำ)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="attOrientation" value="portrait" class="text-emerald-700">
+                <span>แนวตั้ง (Portrait)</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="attLiveCountSummary" class="text-xs text-slate-600 bg-slate-100 px-3 py-2 rounded border border-slate-200"></div>
+        </div>
+
+        <div class="bg-slate-50 border-t border-slate-200 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <button type="button" onclick="printAttendanceHtmlPreview()" class="gov-btn gov-btn-navy py-2 px-3.5 cursor-pointer">
+            <i class="fa-solid fa-print mr-1.5"></i> เปิดหน้าพิมพ์ใบลงชื่อ A4 ทันที
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeAttendanceExportModal()" class="gov-btn gov-btn-gray py-2 px-3">ปิด</button>
+            <button type="button" id="btnDownloadAttendanceXlsx" onclick="downloadAttendanceExcel()" class="gov-btn bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-4 shadow cursor-pointer">
+              <i class="fa-solid fa-file-excel mr-1.5"></i> ดาวน์โหลดไฟล์ Excel (.xlsx)
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -6199,6 +6331,928 @@
         exportToCSV(`ทะเบียนผู้สมัครประธานคณะสี_${cfg.academicYear}.csv`, rows);
       }
       showToast('ส่งออกข้อมูลเป็นไฟล์ Excel (CSV) สำเร็จ', 'success');
+    }
+
+    // ===== ระบบสร้างใบลงชื่อเข้าประชุม / เซ็นชื่อผู้สมัคร (Excel .xlsx แท้ & พิมพ์ A4) =====
+    let _excelJsLoadPromise = null;
+    function loadExcelJsOnDemand() {
+      if (typeof window !== 'undefined' && window.ExcelJS) return Promise.resolve(window.ExcelJS);
+      if (_excelJsLoadPromise) return _excelJsLoadPromise;
+      _excelJsLoadPromise = new Promise((resolve) => {
+        const s1 = document.createElement('script');
+        s1.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+        s1.onload = () => resolve(window.ExcelJS || null);
+        s1.onerror = () => {
+          const s2 = document.createElement('script');
+          s2.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+          s2.onload = () => resolve(window.ExcelJS || null);
+          s2.onerror = () => resolve(null);
+          document.head.appendChild(s2);
+        };
+        document.head.appendChild(s1);
+      });
+      return _excelJsLoadPromise;
+    }
+
+    function applyAttendancePreset(preset) {
+      const cfg = WDSDB.getConfig();
+      const school = cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต';
+      const titleEl = document.getElementById('attTitleInput');
+      const dateEl = document.getElementById('attDateInput');
+      const locEl = document.getElementById('attLocationInput');
+      if (!titleEl || !dateEl || !locEl) return;
+
+      if (preset === 'verify') {
+        titleEl.value = 'ใบลงชื่อรายงานตัวและตรวจสอบคุณสมบัติผู้สมัครรับเลือกตั้ง';
+        dateEl.value = 'วันที่ 4 ธันวาคม พ.ศ. 2569';
+        locEl.value = `ณ ห้องประชุม Minting Room ${school}`;
+      } else if (preset === 'briefing') {
+        titleEl.value = 'ใบลงชื่อเข้าร่วมประชุมชี้แจงระเบียบการหาเสียงและจับสลากหมายเลขผู้สมัคร';
+        dateEl.value = 'วันที่ 9 ธันวาคม พ.ศ. 2569';
+        locEl.value = `ณ หอประชุม${school}`;
+      } else if (preset === 'debate') {
+        titleEl.value = 'ใบลงชื่อเข้าร่วมกิจกรรมดีเบตประธานสภานักเรียนและประธานคณะสี';
+        dateEl.value = 'วันที่ 27 มกราคม พ.ศ. 2570';
+        locEl.value = `ณ หอประชุม${school}`;
+      }
+      showToast('อัปเดตหัวข้อการประชุมเรียบร้อยแล้ว', 'info');
+    }
+
+    function collectAttendanceDatasets(statusFilter = 'all') {
+      const cPositions = (typeof WDSDB !== 'undefined' && WDSDB.getCouncilPositions) ? WDSDB.getCouncilPositions() : DEFAULT_COUNCIL_POSITIONS;
+      const colorOrder = { anchan: 1, nontri: 2, parichat: 3, euang: 4, inthanin: 5 };
+
+      const sortAppsAsc = (arr) => [...(arr || [])].sort((a, b) => {
+        const na = parseInt(a.candidateNumber, 10);
+        const nb = parseInt(b.candidateNumber, 10);
+        if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+        if (!isNaN(na) && isNaN(nb)) return -1;
+        if (isNaN(na) && !isNaN(nb)) return 1;
+        const ta = a._createdTimestamp || 0;
+        const tb = b._createdTimestamp || 0;
+        if (ta && tb && ta !== tb) return ta - tb;
+        return String(a.id || '').localeCompare(String(b.id || ''));
+      });
+
+      const rawCouncil = sortAppsAsc(WDSDB.getCouncilList()).filter(it => statusFilter === 'all' || it.status === statusFilter);
+      const rawColor = [...WDSDB.getColorList()]
+        .filter(it => statusFilter === 'all' || it.status === statusFilter)
+        .sort((a, b) => {
+          const ca = colorOrder[a.colorId] || 99;
+          const cb = colorOrder[b.colorId] || 99;
+          if (ca !== cb) return ca - cb;
+          const na = parseInt(a.candidateNumber, 10);
+          const nb = parseInt(b.candidateNumber, 10);
+          if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+          return (a._createdTimestamp || 0) - (b._createdTimestamp || 0);
+        });
+
+      const councilParties = [];
+      const councilAllMembers = [];
+      const councilLeaders = [];
+      const advisorsList = [];
+
+      rawCouncil.forEach((party, pIdx) => {
+        const membersMap = party.members || {};
+        const partyMembers = [];
+        const usedKeys = new Set();
+
+        cPositions.forEach((pos) => {
+          const m = membersMap[pos.key];
+          usedKeys.add(pos.key);
+          if (m && m.fullname) {
+            partyMembers.push({
+              partyIndex: pIdx + 1,
+              appId: party.id,
+              partyName: party.partyName || '',
+              candidateNumber: party.candidateNumber || '',
+              advisorName: party.advisorName || '',
+              advisorPhone: party.advisorPhone || '',
+              role: m.role || pos.title || pos.shortTitle || '',
+              fullname: m.fullname || '',
+              room: m.room ? `ม.4/${String(m.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
+              studentId: String(m.studentId || ''),
+              phone: String(m.phone || ''),
+              isLeader: pos.key === 'president' || partyMembers.length === 0
+            });
+          }
+        });
+
+        Object.entries(membersMap).forEach(([k, m]) => {
+          if (!usedKeys.has(k) && m && m.fullname) {
+            partyMembers.push({
+              partyIndex: pIdx + 1,
+              appId: party.id,
+              partyName: party.partyName || '',
+              candidateNumber: party.candidateNumber || '',
+              advisorName: party.advisorName || '',
+              advisorPhone: party.advisorPhone || '',
+              role: m.role || k,
+              fullname: m.fullname || '',
+              room: m.room ? `ม.4/${String(m.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
+              studentId: String(m.studentId || ''),
+              phone: String(m.phone || ''),
+              isLeader: false
+            });
+          }
+        });
+
+        councilParties.push({ party, partyIndex: pIdx + 1, members: partyMembers });
+        partyMembers.forEach(pm => councilAllMembers.push(pm));
+        if (partyMembers[0]) councilLeaders.push(partyMembers[0]);
+
+        if (party.advisorName) {
+          advisorsList.push({
+            category: 'สภานักเรียน',
+            groupName: `พรรค ${party.partyName || '-'}`,
+            candidateNumber: party.candidateNumber || '',
+            advisorName: party.advisorName || '',
+            advisorPhone: String(party.advisorPhone || ''),
+            leaderName: partyMembers[0]?.fullname || ''
+          });
+        }
+      });
+
+      const colorAllMembers = [];
+      rawColor.forEach((team) => {
+        const ldr = team.leader || {};
+        if (ldr.fullname) {
+          colorAllMembers.push({
+            appId: team.id,
+            colorName: team.colorName || '',
+            partyName: team.partyName || '',
+            candidateNumber: team.candidateNumber || '',
+            advisorName: team.advisorName || '',
+            advisorPhone: team.advisorPhone || '',
+            role: ldr.role || 'ผู้ลงสมัครประธานคณะสี',
+            fullname: ldr.fullname || '',
+            room: ldr.room ? `ม.4/${String(ldr.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
+            studentId: String(ldr.studentId || ''),
+            phone: String(ldr.phone || '')
+          });
+        }
+        (team.members || []).forEach((m) => {
+          if (m && m.fullname) {
+            colorAllMembers.push({
+              appId: team.id,
+              colorName: team.colorName || '',
+              partyName: team.partyName || '',
+              candidateNumber: team.candidateNumber || '',
+              advisorName: team.advisorName || '',
+              advisorPhone: team.advisorPhone || '',
+              role: m.role || 'คณะทำงานคณะสี',
+              fullname: m.fullname || '',
+              room: m.room ? `ม.4/${String(m.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
+              studentId: String(m.studentId || ''),
+              phone: String(m.phone || '')
+            });
+          }
+        });
+        if (team.advisorName) {
+          advisorsList.push({
+            category: team.colorName || 'ประธานคณะสี',
+            groupName: `ทีม ${team.partyName || '-'}`,
+            candidateNumber: team.candidateNumber || '',
+            advisorName: team.advisorName || '',
+            advisorPhone: String(team.advisorPhone || ''),
+            leaderName: ldr.fullname || ''
+          });
+        }
+      });
+
+      return { councilParties, councilAllMembers, councilLeaders, colorAllMembers, advisorsList };
+    }
+
+    function updateAttendanceLiveSummary() {
+      const statusSel = document.getElementById('attStatusSelect')?.value || 'all';
+      const ds = collectAttendanceDatasets(statusSel);
+      const box = document.getElementById('attLiveCountSummary');
+      if (!box) return;
+      box.innerHTML = `
+        <i class="fa-solid fa-users text-emerald-700 mr-1.5"></i>
+        <strong>ข้อมูลพร้อมส่งออกล่าสุด:</strong>
+        สภานักเรียน <strong>${ds.councilParties.length} พรรค (${ds.councilAllMembers.length} คน)</strong> •
+        ประธานคณะสี <strong>${ds.colorAllMembers.length} คน</strong> •
+        ครูที่ปรึกษา <strong>${ds.advisorsList.length} ท่าน</strong>
+      `;
+    }
+
+    async function openAttendanceExportModal(forceScope) {
+      const modal = document.getElementById('attendanceExportModal');
+      if (!modal) return;
+
+      const scopeSel = document.getElementById('attScopeSelect');
+      if (scopeSel) {
+        if (forceScope) {
+          scopeSel.value = forceScope;
+        } else if (activeTab === 'council') {
+          scopeSel.value = 'all';
+        } else if (activeTab === 'color') {
+          scopeSel.value = 'all';
+        }
+      }
+
+      const statusSel = document.getElementById('attStatusSelect');
+      if (statusSel && !statusSel._boundChange) {
+        statusSel._boundChange = true;
+        statusSel.addEventListener('change', updateAttendanceLiveSummary);
+      }
+
+      updateAttendanceLiveSummary();
+      modal.classList.remove('hidden');
+
+      // ซิงค์ข้อมูลล่าสุดจากคลาวด์อัตโนมัติเพื่อให้รายชื่อครบ 100%
+      loadExcelJsOnDemand();
+      if (typeof WDSDB !== 'undefined' && typeof WDSDB.syncApplicationsFromCloud === 'function') {
+        await WDSDB.syncApplicationsFromCloud();
+        updateAttendanceLiveSummary();
+      }
+    }
+
+    function closeAttendanceExportModal() {
+      const modal = document.getElementById('attendanceExportModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function makeSafeSheetName(rawName, usedNames) {
+      let clean = String(rawName || 'Sheet')
+        .replace(/[\\/*?:\[\]]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!clean) clean = 'Sheet';
+      if (clean.length > 28) clean = clean.slice(0, 28).trim();
+      let candidate = clean;
+      let n = 2;
+      while (usedNames.has(candidate.toLowerCase())) {
+        const suffix = ` (${n++})`;
+        candidate = clean.slice(0, Math.max(1, 31 - suffix.length)) + suffix;
+      }
+      usedNames.add(candidate.toLowerCase());
+      return candidate;
+    }
+
+    function getSelectedAttOptions() {
+      const cfg = WDSDB.getConfig();
+      const orientationRadio = document.querySelector('input[name="attOrientation"]:checked');
+      return {
+        schoolName: cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต',
+        academicYear: cfg.academicYear || '2570',
+        departmentName: cfg.departmentName || 'กลุ่มบริหารบุคคล • งานส่งเสริมประชาธิปไตยในโรงเรียน',
+        title: (document.getElementById('attTitleInput')?.value || 'ใบลงชื่อเข้าร่วมประชุมผู้สมัครรับเลือกตั้ง').trim(),
+        dateText: (document.getElementById('attDateInput')?.value || '').trim(),
+        locationText: (document.getElementById('attLocationInput')?.value || '').trim(),
+        scope: document.getElementById('attScopeSelect')?.value || 'all',
+        statusFilter: document.getElementById('attStatusSelect')?.value || 'all',
+        perPartySheets: Boolean(document.getElementById('attPerPartySheets')?.checked),
+        orientation: orientationRadio ? orientationRadio.value : 'landscape'
+      };
+    }
+
+    async function downloadAttendanceExcel() {
+      const btn = document.getElementById('btnDownloadAttendanceXlsx');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> กำลังสร้างไฟล์ Excel (.xlsx)...';
+      }
+
+      try {
+        const opts = getSelectedAttOptions();
+        const ds = collectAttendanceDatasets(opts.statusFilter);
+        const ExcelJS = await loadExcelJsOnDemand();
+
+        if (!ExcelJS) {
+          showToast('ไม่สามารถโหลดไลบรารี ExcelJS ได้ กำลังส่งออกเป็น CSV แทน', 'warning');
+          exportFallbackAttendanceCsv(opts, ds);
+          return;
+        }
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = opts.schoolName;
+        wb.created = new Date();
+        const usedSheetNames = new Set();
+
+        const thinBorder = {
+          top: { style: 'thin', color: { argb: 'FF000000' } },
+          left: { style: 'thin', color: { argb: 'FF000000' } },
+          bottom: { style: 'thin', color: { argb: 'FF000000' } },
+          right: { style: 'thin', color: { argb: 'FF000000' } }
+        };
+
+        const addOfficialHeader = (ws, colCount, subGroupTitle) => {
+          ws.pageSetup = {
+            paperSize: 9, // A4
+            orientation: opts.orientation === 'portrait' ? 'portrait' : 'landscape',
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 0,
+            margins: { left: 0.35, right: 0.35, top: 0.45, bottom: 0.45, header: 0.2, footer: 0.2 }
+          };
+
+          const r1 = ws.addRow([`${opts.schoolName}  |  ${opts.departmentName}`]);
+          ws.mergeCells(r1.number, 1, r1.number, colCount);
+          r1.height = 24;
+          r1.getCell(1).font = { name: 'TH SarabunPSK', size: 18, bold: true, color: { argb: 'FF0F2942' } };
+          r1.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+          const r2 = ws.addRow([`${opts.title} ประจำปีการศึกษา ${opts.academicYear}`]);
+          ws.mergeCells(r2.number, 1, r2.number, colCount);
+          r2.height = 22;
+          r2.getCell(1).font = { name: 'TH SarabunPSK', size: 16, bold: true };
+          r2.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+          const metaParts = [subGroupTitle, opts.dateText, opts.locationText].filter(Boolean).join('   •   ');
+          const r3 = ws.addRow([metaParts]);
+          ws.mergeCells(r3.number, 1, r3.number, colCount);
+          r3.height = 20;
+          r3.getCell(1).font = { name: 'TH SarabunPSK', size: 15, bold: true, color: { argb: 'FF065F46' } };
+          r3.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+          const rSpacer = ws.addRow([]);
+          rSpacer.height = 6;
+        };
+
+        const addSignOffFooter = (ws, colCount, totalPeople) => {
+          const rSum = ws.addRow([`รวมรายชื่อทั้งสิ้น ${totalPeople} คน`]);
+          ws.mergeCells(rSum.number, 1, rSum.number, colCount);
+          rSum.height = 20;
+          rSum.getCell(1).font = { name: 'TH SarabunPSK', size: 14, bold: true };
+          rSum.getCell(1).alignment = { horizontal: 'right', vertical: 'middle' };
+
+          ws.addRow([]).height = 10;
+          const rSig1 = ws.addRow(['ลงชื่อ..........................................................................กรรมการ/ครูผู้ควบคุมการลงทะเบียน']);
+          ws.mergeCells(rSig1.number, 1, rSig1.number, colCount);
+          rSig1.height = 22;
+          rSig1.getCell(1).font = { name: 'TH SarabunPSK', size: 15 };
+          rSig1.getCell(1).alignment = { horizontal: 'right', vertical: 'middle' };
+
+          const rSig2 = ws.addRow(['(..........................................................................)']);
+          ws.mergeCells(rSig2.number, 1, rSig2.number, colCount);
+          rSig2.height = 20;
+          rSig2.getCell(1).font = { name: 'TH SarabunPSK', size: 15 };
+          rSig2.getCell(1).alignment = { horizontal: 'right', vertical: 'middle' };
+        };
+
+        const styleTableHeaderRow = (hdrRow) => {
+          hdrRow.height = 26;
+          hdrRow.eachCell((cell) => {
+            cell.font = { name: 'TH SarabunPSK', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF16325C' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.border = thinBorder;
+          });
+        };
+
+        // 1) สร้างชีตสภานักเรียน (ครบทุกคน แยกกลุ่มตามพรรค)
+        const buildCouncilAllSheet = () => {
+          const ws = wb.addWorksheet(makeSafeSheetName('1.สภานักเรียน(ทุกคน)', usedSheetNames));
+          const cols = [
+            { width: 6 },   // ที่
+            { width: 22 },  // ชื่อพรรค
+            { width: 7 },   // เบอร์
+            { width: 12 },  // เลขประจำตัว
+            { width: 28 },  // ชื่อ - นามสกุล
+            { width: 10 },  // ชั้น/ห้อง
+            { width: 24 },  // ตำแหน่ง
+            { width: 15 },  // เบอร์โทรศัพท์
+            { width: 28 },  // ลายมือชื่อ (เซ็นชื่อ)
+            { width: 16 }   // เวลามา / หมายเหตุ
+          ];
+          ws.columns = cols;
+          addOfficialHeader(ws, cols.length, 'ประเภท: ผู้สมัครคณะกรรมการสภานักเรียน (ครบทุกตำแหน่ง)');
+
+          const hdr = ws.addRow(['ที่', 'ชื่อพรรค', 'เบอร์', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่งในพรรค', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']);
+          styleTableHeaderRow(hdr);
+          ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
+
+          let seq = 1;
+          ds.councilParties.forEach(({ party, partyIndex, members }) => {
+            const bannerRow = ws.addRow([
+              `พรรคที่ ${partyIndex}: ${party.partyName || '-'}${party.candidateNumber ? ` (หมายเลข ${party.candidateNumber})` : ''}   |   ครูที่ปรึกษาพรรค: ${party.advisorName || '-'} ${party.advisorPhone ? `(โทร. ${party.advisorPhone})` : ''}`
+            ]);
+            ws.mergeCells(bannerRow.number, 1, bannerRow.number, cols.length);
+            bannerRow.height = 23;
+            for (let c = 1; c <= cols.length; c++) {
+              const cell = bannerRow.getCell(c);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6F3ED' } };
+              cell.border = thinBorder;
+            }
+            bannerRow.getCell(1).font = { name: 'TH SarabunPSK', size: 15, bold: true, color: { argb: 'FF064E3B' } };
+            bannerRow.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
+
+            members.forEach((m) => {
+              const row = ws.addRow([
+                seq++,
+                m.partyName,
+                m.candidateNumber ? String(m.candidateNumber) : '',
+                String(m.studentId || ''),
+                m.fullname,
+                m.room,
+                m.role,
+                String(m.phone || ''),
+                '',
+                ''
+              ]);
+              row.height = 28; // ช่องสูงพิเศษสำหรับเซ็นลายมือชื่อจริง
+              row.eachCell({ includeEmpty: true }, (cell, colNum) => {
+                if (colNum > cols.length) return;
+                cell.font = { name: 'TH SarabunPSK', size: 15, bold: colNum === 5 && m.isLeader };
+                cell.border = thinBorder;
+                if ([1, 3, 4, 6, 8].includes(colNum)) {
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else {
+                  cell.alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
+                }
+                if (colNum === 4 || colNum === 8) cell.numFmt = '@';
+              });
+            });
+          });
+
+          addSignOffFooter(ws, cols.length, ds.councilAllMembers.length);
+        };
+
+        // 2) สร้างชีตเฉพาะหัวหน้าพรรคสภานักเรียน
+        const buildCouncilLeadersSheet = () => {
+          const ws = wb.addWorksheet(makeSafeSheetName('2.หัวหน้าพรรคสภาฯ', usedSheetNames));
+          const cols = [
+            { width: 6 },
+            { width: 24 },
+            { width: 8 },
+            { width: 13 },
+            { width: 28 },
+            { width: 10 },
+            { width: 15 },
+            { width: 22 },
+            { width: 30 },
+            { width: 16 }
+          ];
+          ws.columns = cols;
+          addOfficialHeader(ws, cols.length, 'ประเภท: ผู้ลงสมัครประธานสภานักเรียน (หัวหน้าพรรค)');
+
+          const hdr = ws.addRow(['ที่', 'ชื่อพรรค', 'เบอร์', 'เลขประจำตัว', 'ชื่อ - นามสกุล (หัวหน้าพรรค)', 'ชั้น/ห้อง', 'เบอร์โทรศัพท์', 'ครูที่ปรึกษาพรรค', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']);
+          styleTableHeaderRow(hdr);
+          ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
+
+          ds.councilLeaders.forEach((m, i) => {
+            const row = ws.addRow([
+              i + 1,
+              m.partyName,
+              m.candidateNumber ? String(m.candidateNumber) : '',
+              String(m.studentId || ''),
+              m.fullname,
+              m.room,
+              String(m.phone || ''),
+              m.advisorName || '',
+              '',
+              ''
+            ]);
+            row.height = 30;
+            row.eachCell({ includeEmpty: true }, (cell, colNum) => {
+              if (colNum > cols.length) return;
+              cell.font = { name: 'TH SarabunPSK', size: 15, bold: colNum === 2 || colNum === 5 };
+              cell.border = thinBorder;
+              cell.alignment = { horizontal: [1, 3, 4, 6, 7].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+              if (colNum === 4 || colNum === 7) cell.numFmt = '@';
+            });
+          });
+
+          addSignOffFooter(ws, cols.length, ds.councilLeaders.length);
+        };
+
+        // 3) สร้างชีตประธานคณะสี (5 คณะสี)
+        const buildColorAllSheet = () => {
+          const ws = wb.addWorksheet(makeSafeSheetName('3.ประธานคณะสี(5สี)', usedSheetNames));
+          const cols = [
+            { width: 6 },
+            { width: 18 },
+            { width: 24 },
+            { width: 8 },
+            { width: 12 },
+            { width: 28 },
+            { width: 10 },
+            { width: 15 },
+            { width: 28 },
+            { width: 16 }
+          ];
+          ws.columns = cols;
+          addOfficialHeader(ws, cols.length, 'ประเภท: ผู้ลงสมัครประธานคณะสี (5 คณะสี)');
+
+          const hdr = ws.addRow(['ที่', 'สังกัดคณะสี', 'ชื่อพรรค / ทีม', 'เบอร์', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']);
+          styleTableHeaderRow(hdr);
+          ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
+
+          ds.colorAllMembers.forEach((m, i) => {
+            const row = ws.addRow([
+              i + 1,
+              m.colorName,
+              m.partyName,
+              m.candidateNumber ? String(m.candidateNumber) : '',
+              String(m.studentId || ''),
+              m.fullname,
+              m.room,
+              String(m.phone || ''),
+              '',
+              ''
+            ]);
+            row.height = 30;
+            row.eachCell({ includeEmpty: true }, (cell, colNum) => {
+              if (colNum > cols.length) return;
+              cell.font = { name: 'TH SarabunPSK', size: 15, bold: colNum === 2 || colNum === 6 };
+              cell.border = thinBorder;
+              cell.alignment = { horizontal: [1, 4, 5, 7, 8].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+              if (colNum === 5 || colNum === 8) cell.numFmt = '@';
+            });
+          });
+
+          addSignOffFooter(ws, cols.length, ds.colorAllMembers.length);
+        };
+
+        // 4) สร้างชีตครูที่ปรึกษาพรรค
+        const buildAdvisorsSheet = () => {
+          const ws = wb.addWorksheet(makeSafeSheetName('4.ครูที่ปรึกษาพรรค', usedSheetNames));
+          const cols = [
+            { width: 6 },
+            { width: 18 },
+            { width: 26 },
+            { width: 26 },
+            { width: 26 },
+            { width: 16 },
+            { width: 30 },
+            { width: 16 }
+          ];
+          ws.columns = cols;
+          addOfficialHeader(ws, cols.length, 'ใบลงชื่อครูที่ปรึกษาพรรคสภานักเรียน และครูที่ปรึกษาพรรคคณะสี');
+
+          const hdr = ws.addRow(['ที่', 'ประเภท', 'ชื่อพรรค / ทีม', 'ผู้สมัครประธาน (นักเรียน)', 'ชื่อ - นามสกุล ครูที่ปรึกษา', 'เบอร์โทรศัพท์', 'ลายมือชื่อครูที่ปรึกษา', 'หมายเหตุ']);
+          styleTableHeaderRow(hdr);
+          ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
+
+          ds.advisorsList.forEach((a, i) => {
+            const row = ws.addRow([
+              i + 1,
+              a.category,
+              a.groupName,
+              a.leaderName,
+              a.advisorName,
+              String(a.advisorPhone || ''),
+              '',
+              ''
+            ]);
+            row.height = 30;
+            row.eachCell({ includeEmpty: true }, (cell, colNum) => {
+              if (colNum > cols.length) return;
+              cell.font = { name: 'TH SarabunPSK', size: 15, bold: colNum === 5 };
+              cell.border = thinBorder;
+              cell.alignment = { horizontal: [1, 2, 6].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+              if (colNum === 6) cell.numFmt = '@';
+            });
+          });
+
+          addSignOffFooter(ws, cols.length, ds.advisorsList.length);
+        };
+
+        // 5) สร้างชีตแยกรายพรรค (1 พรรค = 1 แผ่น A4 พอดี 10 คน!)
+        const buildIndividualPartySheets = () => {
+          ds.councilParties.forEach(({ party, partyIndex, members }) => {
+            const ws = wb.addWorksheet(makeSafeSheetName(`พรรค${partyIndex}-${party.partyName}`, usedSheetNames));
+            const cols = [
+              { width: 6 },
+              { width: 12 },
+              { width: 28 },
+              { width: 10 },
+              { width: 26 },
+              { width: 15 },
+              { width: 30 },
+              { width: 16 }
+            ];
+            ws.columns = cols;
+            const subLabel = `พรรค: ${party.partyName || '-'}${party.candidateNumber ? ` (เบอร์ ${party.candidateNumber})` : ''}  |  ครูที่ปรึกษา: ${party.advisorName || '-'}`;
+            addOfficialHeader(ws, cols.length, subLabel);
+
+            const hdr = ws.addRow(['ลำดับ', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่งในสภานักเรียน', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']);
+            styleTableHeaderRow(hdr);
+            ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
+
+            members.forEach((m, idx) => {
+              const row = ws.addRow([
+                idx + 1,
+                String(m.studentId || ''),
+                m.fullname,
+                m.room,
+                m.role,
+                String(m.phone || ''),
+                '',
+                ''
+              ]);
+              row.height = 30;
+              row.eachCell({ includeEmpty: true }, (cell, colNum) => {
+                if (colNum > cols.length) return;
+                cell.font = { name: 'TH SarabunPSK', size: 15, bold: idx === 0 && colNum === 3 };
+                cell.border = thinBorder;
+                cell.alignment = { horizontal: [1, 2, 4, 6].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+                if (colNum === 2 || colNum === 6) cell.numFmt = '@';
+              });
+            });
+
+            addSignOffFooter(ws, cols.length, members.length);
+          });
+        };
+
+        if (opts.scope === 'all') {
+          buildCouncilAllSheet();
+          buildCouncilLeadersSheet();
+          buildColorAllSheet();
+          buildAdvisorsSheet();
+          if (opts.perPartySheets) buildIndividualPartySheets();
+        } else if (opts.scope === 'council_all') {
+          buildCouncilAllSheet();
+          if (opts.perPartySheets) buildIndividualPartySheets();
+        } else if (opts.scope === 'council_leaders') {
+          buildCouncilLeadersSheet();
+        } else if (opts.scope === 'color_all') {
+          buildColorAllSheet();
+        } else if (opts.scope === 'advisors') {
+          buildAdvisorsSheet();
+        }
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+        showToast('✅ ดาวน์โหลดไฟล์ Excel (.xlsx) ใบลงชื่อเข้าประชุมสำเร็จ!', 'success');
+      } catch (err) {
+        console.error('downloadAttendanceExcel error:', err);
+        showToast('เกิดข้อผิดพลาดในการสร้างไฟล์ Excel: ' + (err.message || err), 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml || '<i class="fa-solid fa-file-excel mr-1.5"></i> ดาวน์โหลดไฟล์ Excel (.xlsx)';
+        }
+      }
+    }
+
+    function exportFallbackAttendanceCsv(opts, ds) {
+      const rows = [
+        [opts.schoolName, opts.departmentName],
+        [`${opts.title} ประจำปีการศึกษา ${opts.academicYear}`],
+        [opts.dateText, opts.locationText],
+        [],
+        ['ลำดับ', 'ประเภท', 'พรรค/คณะสี', 'หมายเลข', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่ง', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']
+      ];
+      let seq = 1;
+      if (opts.scope === 'all' || opts.scope === 'council_all') {
+        ds.councilAllMembers.forEach(m => {
+          rows.push([seq++, 'สภานักเรียน', m.partyName, m.candidateNumber, `'${m.studentId}`, m.fullname, m.room, m.role, `'${m.phone}`, '', '']);
+        });
+      } else if (opts.scope === 'council_leaders') {
+        ds.councilLeaders.forEach(m => {
+          rows.push([seq++, 'หัวหน้าพรรคสภาฯ', m.partyName, m.candidateNumber, `'${m.studentId}`, m.fullname, m.room, m.role, `'${m.phone}`, '', '']);
+        });
+      }
+      if (opts.scope === 'all' || opts.scope === 'color_all') {
+        ds.colorAllMembers.forEach(m => {
+          rows.push([seq++, m.colorName, m.partyName, m.candidateNumber, `'${m.studentId}`, m.fullname, m.room, m.role, `'${m.phone}`, '', '']);
+        });
+      }
+      exportToCSV(`ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.csv`, rows);
+    }
+
+    function printAttendanceHtmlPreview() {
+      const opts = getSelectedAttOptions();
+      const ds = collectAttendanceDatasets(opts.statusFilter);
+      const esc = (s) => escapeHTML(s || '');
+      const isLandscape = opts.orientation !== 'portrait';
+
+      const buildSectionHtml = (sectionTitle, headers, rowsHtml, count, pageBreakBefore = false) => `
+        <div style="${pageBreakBefore ? 'page-break-before: always; break-before: page;' : ''} margin-bottom: 18px;">
+          <div style="text-align:center; margin-bottom: 8px;">
+            <div style="font-size: 16px; font-weight: 700;">${esc(opts.schoolName)}</div>
+            <div style="font-size: 12px; color: #334155;">${esc(opts.departmentName)}</div>
+            <div style="font-size: 15px; font-weight: 700; margin-top: 2px;">${esc(opts.title)} ประจำปีการศึกษา ${esc(opts.academicYear)}</div>
+            <div style="font-size: 12.5px; font-weight: 700; color: #065f46; margin-top: 2px;">
+              ${esc(sectionTitle)} ${opts.dateText ? ' • ' + esc(opts.dateText) : ''} ${opts.locationText ? ' • ' + esc(opts.locationText) : ''}
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>${headers.map(h => `<th style="${h.style || ''}">${h.label}</th>`).join('')}</tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top: 12px; font-size: 12.5px; break-inside: avoid;">
+            <div>รวมรายชื่อทั้งสิ้น <strong>${count}</strong> คน</div>
+            <div style="text-align:center; min-width: 260px;">
+              <div>ลงชื่อ............................................................ผู้ควบคุมการลงทะเบียน</div>
+              <div style="margin-top:4px;">(............................................................)</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const sections = [];
+
+      if (opts.scope === 'all' || opts.scope === 'council_all') {
+        if (opts.perPartySheets) {
+          ds.councilParties.forEach(({ party, partyIndex, members }) => {
+            const rowsHtml = members.map((m, idx) => `
+              <tr>
+                <td class="c">${idx + 1}</td>
+                <td class="c mono">${esc(m.studentId)}</td>
+                <td>${esc(m.fullname)}</td>
+                <td class="c">${esc(m.room)}</td>
+                <td>${esc(m.role)}</td>
+                <td class="c mono">${esc(m.phone)}</td>
+                <td></td>
+                <td></td>
+              </tr>
+            `).join('');
+            sections.push(buildSectionHtml(
+              `สภานักเรียน พรรคที่ ${partyIndex}: ${party.partyName || '-'}${party.candidateNumber ? ' (เบอร์ ' + party.candidateNumber + ')' : ''} | ครูที่ปรึกษา: ${party.advisorName || '-'}`,
+              [
+                { label: 'ที่', style: 'width:5%' },
+                { label: 'เลขประจำตัว', style: 'width:10%' },
+                { label: 'ชื่อ - นามสกุล', style: 'width:24%' },
+                { label: 'ห้อง', style: 'width:7%' },
+                { label: 'ตำแหน่ง', style: 'width:20%' },
+                { label: 'เบอร์โทรศัพท์', style: 'width:11%' },
+                { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:15%' },
+                { label: 'หมายเหตุ', style: 'width:8%' }
+              ],
+              rowsHtml,
+              members.length,
+              sections.length > 0
+            ));
+          });
+        } else {
+          const rowsHtml = ds.councilAllMembers.map((m, idx) => `
+            <tr>
+              <td class="c">${idx + 1}</td>
+              <td>${esc(m.partyName)}</td>
+              <td class="c mono">${esc(m.studentId)}</td>
+              <td>${esc(m.fullname)}</td>
+              <td class="c">${esc(m.room)}</td>
+              <td>${esc(m.role)}</td>
+              <td class="c mono">${esc(m.phone)}</td>
+              <td></td>
+              <td></td>
+            </tr>
+          `).join('');
+          sections.push(buildSectionHtml(
+            'ผู้สมัครคณะกรรมการสภานักเรียน (รวมทุกพรรค)',
+            [
+              { label: 'ที่', style: 'width:4%' },
+              { label: 'ชื่อพรรค', style: 'width:14%' },
+              { label: 'เลขประจำตัว', style: 'width:9%' },
+              { label: 'ชื่อ - นามสกุล', style: 'width:21%' },
+              { label: 'ห้อง', style: 'width:6%' },
+              { label: 'ตำแหน่ง', style: 'width:16%' },
+              { label: 'เบอร์โทร', style: 'width:10%' },
+              { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:13%' },
+              { label: 'หมายเหตุ', style: 'width:7%' }
+            ],
+            rowsHtml,
+            ds.councilAllMembers.length,
+            sections.length > 0
+          ));
+        }
+      }
+
+      if (opts.scope === 'council_leaders') {
+        const rowsHtml = ds.councilLeaders.map((m, idx) => `
+          <tr>
+            <td class="c">${idx + 1}</td>
+            <td><strong>${esc(m.partyName)}</strong></td>
+            <td class="c">${esc(m.candidateNumber)}</td>
+            <td class="c mono">${esc(m.studentId)}</td>
+            <td>${esc(m.fullname)}</td>
+            <td class="c">${esc(m.room)}</td>
+            <td class="c mono">${esc(m.phone)}</td>
+            <td></td>
+            <td></td>
+          </tr>
+        `).join('');
+        sections.push(buildSectionHtml(
+          'ผู้ลงสมัครประธานสภานักเรียน (หัวหน้าพรรค)',
+          [
+            { label: 'ที่', style: 'width:5%' },
+            { label: 'ชื่อพรรค', style: 'width:18%' },
+            { label: 'เบอร์', style: 'width:6%' },
+            { label: 'เลขประจำตัว', style: 'width:10%' },
+            { label: 'ชื่อ - นามสกุล', style: 'width:22%' },
+            { label: 'ห้อง', style: 'width:7%' },
+            { label: 'เบอร์โทรศัพท์', style: 'width:11%' },
+            { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:14%' },
+            { label: 'หมายเหตุ', style: 'width:7%' }
+          ],
+          rowsHtml,
+          ds.councilLeaders.length,
+          sections.length > 0
+        ));
+      }
+
+      if (opts.scope === 'all' || opts.scope === 'color_all') {
+        const rowsHtml = ds.colorAllMembers.map((m, idx) => `
+          <tr>
+            <td class="c">${idx + 1}</td>
+            <td><strong>${esc(m.colorName)}</strong></td>
+            <td>${esc(m.partyName)}</td>
+            <td class="c">${esc(m.candidateNumber)}</td>
+            <td class="c mono">${esc(m.studentId)}</td>
+            <td>${esc(m.fullname)}</td>
+            <td class="c">${esc(m.room)}</td>
+            <td class="c mono">${esc(m.phone)}</td>
+            <td></td>
+            <td></td>
+          </tr>
+        `).join('');
+        sections.push(buildSectionHtml(
+          'ผู้ลงสมัครประธานคณะสี (5 คณะสี)',
+          [
+            { label: 'ที่', style: 'width:4%' },
+            { label: 'สังกัดคณะสี', style: 'width:13%' },
+            { label: 'ชื่อพรรค/ทีม', style: 'width:16%' },
+            { label: 'เบอร์', style: 'width:5%' },
+            { label: 'เลขประจำตัว', style: 'width:9%' },
+            { label: 'ชื่อ - นามสกุล', style: 'width:20%' },
+            { label: 'ห้อง', style: 'width:6%' },
+            { label: 'เบอร์โทร', style: 'width:10%' },
+            { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:11%' },
+            { label: 'หมายเหตุ', style: 'width:6%' }
+          ],
+          rowsHtml,
+          ds.colorAllMembers.length,
+          sections.length > 0
+        ));
+      }
+
+      if (opts.scope === 'all' || opts.scope === 'advisors') {
+        const rowsHtml = ds.advisorsList.map((a, idx) => `
+          <tr>
+            <td class="c">${idx + 1}</td>
+            <td>${esc(a.category)}</td>
+            <td>${esc(a.groupName)}</td>
+            <td>${esc(a.leaderName)}</td>
+            <td><strong>${esc(a.advisorName)}</strong></td>
+            <td class="c mono">${esc(a.advisorPhone)}</td>
+            <td></td>
+            <td></td>
+          </tr>
+        `).join('');
+        sections.push(buildSectionHtml(
+          'ใบลงชื่อครูที่ปรึกษาพรรคสภานักเรียน และครูที่ปรึกษาพรรคคณะสี',
+          [
+            { label: 'ที่', style: 'width:5%' },
+            { label: 'ประเภท', style: 'width:13%' },
+            { label: 'ชื่อพรรค / ทีม', style: 'width:19%' },
+            { label: 'ผู้สมัครประธาน', style: 'width:18%' },
+            { label: 'ครูที่ปรึกษาพรรค', style: 'width:18%' },
+            { label: 'เบอร์โทรศัพท์', style: 'width:10%' },
+            { label: 'ลายมือชื่อครูที่ปรึกษา', style: 'width:11%' },
+            { label: 'หมายเหตุ', style: 'width:6%' }
+          ],
+          rowsHtml,
+          ds.advisorsList.length,
+          sections.length > 0
+        ));
+      }
+
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast('เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป กรุณาอนุญาตป๊อปอัปหรือกดดาวน์โหลดไฟล์ Excel (.xlsx)', 'warning');
+        return;
+      }
+      win.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>${esc(opts.title)}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+        <style>
+          @page { size: A4 ${isLandscape ? 'landscape' : 'portrait'}; margin: 10mm 12mm; }
+          body { font-family: 'Sarabun', sans-serif; color: #000; margin: 0; padding: 16px; background: #e2e8f0; }
+          .sheet { max-width: ${isLandscape ? '277mm' : '190mm'}; margin: 0 auto; background: #fff; padding: 14mm; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+          .toolbar { max-width: ${isLandscape ? '277mm' : '190mm'}; margin: 0 auto 12px; background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+          .toolbar button { background: #059669; color: #fff; border: 0; padding: 7px 16px; border-radius: 6px; font-family: inherit; font-weight: 700; cursor: pointer; }
+          table { width: 100%; border-collapse: collapse; font-size: 12px; }
+          thead { display: table-header-group; }
+          tr { page-break-inside: avoid; break-inside: avoid; }
+          th { background: #f1f5f9; border: 1px solid #000; padding: 6px 5px; font-weight: 700; text-align: center; }
+          td { border: 1px solid #000; padding: 8px 5px; height: 22px; vertical-align: middle; }
+          td.c { text-align: center; }
+          td.mono { font-family: monospace; font-size: 11.5px; }
+          @media print { body { background: #fff; padding: 0; } .sheet { box-shadow: none; padding: 0; max-width: none; } .toolbar { display: none !important; } }
+        </style>
+      </head><body>
+        <div class="toolbar">
+          <div><strong>ตัวอย่างใบลงชื่อเข้าประชุม (ขนาด A4 ${isLandscape ? 'แนวนอน' : 'แนวตั้ง'})</strong></div>
+          <button onclick="window.print()">🖨️ สั่งพิมพ์ / บันทึกเป็น PDF</button>
+        </div>
+        <div class="sheet">${sections.join('')}</div>
+      </body></html>`);
+      win.document.close();
     }
 
     // ===== ฟังก์ชันระบบรักษาความปลอดภัยและการเข้าสู่ระบบ (Admin Authentication) =====
