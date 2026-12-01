@@ -2671,12 +2671,35 @@
             </div>
           </div>
 
+          <!-- เลือกรูปแบบตาราง (ตรวจคุณสมบัติ vs ใบลงชื่อเข้าประชุม) -->
+          <div class="space-y-1.5">
+            <label class="block font-bold text-slate-800">
+              2. เลือกรูปแบบตารางเอกสาร
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border-2 border-emerald-400 bg-emerald-50/60 hover:bg-emerald-50 cursor-pointer transition">
+                <input type="radio" name="attDocMode" value="qualification" checked onchange="onAttDocModeChange()" class="mt-0.5 text-emerald-700">
+                <div>
+                  <div class="font-bold text-emerald-950"><i class="fa-solid fa-user-check mr-1 text-emerald-700"></i>แบบตรวจสอบคุณสมบัติ (ผ่าน / ไม่ผ่าน)</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">มีช่อง GPAX, พฤติกรรม, ติ๊กผ่าน/ไม่ผ่าน และช่องครูผู้ตรวจเซ็นเอกสารรายคนครบทุกพรรค</div>
+                </div>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 cursor-pointer transition">
+                <input type="radio" name="attDocMode" value="attendance" onchange="onAttDocModeChange()" class="mt-0.5 text-blue-700">
+                <div>
+                  <div class="font-bold text-slate-800"><i class="fa-solid fa-signature mr-1 text-blue-700"></i>ใบลงชื่อเข้าประชุม (นักเรียนเซ็นชื่อ)</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">มีช่องเบอร์โทร ลายมือชื่อนักเรียน และเวลามา สำหรับเซ็นรายงานตัว/ประชุม</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
           <!-- ข้อความหัวกระดาษ -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3.5">
             <div class="sm:col-span-2">
-              <label class="block font-semibold text-slate-700 mb-1">หัวข้อใบลงชื่อบนหัวกระดาษ</label>
+              <label class="block font-semibold text-slate-700 mb-1">หัวข้อเอกสารบนหัวกระดาษ</label>
               <input type="text" id="attTitleInput" class="gov-input w-full bg-white font-semibold"
-                value="ใบลงชื่อเข้าร่วมประชุมและตรวจสอบคุณสมบัติผู้สมัครรับเลือกตั้ง">
+                value="แบบบันทึกการประชุมตรวจสอบคุณสมบัติผู้สมัครรับเลือกตั้ง (ผ่าน / ไม่ผ่าน)">
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">วันที่ประชุม / กิจกรรม</label>
@@ -2693,7 +2716,7 @@
           <!-- ขอบเขตรายชื่อ -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block font-bold text-slate-800 mb-1">2. กลุ่มรายชื่อที่ต้องการดึงออก</label>
+              <label class="block font-bold text-slate-800 mb-1">3. กลุ่มรายชื่อที่ต้องการดึงออก</label>
               <select id="attScopeSelect" class="gov-select w-full font-semibold">
                 <option value="all">ครบทุกกลุ่มในไฟล์เดียว (สภาทุกคน + หัวหน้าพรรค + คณะสี + ครูที่ปรึกษา)</option>
                 <option value="council_all">เฉพาะสภานักเรียน — สมาชิกทุกคนในทุกพรรค</option>
@@ -2703,7 +2726,7 @@
               </select>
             </div>
             <div>
-              <label class="block font-bold text-slate-800 mb-1">3. กรองสถานะคุณสมบัติ</label>
+              <label class="block font-bold text-slate-800 mb-1">4. กรองสถานะคุณสมบัติ</label>
               <select id="attStatusSelect" class="gov-select w-full">
                 <option value="all">ผู้สมัครทั้งหมดทุกคน (รวมรอตรวจสอบ & ผ่านแล้ว)</option>
                 <option value="approved">เฉพาะผู้ที่ผ่านการตรวจคุณสมบัติแล้ว (อนุมัติ)</option>
@@ -6363,19 +6386,67 @@
       if (!titleEl || !dateEl || !locEl) return;
 
       if (preset === 'verify') {
-        titleEl.value = 'ใบลงชื่อรายงานตัวและตรวจสอบคุณสมบัติผู้สมัครรับเลือกตั้ง';
+        setAttDocModeRadio('qualification');
+        titleEl.value = 'แบบบันทึกการประชุมตรวจสอบคุณสมบัติผู้สมัครรับเลือกตั้ง (ผ่าน / ไม่ผ่าน)';
         dateEl.value = 'วันที่ 4 ธันวาคม พ.ศ. 2569';
         locEl.value = `ณ ห้องประชุม Minting Room ${school}`;
       } else if (preset === 'briefing') {
+        setAttDocModeRadio('attendance');
         titleEl.value = 'ใบลงชื่อเข้าร่วมประชุมชี้แจงระเบียบการหาเสียงและจับสลากหมายเลขผู้สมัคร';
         dateEl.value = 'วันที่ 9 ธันวาคม พ.ศ. 2569';
         locEl.value = `ณ หอประชุม${school}`;
       } else if (preset === 'debate') {
+        setAttDocModeRadio('attendance');
         titleEl.value = 'ใบลงชื่อเข้าร่วมกิจกรรมดีเบตประธานสภานักเรียนและประธานคณะสี';
         dateEl.value = 'วันที่ 27 มกราคม พ.ศ. 2570';
         locEl.value = `ณ หอประชุม${school}`;
       }
-      showToast('อัปเดตหัวข้อการประชุมเรียบร้อยแล้ว', 'info');
+      showToast('อัปเดตหัวข้อและรูปแบบตารางเรียบร้อยแล้ว', 'info');
+    }
+
+    function setAttDocModeRadio(mode) {
+      const target = document.querySelector(`input[name="attDocMode"][value="${mode}"]`);
+      if (target) target.checked = true;
+      updateAttDocModeCardStyles();
+    }
+
+    function updateAttDocModeCardStyles() {
+      const radios = document.querySelectorAll('input[name="attDocMode"]');
+      radios.forEach((r) => {
+        const card = r.closest('label');
+        if (!card) return;
+        if (r.checked) {
+          card.classList.remove('border', 'border-slate-300', 'bg-white');
+          if (r.value === 'qualification') {
+            card.classList.add('border-2', 'border-emerald-400', 'bg-emerald-50/60');
+            card.classList.remove('border-blue-400', 'bg-blue-50/60');
+          } else {
+            card.classList.add('border-2', 'border-blue-400', 'bg-blue-50/60');
+            card.classList.remove('border-emerald-400', 'bg-emerald-50/60');
+          }
+        } else {
+          card.classList.remove('border-2', 'border-emerald-400', 'bg-emerald-50/60', 'border-blue-400', 'bg-blue-50/60');
+          card.classList.add('border', 'border-slate-300', 'bg-white');
+        }
+      });
+    }
+
+    function onAttDocModeChange() {
+      updateAttDocModeCardStyles();
+      const mode = document.querySelector('input[name="attDocMode"]:checked')?.value || 'qualification';
+      const titleEl = document.getElementById('attTitleInput');
+      if (!titleEl) return;
+      const cur = titleEl.value.trim();
+      const isDefaultTitle =
+        !cur ||
+        cur.startsWith('แบบบันทึกการประชุมตรวจสอบคุณสมบัติ') ||
+        cur.startsWith('ใบลงชื่อเข้าร่วมประชุมและตรวจสอบคุณสมบัติ') ||
+        cur.startsWith('ใบลงชื่อรายงานตัวและตรวจสอบคุณสมบัติ');
+      if (isDefaultTitle) {
+        titleEl.value = mode === 'qualification'
+          ? 'แบบบันทึกการประชุมตรวจสอบคุณสมบัติผู้สมัครรับเลือกตั้ง (ผ่าน / ไม่ผ่าน)'
+          : 'ใบลงชื่อเข้าร่วมประชุมและตรวจสอบคุณสมบัติผู้สมัครรับเลือกตั้ง';
+      }
     }
 
     function collectAttendanceDatasets(statusFilter = 'all') {
@@ -6433,6 +6504,8 @@
               room: m.room ? `ม.4/${String(m.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
               studentId: String(m.studentId || ''),
               phone: String(m.phone || ''),
+              gpax: (m.gpax !== undefined && m.gpax !== null && m.gpax !== '') ? String(m.gpax) : '',
+              behaviorScore: (m.behaviorScore !== undefined && m.behaviorScore !== null && m.behaviorScore !== '') ? String(m.behaviorScore) : '',
               isLeader: pos.key === 'president' || partyMembers.length === 0
             });
           }
@@ -6452,6 +6525,8 @@
               room: m.room ? `ม.4/${String(m.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
               studentId: String(m.studentId || ''),
               phone: String(m.phone || ''),
+              gpax: (m.gpax !== undefined && m.gpax !== null && m.gpax !== '') ? String(m.gpax) : '',
+              behaviorScore: (m.behaviorScore !== undefined && m.behaviorScore !== null && m.behaviorScore !== '') ? String(m.behaviorScore) : '',
               isLeader: false
             });
           }
@@ -6488,7 +6563,9 @@
             fullname: ldr.fullname || '',
             room: ldr.room ? `ม.4/${String(ldr.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
             studentId: String(ldr.studentId || ''),
-            phone: String(ldr.phone || '')
+            phone: String(ldr.phone || ''),
+            gpax: (ldr.gpax !== undefined && ldr.gpax !== null && ldr.gpax !== '') ? String(ldr.gpax) : '',
+            behaviorScore: (ldr.behaviorScore !== undefined && ldr.behaviorScore !== null && ldr.behaviorScore !== '') ? String(ldr.behaviorScore) : ''
           });
         }
         (team.members || []).forEach((m) => {
@@ -6504,7 +6581,9 @@
               fullname: m.fullname || '',
               room: m.room ? `ม.4/${String(m.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
               studentId: String(m.studentId || ''),
-              phone: String(m.phone || '')
+              phone: String(m.phone || ''),
+              gpax: (m.gpax !== undefined && m.gpax !== null && m.gpax !== '') ? String(m.gpax) : '',
+              behaviorScore: (m.behaviorScore !== undefined && m.behaviorScore !== null && m.behaviorScore !== '') ? String(m.behaviorScore) : ''
             });
           }
         });
@@ -6594,6 +6673,7 @@
     function getSelectedAttOptions() {
       const cfg = WDSDB.getConfig();
       const orientationRadio = document.querySelector('input[name="attOrientation"]:checked');
+      const docModeRadio = document.querySelector('input[name="attDocMode"]:checked');
       return {
         schoolName: cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต',
         academicYear: cfg.academicYear || '2570',
@@ -6604,7 +6684,8 @@
         scope: document.getElementById('attScopeSelect')?.value || 'all',
         statusFilter: document.getElementById('attStatusSelect')?.value || 'all',
         perPartySheets: Boolean(document.getElementById('attPerPartySheets')?.checked),
-        orientation: orientationRadio ? orientationRadio.value : 'landscape'
+        orientation: orientationRadio ? orientationRadio.value : 'landscape',
+        docMode: docModeRadio ? docModeRadio.value : 'qualification'
       };
     }
 
@@ -6672,33 +6753,51 @@
           rSpacer.height = 6;
         };
 
-        const addSignOffFooter = (ws, colCount, totalPeople) => {
-          const rSum = ws.addRow([`รวมรายชื่อทั้งสิ้น ${totalPeople} คน`]);
+        const isQual = opts.docMode === 'qualification';
+
+        const addSignOffFooter = (ws, colCount, totalPeople, isQualSheet = false) => {
+          const sumText = isQualSheet
+            ? `รวมรายชื่อทั้งสิ้น ${totalPeople} คน     |     สรุปผลการตรวจ:     ☐ ผ่านคุณสมบัติทั้งหมด       ☐ ไม่ผ่าน / ต้องแก้ไข (จำนวน .......... คน)`
+            : `รวมรายชื่อทั้งสิ้น ${totalPeople} คน`;
+          const rSum = ws.addRow([sumText]);
           ws.mergeCells(rSum.number, 1, rSum.number, colCount);
-          rSum.height = 22;
+          rSum.height = 24;
           rSum.getCell(1).font = { name: 'TH SarabunPSK', size: 15, bold: true };
           rSum.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
 
           ws.addRow([]).height = 18;
 
-          const startSigCol = Math.max(1, colCount - 3);
+          const startSigCol = Math.max(1, colCount - (isQualSheet ? 4 : 3));
           const rSig1 = ws.addRow([]);
           ws.mergeCells(rSig1.number, startSigCol, rSig1.number, colCount);
           rSig1.height = 28;
-          rSig1.getCell(startSigCol).value = 'ลงชื่อ   ........................................................   ผู้ควบคุมการลงทะเบียน';
+          rSig1.getCell(startSigCol).value = isQualSheet
+            ? 'ลงชื่อ   ........................................................   กรรมการ / ครูผู้ตรวจสอบคุณสมบัติ'
+            : 'ลงชื่อ   ........................................................   ผู้ควบคุมการลงทะเบียน';
           rSig1.getCell(startSigCol).font = { name: 'TH SarabunPSK', size: 15 };
           rSig1.getCell(startSigCol).alignment = { horizontal: 'center', vertical: 'bottom' };
 
           const rSig2 = ws.addRow([]);
           ws.mergeCells(rSig2.number, startSigCol, rSig2.number, colCount);
           rSig2.height = 28;
-          rSig2.getCell(startSigCol).value = '(   ......................................................   )                              ';
+          rSig2.getCell(startSigCol).value = isQualSheet
+            ? '(   ......................................................   )                                           '
+            : '(   ......................................................   )                              ';
           rSig2.getCell(startSigCol).font = { name: 'TH SarabunPSK', size: 15 };
           rSig2.getCell(startSigCol).alignment = { horizontal: 'center', vertical: 'bottom' };
+
+          if (isQualSheet) {
+            const rSig3 = ws.addRow([]);
+            ws.mergeCells(rSig3.number, startSigCol, rSig3.number, colCount);
+            rSig3.height = 24;
+            rSig3.getCell(startSigCol).value = 'วันที่ตรวจ   ....... / ......................... / ...........                                           ';
+            rSig3.getCell(startSigCol).font = { name: 'TH SarabunPSK', size: 14 };
+            rSig3.getCell(startSigCol).alignment = { horizontal: 'center', vertical: 'bottom' };
+          }
         };
 
         const styleTableHeaderRow = (hdrRow) => {
-          hdrRow.height = 26;
+          hdrRow.height = 28;
           hdrRow.eachCell((cell) => {
             cell.font = { name: 'TH SarabunPSK', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
             cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF16325C' } };
@@ -6710,22 +6809,40 @@
         // 1) สร้างชีตสภานักเรียน (ครบทุกคน แยกกลุ่มตามพรรค)
         const buildCouncilAllSheet = () => {
           const ws = wb.addWorksheet(makeSafeSheetName('1.สภานักเรียน(ทุกคน)', usedSheetNames));
-          const cols = [
-            { width: 6 },   // ที่
-            { width: 22 },  // ชื่อพรรค
-            { width: 7 },   // เบอร์
-            { width: 12 },  // เลขประจำตัว
-            { width: 28 },  // ชื่อ - นามสกุล
-            { width: 10 },  // ชั้น/ห้อง
-            { width: 24 },  // ตำแหน่ง
-            { width: 15 },  // เบอร์โทรศัพท์
-            { width: 28 },  // ลายมือชื่อ (เซ็นชื่อ)
-            { width: 16 }   // เวลามา / หมายเหตุ
-          ];
+          const cols = isQual
+            ? [
+                { width: 5 },   // ที่
+                { width: 18 },  // ชื่อพรรค
+                { width: 11 },  // เลขประจำตัว
+                { width: 24 },  // ชื่อ - นามสกุล
+                { width: 9 },   // ชั้น/ห้อง
+                { width: 19 },  // ตำแหน่ง
+                { width: 8 },   // GPAX
+                { width: 9 },   // พฤติกรรม
+                { width: 7 },   // ผ่าน
+                { width: 8 },   // ไม่ผ่าน
+                { width: 24 },  // ลายมือชื่อครูผู้ตรวจเอกสาร
+                { width: 18 }   // หมายเหตุ / เอกสารที่ขาด
+              ]
+            : [
+                { width: 6 },   // ที่
+                { width: 22 },  // ชื่อพรรค
+                { width: 7 },   // เบอร์
+                { width: 12 },  // เลขประจำตัว
+                { width: 28 },  // ชื่อ - นามสกุล
+                { width: 10 },  // ชั้น/ห้อง
+                { width: 24 },  // ตำแหน่ง
+                { width: 15 },  // เบอร์โทรศัพท์
+                { width: 28 },  // ลายมือชื่อ (เซ็นชื่อ)
+                { width: 16 }   // เวลามา / หมายเหตุ
+              ];
           ws.columns = cols;
           addOfficialHeader(ws, cols.length, 'ประเภท: ผู้สมัครคณะกรรมการสภานักเรียน (ครบทุกตำแหน่ง)');
 
-          const hdr = ws.addRow(['ที่', 'ชื่อพรรค', 'เบอร์', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่งในพรรค', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']);
+          const hdr = ws.addRow(isQual
+            ? ['ที่', 'ชื่อพรรค', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่งในพรรค', 'GPAX', 'พฤติกรรม', 'ผ่าน', 'ไม่ผ่าน', 'ลายมือชื่อครูผู้ตรวจเอกสาร', 'หมายเหตุ / เอกสารขาด']
+            : ['ที่', 'ชื่อพรรค', 'เบอร์', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่งในพรรค', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']
+          );
           styleTableHeaderRow(hdr);
           ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
 
@@ -6745,130 +6862,158 @@
             bannerRow.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
 
             members.forEach((m) => {
-              const row = ws.addRow([
-                seq++,
-                m.partyName,
-                m.candidateNumber ? String(m.candidateNumber) : '',
-                String(m.studentId || ''),
-                m.fullname,
-                m.room,
-                m.role,
-                String(m.phone || ''),
-                '',
-                ''
-              ]);
+              const row = ws.addRow(isQual
+                ? [seq++, m.partyName, String(m.studentId || ''), m.fullname, m.room, m.role, m.gpax || '-', m.behaviorScore || '-', '☐', '☐', '', '']
+                : [seq++, m.partyName, m.candidateNumber ? String(m.candidateNumber) : '', String(m.studentId || ''), m.fullname, m.room, m.role, String(m.phone || ''), '', '']
+              );
               row.height = 28; // ช่องสูงพิเศษสำหรับเซ็นลายมือชื่อจริง
               row.eachCell({ includeEmpty: true }, (cell, colNum) => {
                 if (colNum > cols.length) return;
-                cell.font = { name: 'TH SarabunPSK', size: 15, bold: colNum === 5 && m.isLeader };
-                cell.border = thinBorder;
-                if ([1, 3, 4, 6, 8].includes(colNum)) {
-                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                if (isQual) {
+                  cell.font = { name: 'TH SarabunPSK', size: (colNum === 9 || colNum === 10) ? 16 : 15, bold: colNum === 4 && m.isLeader };
+                  cell.border = thinBorder;
+                  cell.alignment = { horizontal: [1, 3, 5, 7, 8, 9, 10].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+                  if (colNum === 3) cell.numFmt = '@';
                 } else {
-                  cell.alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
+                  cell.font = { name: 'TH SarabunPSK', size: 15, bold: colNum === 5 && m.isLeader };
+                  cell.border = thinBorder;
+                  cell.alignment = { horizontal: [1, 3, 4, 6, 8].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+                  if (colNum === 4 || colNum === 8) cell.numFmt = '@';
                 }
-                if (colNum === 4 || colNum === 8) cell.numFmt = '@';
               });
             });
           });
 
-          addSignOffFooter(ws, cols.length, ds.councilAllMembers.length);
+          addSignOffFooter(ws, cols.length, ds.councilAllMembers.length, isQual);
         };
 
         // 2) สร้างชีตเฉพาะหัวหน้าพรรคสภานักเรียน
         const buildCouncilLeadersSheet = () => {
           const ws = wb.addWorksheet(makeSafeSheetName('2.หัวหน้าพรรคสภาฯ', usedSheetNames));
-          const cols = [
-            { width: 6 },
-            { width: 24 },
-            { width: 8 },
-            { width: 13 },
-            { width: 28 },
-            { width: 10 },
-            { width: 15 },
-            { width: 22 },
-            { width: 30 },
-            { width: 16 }
-          ];
+          const cols = isQual
+            ? [
+                { width: 5 },
+                { width: 20 },
+                { width: 11 },
+                { width: 25 },
+                { width: 9 },
+                { width: 8 },
+                { width: 9 },
+                { width: 7 },
+                { width: 8 },
+                { width: 25 },
+                { width: 18 }
+              ]
+            : [
+                { width: 6 },
+                { width: 24 },
+                { width: 8 },
+                { width: 13 },
+                { width: 28 },
+                { width: 10 },
+                { width: 15 },
+                { width: 22 },
+                { width: 30 },
+                { width: 16 }
+              ];
           ws.columns = cols;
           addOfficialHeader(ws, cols.length, 'ประเภท: ผู้ลงสมัครประธานสภานักเรียน (หัวหน้าพรรค)');
 
-          const hdr = ws.addRow(['ที่', 'ชื่อพรรค', 'เบอร์', 'เลขประจำตัว', 'ชื่อ - นามสกุล (หัวหน้าพรรค)', 'ชั้น/ห้อง', 'เบอร์โทรศัพท์', 'ครูที่ปรึกษาพรรค', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']);
+          const hdr = ws.addRow(isQual
+            ? ['ที่', 'ชื่อพรรค', 'เลขประจำตัว', 'ชื่อ - นามสกุล (หัวหน้าพรรค)', 'ชั้น/ห้อง', 'GPAX', 'พฤติกรรม', 'ผ่าน', 'ไม่ผ่าน', 'ลายมือชื่อครูผู้ตรวจเอกสาร', 'หมายเหตุ / เอกสารขาด']
+            : ['ที่', 'ชื่อพรรค', 'เบอร์', 'เลขประจำตัว', 'ชื่อ - นามสกุล (หัวหน้าพรรค)', 'ชั้น/ห้อง', 'เบอร์โทรศัพท์', 'ครูที่ปรึกษาพรรค', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']
+          );
           styleTableHeaderRow(hdr);
           ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
 
           ds.councilLeaders.forEach((m, i) => {
-            const row = ws.addRow([
-              i + 1,
-              m.partyName,
-              m.candidateNumber ? String(m.candidateNumber) : '',
-              String(m.studentId || ''),
-              m.fullname,
-              m.room,
-              String(m.phone || ''),
-              m.advisorName || '',
-              '',
-              ''
-            ]);
+            const row = ws.addRow(isQual
+              ? [i + 1, m.partyName, String(m.studentId || ''), m.fullname, m.room, m.gpax || '-', m.behaviorScore || '-', '☐', '☐', '', '']
+              : [i + 1, m.partyName, m.candidateNumber ? String(m.candidateNumber) : '', String(m.studentId || ''), m.fullname, m.room, String(m.phone || ''), m.advisorName || '', '', '']
+            );
             row.height = 30;
             row.eachCell({ includeEmpty: true }, (cell, colNum) => {
               if (colNum > cols.length) return;
-              cell.font = { name: 'TH SarabunPSK', size: 15, bold: colNum === 2 || colNum === 5 };
-              cell.border = thinBorder;
-              cell.alignment = { horizontal: [1, 3, 4, 6, 7].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
-              if (colNum === 4 || colNum === 7) cell.numFmt = '@';
+              if (isQual) {
+                cell.font = { name: 'TH SarabunPSK', size: (colNum === 8 || colNum === 9) ? 16 : 15, bold: colNum === 2 || colNum === 4 };
+                cell.border = thinBorder;
+                cell.alignment = { horizontal: [1, 3, 5, 6, 7, 8, 9].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+                if (colNum === 3) cell.numFmt = '@';
+              } else {
+                cell.font = { name: 'TH SarabunPSK', size: 15, bold: colNum === 2 || colNum === 5 };
+                cell.border = thinBorder;
+                cell.alignment = { horizontal: [1, 3, 4, 6, 7].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+                if (colNum === 4 || colNum === 7) cell.numFmt = '@';
+              }
             });
           });
 
-          addSignOffFooter(ws, cols.length, ds.councilLeaders.length);
+          addSignOffFooter(ws, cols.length, ds.councilLeaders.length, isQual);
         };
 
         // 3) สร้างชีตประธานคณะสี (5 คณะสี)
         const buildColorAllSheet = () => {
           const ws = wb.addWorksheet(makeSafeSheetName('3.ประธานคณะสี(5สี)', usedSheetNames));
-          const cols = [
-            { width: 6 },
-            { width: 18 },
-            { width: 24 },
-            { width: 8 },
-            { width: 12 },
-            { width: 28 },
-            { width: 10 },
-            { width: 15 },
-            { width: 28 },
-            { width: 16 }
-          ];
+          const cols = isQual
+            ? [
+                { width: 5 },
+                { width: 15 },
+                { width: 20 },
+                { width: 11 },
+                { width: 24 },
+                { width: 9 },
+                { width: 8 },
+                { width: 9 },
+                { width: 7 },
+                { width: 8 },
+                { width: 24 },
+                { width: 18 }
+              ]
+            : [
+                { width: 6 },
+                { width: 18 },
+                { width: 24 },
+                { width: 8 },
+                { width: 12 },
+                { width: 28 },
+                { width: 10 },
+                { width: 15 },
+                { width: 28 },
+                { width: 16 }
+              ];
           ws.columns = cols;
           addOfficialHeader(ws, cols.length, 'ประเภท: ผู้ลงสมัครประธานคณะสี (5 คณะสี)');
 
-          const hdr = ws.addRow(['ที่', 'สังกัดคณะสี', 'ชื่อพรรค / ทีม', 'เบอร์', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']);
+          const hdr = ws.addRow(isQual
+            ? ['ที่', 'สังกัดคณะสี', 'ชื่อพรรค / ทีม', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'GPAX', 'พฤติกรรม', 'ผ่าน', 'ไม่ผ่าน', 'ลายมือชื่อครูผู้ตรวจเอกสาร', 'หมายเหตุ / เอกสารขาด']
+            : ['ที่', 'สังกัดคณะสี', 'ชื่อพรรค / ทีม', 'เบอร์', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']
+          );
           styleTableHeaderRow(hdr);
           ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
 
           ds.colorAllMembers.forEach((m, i) => {
-            const row = ws.addRow([
-              i + 1,
-              m.colorName,
-              m.partyName,
-              m.candidateNumber ? String(m.candidateNumber) : '',
-              String(m.studentId || ''),
-              m.fullname,
-              m.room,
-              String(m.phone || ''),
-              '',
-              ''
-            ]);
+            const row = ws.addRow(isQual
+              ? [i + 1, m.colorName, m.partyName, String(m.studentId || ''), m.fullname, m.room, m.gpax || '-', m.behaviorScore || '-', '☐', '☐', '', '']
+              : [i + 1, m.colorName, m.partyName, m.candidateNumber ? String(m.candidateNumber) : '', String(m.studentId || ''), m.fullname, m.room, String(m.phone || ''), '', '']
+            );
             row.height = 30;
             row.eachCell({ includeEmpty: true }, (cell, colNum) => {
               if (colNum > cols.length) return;
-              cell.font = { name: 'TH SarabunPSK', size: 15, bold: colNum === 2 || colNum === 6 };
-              cell.border = thinBorder;
-              cell.alignment = { horizontal: [1, 4, 5, 7, 8].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
-              if (colNum === 5 || colNum === 8) cell.numFmt = '@';
+              if (isQual) {
+                cell.font = { name: 'TH SarabunPSK', size: (colNum === 9 || colNum === 10) ? 16 : 15, bold: colNum === 2 || colNum === 5 };
+                cell.border = thinBorder;
+                cell.alignment = { horizontal: [1, 4, 6, 7, 8, 9, 10].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+                if (colNum === 4) cell.numFmt = '@';
+              } else {
+                cell.font = { name: 'TH SarabunPSK', size: 15, bold: colNum === 2 || colNum === 6 };
+                cell.border = thinBorder;
+                cell.alignment = { horizontal: [1, 4, 5, 7, 8].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+                if (colNum === 5 || colNum === 8) cell.numFmt = '@';
+              }
             });
           });
 
-          addSignOffFooter(ws, cols.length, ds.colorAllMembers.length);
+          addSignOffFooter(ws, cols.length, ds.colorAllMembers.length, isQual);
         };
 
         // 4) สร้างชีตครูที่ปรึกษาพรรค
@@ -6912,53 +7057,71 @@
             });
           });
 
-          addSignOffFooter(ws, cols.length, ds.advisorsList.length);
+          addSignOffFooter(ws, cols.length, ds.advisorsList.length, false);
         };
 
         // 5) สร้างชีตแยกรายพรรค (1 พรรค = 1 แผ่น A4 พอดี 10 คน!)
         const buildIndividualPartySheets = () => {
           ds.councilParties.forEach(({ party, partyIndex, members }) => {
             const ws = wb.addWorksheet(makeSafeSheetName(`พรรค${partyIndex}-${party.partyName}`, usedSheetNames));
-            const cols = [
-              { width: 6 },
-              { width: 12 },
-              { width: 28 },
-              { width: 10 },
-              { width: 26 },
-              { width: 15 },
-              { width: 30 },
-              { width: 16 }
-            ];
+            const cols = isQual
+              ? [
+                  { width: 6 },   // ลำดับ
+                  { width: 11 },  // เลขประจำตัว
+                  { width: 25 },  // ชื่อ - นามสกุล
+                  { width: 9 },   // ชั้น/ห้อง
+                  { width: 21 },  // ตำแหน่ง
+                  { width: 8 },   // GPAX
+                  { width: 9 },   // พฤติกรรม
+                  { width: 7 },   // ผ่าน
+                  { width: 8 },   // ไม่ผ่าน
+                  { width: 26 },  // ลายมือชื่อครูผู้ตรวจเอกสาร
+                  { width: 18 }   // หมายเหตุ / เอกสารที่ขาด
+                ]
+              : [
+                  { width: 6 },
+                  { width: 12 },
+                  { width: 28 },
+                  { width: 10 },
+                  { width: 26 },
+                  { width: 15 },
+                  { width: 30 },
+                  { width: 16 }
+                ];
             ws.columns = cols;
             const subLabel = `พรรค: ${party.partyName || '-'}${party.candidateNumber ? ` (เบอร์ ${party.candidateNumber})` : ''}  |  ครูที่ปรึกษา: ${party.advisorName || '-'}`;
             addOfficialHeader(ws, cols.length, subLabel);
 
-            const hdr = ws.addRow(['ลำดับ', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่งในสภานักเรียน', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']);
+            const hdr = ws.addRow(isQual
+              ? ['ลำดับ', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่งในสภานักเรียน', 'GPAX', 'พฤติกรรม', 'ผ่าน', 'ไม่ผ่าน', 'ลายมือชื่อครูผู้ตรวจเอกสาร', 'หมายเหตุ / เอกสารขาด']
+              : ['ลำดับ', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่งในสภานักเรียน', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']
+            );
             styleTableHeaderRow(hdr);
             ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
 
             members.forEach((m, idx) => {
-              const row = ws.addRow([
-                idx + 1,
-                String(m.studentId || ''),
-                m.fullname,
-                m.room,
-                m.role,
-                String(m.phone || ''),
-                '',
-                ''
-              ]);
+              const row = ws.addRow(isQual
+                ? [idx + 1, String(m.studentId || ''), m.fullname, m.room, m.role, m.gpax || '-', m.behaviorScore || '-', '☐', '☐', '', '']
+                : [idx + 1, String(m.studentId || ''), m.fullname, m.room, m.role, String(m.phone || ''), '', '']
+              );
               row.height = 30;
               row.eachCell({ includeEmpty: true }, (cell, colNum) => {
                 if (colNum > cols.length) return;
-                cell.font = { name: 'TH SarabunPSK', size: 15, bold: idx === 0 && colNum === 3 };
-                cell.border = thinBorder;
-                cell.alignment = { horizontal: [1, 2, 4, 6].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
-                if (colNum === 2 || colNum === 6) cell.numFmt = '@';
+                if (isQual) {
+                  cell.font = { name: 'TH SarabunPSK', size: (colNum === 8 || colNum === 9) ? 16 : 15, bold: idx === 0 && colNum === 3 };
+                  cell.border = thinBorder;
+                  cell.alignment = { horizontal: [1, 2, 4, 6, 7, 8, 9].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+                  if (colNum === 2) cell.numFmt = '@';
+                } else {
+                  cell.font = { name: 'TH SarabunPSK', size: 15, bold: idx === 0 && colNum === 3 };
+                  cell.border = thinBorder;
+                  cell.alignment = { horizontal: [1, 2, 4, 6].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+                  if (colNum === 2 || colNum === 6) cell.numFmt = '@';
+                }
               });
             });
 
-            addSignOffFooter(ws, cols.length, members.length);
+            addSignOffFooter(ws, cols.length, members.length, isQual);
           });
         };
 
@@ -6984,13 +7147,17 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.xlsx`;
+        a.download = isQual
+          ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.xlsx`
+          : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.xlsx`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 60000);
 
-        showToast('✅ ดาวน์โหลดไฟล์ Excel (.xlsx) ใบลงชื่อเข้าประชุมสำเร็จ!', 'success');
+        showToast(isQual
+          ? '✅ ดาวน์โหลดไฟล์ Excel (.xlsx) แบบตรวจสอบคุณสมบัติสำเร็จ!'
+          : '✅ ดาวน์โหลดไฟล์ Excel (.xlsx) ใบลงชื่อเข้าประชุมสำเร็จ!', 'success');
       } catch (err) {
         console.error('downloadAttendanceExcel error:', err);
         showToast('เกิดข้อผิดพลาดในการสร้างไฟล์ Excel: ' + (err.message || err), 'error');
@@ -7003,29 +7170,33 @@
     }
 
     function exportFallbackAttendanceCsv(opts, ds) {
+      const isQual = opts.docMode === 'qualification';
       const rows = [
         [opts.schoolName, opts.departmentName],
         [`${opts.title} ประจำปีการศึกษา ${opts.academicYear}`],
         [opts.dateText, opts.locationText],
         [],
-        ['ลำดับ', 'ประเภท', 'พรรค/คณะสี', 'หมายเลข', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่ง', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']
+        isQual
+          ? ['ลำดับ', 'ประเภท', 'พรรค/คณะสี', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่ง', 'GPAX', 'คะแนนพฤติกรรม', 'ผ่าน', 'ไม่ผ่าน', 'ลายมือชื่อครูผู้ตรวจเอกสาร', 'หมายเหตุ / เอกสารขาด']
+          : ['ลำดับ', 'ประเภท', 'พรรค/คณะสี', 'หมายเลข', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่ง', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']
       ];
       let seq = 1;
+      const pushMember = (cat, m) => {
+        if (isQual) {
+          rows.push([seq++, cat, m.partyName, `'${m.studentId}`, m.fullname, m.room, m.role, m.gpax || '-', m.behaviorScore || '-', '☐', '☐', '', '']);
+        } else {
+          rows.push([seq++, cat, m.partyName, m.candidateNumber, `'${m.studentId}`, m.fullname, m.room, m.role, `'${m.phone}`, '', '']);
+        }
+      };
       if (opts.scope === 'all' || opts.scope === 'council_all') {
-        ds.councilAllMembers.forEach(m => {
-          rows.push([seq++, 'สภานักเรียน', m.partyName, m.candidateNumber, `'${m.studentId}`, m.fullname, m.room, m.role, `'${m.phone}`, '', '']);
-        });
+        ds.councilAllMembers.forEach(m => pushMember('สภานักเรียน', m));
       } else if (opts.scope === 'council_leaders') {
-        ds.councilLeaders.forEach(m => {
-          rows.push([seq++, 'หัวหน้าพรรคสภาฯ', m.partyName, m.candidateNumber, `'${m.studentId}`, m.fullname, m.room, m.role, `'${m.phone}`, '', '']);
-        });
+        ds.councilLeaders.forEach(m => pushMember('หัวหน้าพรรคสภาฯ', m));
       }
       if (opts.scope === 'all' || opts.scope === 'color_all') {
-        ds.colorAllMembers.forEach(m => {
-          rows.push([seq++, m.colorName, m.partyName, m.candidateNumber, `'${m.studentId}`, m.fullname, m.room, m.role, `'${m.phone}`, '', '']);
-        });
+        ds.colorAllMembers.forEach(m => pushMember(m.colorName, m));
       }
-      exportToCSV(`ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.csv`, rows);
+      exportToCSV(isQual ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.csv` : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.csv`, rows);
     }
 
     function printAttendanceHtmlPreview() {
@@ -7033,8 +7204,9 @@
       const ds = collectAttendanceDatasets(opts.statusFilter);
       const esc = (s) => escapeHTML(s || '');
       const isLandscape = opts.orientation !== 'portrait';
+      const isQual = opts.docMode === 'qualification';
 
-      const buildSectionHtml = (sectionTitle, headers, rowsHtml, count, pageBreakBefore = false) => `
+      const buildSectionHtml = (sectionTitle, headers, rowsHtml, count, pageBreakBefore = false, isQualSection = false) => `
         <div style="${pageBreakBefore ? 'page-break-before: always; break-before: page;' : ''} margin-bottom: 18px;">
           <div style="text-align:center; margin-bottom: 8px;">
             <div style="font-size: 16px; font-weight: 700;">${esc(opts.schoolName)}</div>
@@ -7050,20 +7222,45 @@
             </thead>
             <tbody>${rowsHtml}</tbody>
           </table>
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top: 24px; font-size: 13px; break-inside: avoid; page-break-inside: avoid;">
-            <div style="padding-top: 6px;">รวมรายชื่อทั้งสิ้น <strong>${count}</strong> คน</div>
-            <div style="display:inline-grid; grid-template-columns: auto 195px auto; column-gap: 8px; row-gap: 12px; align-items: end; margin-right: 6px;">
-              <div style="text-align:right; white-space:nowrap;">ลงชื่อ</div>
-              <div style="border-bottom: 1px dotted #000; height: 22px;"></div>
-              <div style="text-align:left; white-space:nowrap;">ผู้ควบคุมการลงทะเบียน</div>
-              <div></div>
-              <div style="display:flex; align-items:flex-end; justify-content:space-between; height: 22px;">
-                <span>(</span>
-                <span style="flex:1; border-bottom: 1px dotted #000; margin: 0 6px 3px;"></span>
-                <span>)</span>
-              </div>
-              <div></div>
-            </div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap: 16px; margin-top: 20px; font-size: 13px; break-inside: avoid; page-break-inside: avoid;">
+            ${isQualSection
+              ? `<div style="padding-top: 4px; line-height: 1.85;">
+                  <div>รวมรายชื่อทั้งสิ้น <strong>${count}</strong> คน</div>
+                  <div>
+                    <strong>สรุปผลการตรวจ:</strong>
+                    &nbsp;&nbsp;<span class="chk">☐</span> ผ่านคุณสมบัติทั้งหมด
+                    &nbsp;&nbsp;&nbsp;<span class="chk">☐</span> ไม่ผ่าน / ต้องแก้ไข (จำนวน .......... คน)
+                  </div>
+                </div>
+                <div style="display:inline-grid; grid-template-columns: auto 195px auto; column-gap: 8px; row-gap: 10px; align-items: end; margin-right: 6px;">
+                  <div style="text-align:right; white-space:nowrap;">ลงชื่อ</div>
+                  <div style="border-bottom: 1px dotted #000; height: 22px;"></div>
+                  <div style="text-align:left; white-space:nowrap;">กรรมการ / ครูผู้ตรวจสอบคุณสมบัติ</div>
+                  <div></div>
+                  <div style="display:flex; align-items:flex-end; justify-content:space-between; height: 22px;">
+                    <span>(</span>
+                    <span style="flex:1; border-bottom: 1px dotted #000; margin: 0 6px 3px;"></span>
+                    <span>)</span>
+                  </div>
+                  <div></div>
+                  <div></div>
+                  <div style="text-align:center; font-size: 12px; padding-top: 2px;">วันที่ตรวจ ....... / ..................... / ...........</div>
+                  <div></div>
+                </div>`
+              : `<div style="padding-top: 6px;">รวมรายชื่อทั้งสิ้น <strong>${count}</strong> คน</div>
+                <div style="display:inline-grid; grid-template-columns: auto 195px auto; column-gap: 8px; row-gap: 12px; align-items: end; margin-right: 6px;">
+                  <div style="text-align:right; white-space:nowrap;">ลงชื่อ</div>
+                  <div style="border-bottom: 1px dotted #000; height: 22px;"></div>
+                  <div style="text-align:left; white-space:nowrap;">ผู้ควบคุมการลงทะเบียน</div>
+                  <div></div>
+                  <div style="display:flex; align-items:flex-end; justify-content:space-between; height: 22px;">
+                    <span>(</span>
+                    <span style="flex:1; border-bottom: 1px dotted #000; margin: 0 6px 3px;"></span>
+                    <span>)</span>
+                  </div>
+                  <div></div>
+                </div>`
+            }
           </div>
         </div>
       `;
@@ -7073,9 +7270,82 @@
       if (opts.scope === 'all' || opts.scope === 'council_all') {
         if (opts.perPartySheets) {
           ds.councilParties.forEach(({ party, partyIndex, members }) => {
-            const rowsHtml = members.map((m, idx) => `
-              <tr>
+            const rowsHtml = members.map((m, idx) => isQual
+              ? `<tr>
+                  <td class="c">${idx + 1}</td>
+                  <td class="c mono">${esc(m.studentId)}</td>
+                  <td>${esc(m.fullname)}</td>
+                  <td class="c">${esc(m.room)}</td>
+                  <td>${esc(m.role)}</td>
+                  <td class="c">${esc(m.gpax || '-')}</td>
+                  <td class="c">${esc(m.behaviorScore || '-')}</td>
+                  <td class="c"><span class="chk">☐</span></td>
+                  <td class="c"><span class="chk">☐</span></td>
+                  <td></td>
+                  <td></td>
+                </tr>`
+              : `<tr>
+                  <td class="c">${idx + 1}</td>
+                  <td class="c mono">${esc(m.studentId)}</td>
+                  <td>${esc(m.fullname)}</td>
+                  <td class="c">${esc(m.room)}</td>
+                  <td>${esc(m.role)}</td>
+                  <td class="c mono">${esc(m.phone)}</td>
+                  <td></td>
+                  <td></td>
+                </tr>`
+            ).join('');
+            sections.push(buildSectionHtml(
+              `สภานักเรียน พรรคที่ ${partyIndex}: ${party.partyName || '-'}${party.candidateNumber ? ' (เบอร์ ' + party.candidateNumber + ')' : ''} | ครูที่ปรึกษา: ${party.advisorName || '-'}`,
+              isQual
+                ? [
+                    { label: 'ที่', style: 'width:4%' },
+                    { label: 'เลขประจำตัว', style: 'width:8%' },
+                    { label: 'ชื่อ - นามสกุล', style: 'width:20%' },
+                    { label: 'ห้อง', style: 'width:6%' },
+                    { label: 'ตำแหน่ง', style: 'width:16%' },
+                    { label: 'GPAX', style: 'width:5.5%' },
+                    { label: 'พฤติกรรม', style: 'width:6.5%' },
+                    { label: 'ผ่าน', style: 'width:5%' },
+                    { label: 'ไม่ผ่าน', style: 'width:5%' },
+                    { label: 'ลายมือชื่อครูผู้ตรวจเอกสาร', style: 'width:14%' },
+                    { label: 'หมายเหตุ / เอกสารขาด', style: 'width:10%' }
+                  ]
+                : [
+                    { label: 'ที่', style: 'width:5%' },
+                    { label: 'เลขประจำตัว', style: 'width:10%' },
+                    { label: 'ชื่อ - นามสกุล', style: 'width:24%' },
+                    { label: 'ห้อง', style: 'width:7%' },
+                    { label: 'ตำแหน่ง', style: 'width:20%' },
+                    { label: 'เบอร์โทรศัพท์', style: 'width:11%' },
+                    { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:15%' },
+                    { label: 'หมายเหตุ', style: 'width:8%' }
+                  ],
+              rowsHtml,
+              members.length,
+              sections.length > 0,
+              isQual
+            ));
+          });
+        } else {
+          const rowsHtml = ds.councilAllMembers.map((m, idx) => isQual
+            ? `<tr>
                 <td class="c">${idx + 1}</td>
+                <td>${esc(m.partyName)}</td>
+                <td class="c mono">${esc(m.studentId)}</td>
+                <td>${esc(m.fullname)}</td>
+                <td class="c">${esc(m.room)}</td>
+                <td>${esc(m.role)}</td>
+                <td class="c">${esc(m.gpax || '-')}</td>
+                <td class="c">${esc(m.behaviorScore || '-')}</td>
+                <td class="c"><span class="chk">☐</span></td>
+                <td class="c"><span class="chk">☐</span></td>
+                <td></td>
+                <td></td>
+              </tr>`
+            : `<tr>
+                <td class="c">${idx + 1}</td>
+                <td>${esc(m.partyName)}</td>
                 <td class="c mono">${esc(m.studentId)}</td>
                 <td>${esc(m.fullname)}</td>
                 <td class="c">${esc(m.room)}</td>
@@ -7083,124 +7353,167 @@
                 <td class="c mono">${esc(m.phone)}</td>
                 <td></td>
                 <td></td>
-              </tr>
-            `).join('');
-            sections.push(buildSectionHtml(
-              `สภานักเรียน พรรคที่ ${partyIndex}: ${party.partyName || '-'}${party.candidateNumber ? ' (เบอร์ ' + party.candidateNumber + ')' : ''} | ครูที่ปรึกษา: ${party.advisorName || '-'}`,
-              [
-                { label: 'ที่', style: 'width:5%' },
-                { label: 'เลขประจำตัว', style: 'width:10%' },
-                { label: 'ชื่อ - นามสกุล', style: 'width:24%' },
-                { label: 'ห้อง', style: 'width:7%' },
-                { label: 'ตำแหน่ง', style: 'width:20%' },
-                { label: 'เบอร์โทรศัพท์', style: 'width:11%' },
-                { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:15%' },
-                { label: 'หมายเหตุ', style: 'width:8%' }
-              ],
-              rowsHtml,
-              members.length,
-              sections.length > 0
-            ));
-          });
-        } else {
-          const rowsHtml = ds.councilAllMembers.map((m, idx) => `
-            <tr>
-              <td class="c">${idx + 1}</td>
-              <td>${esc(m.partyName)}</td>
-              <td class="c mono">${esc(m.studentId)}</td>
-              <td>${esc(m.fullname)}</td>
-              <td class="c">${esc(m.room)}</td>
-              <td>${esc(m.role)}</td>
-              <td class="c mono">${esc(m.phone)}</td>
-              <td></td>
-              <td></td>
-            </tr>
-          `).join('');
+              </tr>`
+          ).join('');
           sections.push(buildSectionHtml(
             'ผู้สมัครคณะกรรมการสภานักเรียน (รวมทุกพรรค)',
-            [
-              { label: 'ที่', style: 'width:4%' },
-              { label: 'ชื่อพรรค', style: 'width:14%' },
-              { label: 'เลขประจำตัว', style: 'width:9%' },
-              { label: 'ชื่อ - นามสกุล', style: 'width:21%' },
-              { label: 'ห้อง', style: 'width:6%' },
-              { label: 'ตำแหน่ง', style: 'width:16%' },
-              { label: 'เบอร์โทร', style: 'width:10%' },
-              { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:13%' },
-              { label: 'หมายเหตุ', style: 'width:7%' }
-            ],
+            isQual
+              ? [
+                  { label: 'ที่', style: 'width:3.5%' },
+                  { label: 'ชื่อพรรค', style: 'width:12%' },
+                  { label: 'เลขประจำตัว', style: 'width:7.5%' },
+                  { label: 'ชื่อ - นามสกุล', style: 'width:18%' },
+                  { label: 'ห้อง', style: 'width:5.5%' },
+                  { label: 'ตำแหน่ง', style: 'width:13.5%' },
+                  { label: 'GPAX', style: 'width:5%' },
+                  { label: 'พฤติกรรม', style: 'width:6%' },
+                  { label: 'ผ่าน', style: 'width:4.5%' },
+                  { label: 'ไม่ผ่าน', style: 'width:4.5%' },
+                  { label: 'ลายมือชื่อครูผู้ตรวจเอกสาร', style: 'width:12%' },
+                  { label: 'หมายเหตุ', style: 'width:8%' }
+                ]
+              : [
+                  { label: 'ที่', style: 'width:4%' },
+                  { label: 'ชื่อพรรค', style: 'width:14%' },
+                  { label: 'เลขประจำตัว', style: 'width:9%' },
+                  { label: 'ชื่อ - นามสกุล', style: 'width:21%' },
+                  { label: 'ห้อง', style: 'width:6%' },
+                  { label: 'ตำแหน่ง', style: 'width:16%' },
+                  { label: 'เบอร์โทร', style: 'width:10%' },
+                  { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:13%' },
+                  { label: 'หมายเหตุ', style: 'width:7%' }
+                ],
             rowsHtml,
             ds.councilAllMembers.length,
-            sections.length > 0
+            sections.length > 0,
+            isQual
           ));
         }
       }
 
       if (opts.scope === 'council_leaders') {
-        const rowsHtml = ds.councilLeaders.map((m, idx) => `
-          <tr>
-            <td class="c">${idx + 1}</td>
-            <td><strong>${esc(m.partyName)}</strong></td>
-            <td class="c">${esc(m.candidateNumber)}</td>
-            <td class="c mono">${esc(m.studentId)}</td>
-            <td>${esc(m.fullname)}</td>
-            <td class="c">${esc(m.room)}</td>
-            <td class="c mono">${esc(m.phone)}</td>
-            <td></td>
-            <td></td>
-          </tr>
-        `).join('');
+        const rowsHtml = ds.councilLeaders.map((m, idx) => isQual
+          ? `<tr>
+              <td class="c">${idx + 1}</td>
+              <td><strong>${esc(m.partyName)}</strong></td>
+              <td class="c mono">${esc(m.studentId)}</td>
+              <td>${esc(m.fullname)}</td>
+              <td class="c">${esc(m.room)}</td>
+              <td class="c">${esc(m.gpax || '-')}</td>
+              <td class="c">${esc(m.behaviorScore || '-')}</td>
+              <td class="c"><span class="chk">☐</span></td>
+              <td class="c"><span class="chk">☐</span></td>
+              <td></td>
+              <td></td>
+            </tr>`
+          : `<tr>
+              <td class="c">${idx + 1}</td>
+              <td><strong>${esc(m.partyName)}</strong></td>
+              <td class="c">${esc(m.candidateNumber)}</td>
+              <td class="c mono">${esc(m.studentId)}</td>
+              <td>${esc(m.fullname)}</td>
+              <td class="c">${esc(m.room)}</td>
+              <td class="c mono">${esc(m.phone)}</td>
+              <td></td>
+              <td></td>
+            </tr>`
+        ).join('');
         sections.push(buildSectionHtml(
           'ผู้ลงสมัครประธานสภานักเรียน (หัวหน้าพรรค)',
-          [
-            { label: 'ที่', style: 'width:5%' },
-            { label: 'ชื่อพรรค', style: 'width:18%' },
-            { label: 'เบอร์', style: 'width:6%' },
-            { label: 'เลขประจำตัว', style: 'width:10%' },
-            { label: 'ชื่อ - นามสกุล', style: 'width:22%' },
-            { label: 'ห้อง', style: 'width:7%' },
-            { label: 'เบอร์โทรศัพท์', style: 'width:11%' },
-            { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:14%' },
-            { label: 'หมายเหตุ', style: 'width:7%' }
-          ],
+          isQual
+            ? [
+                { label: 'ที่', style: 'width:4%' },
+                { label: 'ชื่อพรรค', style: 'width:16%' },
+                { label: 'เลขประจำตัว', style: 'width:8.5%' },
+                { label: 'ชื่อ - นามสกุล', style: 'width:21%' },
+                { label: 'ห้อง', style: 'width:6%' },
+                { label: 'GPAX', style: 'width:5.5%' },
+                { label: 'พฤติกรรม', style: 'width:6.5%' },
+                { label: 'ผ่าน', style: 'width:5%' },
+                { label: 'ไม่ผ่าน', style: 'width:5%' },
+                { label: 'ลายมือชื่อครูผู้ตรวจเอกสาร', style: 'width:13.5%' },
+                { label: 'หมายเหตุ / เอกสารขาด', style: 'width:9%' }
+              ]
+            : [
+                { label: 'ที่', style: 'width:5%' },
+                { label: 'ชื่อพรรค', style: 'width:18%' },
+                { label: 'เบอร์', style: 'width:6%' },
+                { label: 'เลขประจำตัว', style: 'width:10%' },
+                { label: 'ชื่อ - นามสกุล', style: 'width:22%' },
+                { label: 'ห้อง', style: 'width:7%' },
+                { label: 'เบอร์โทรศัพท์', style: 'width:11%' },
+                { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:14%' },
+                { label: 'หมายเหตุ', style: 'width:7%' }
+              ],
           rowsHtml,
           ds.councilLeaders.length,
-          sections.length > 0
+          sections.length > 0,
+          isQual
         ));
       }
 
       if (opts.scope === 'all' || opts.scope === 'color_all') {
-        const rowsHtml = ds.colorAllMembers.map((m, idx) => `
-          <tr>
-            <td class="c">${idx + 1}</td>
-            <td><strong>${esc(m.colorName)}</strong></td>
-            <td>${esc(m.partyName)}</td>
-            <td class="c">${esc(m.candidateNumber)}</td>
-            <td class="c mono">${esc(m.studentId)}</td>
-            <td>${esc(m.fullname)}</td>
-            <td class="c">${esc(m.room)}</td>
-            <td class="c mono">${esc(m.phone)}</td>
-            <td></td>
-            <td></td>
-          </tr>
-        `).join('');
+        const rowsHtml = ds.colorAllMembers.map((m, idx) => isQual
+          ? `<tr>
+              <td class="c">${idx + 1}</td>
+              <td><strong>${esc(m.colorName)}</strong></td>
+              <td>${esc(m.partyName)}</td>
+              <td class="c mono">${esc(m.studentId)}</td>
+              <td>${esc(m.fullname)}</td>
+              <td class="c">${esc(m.room)}</td>
+              <td class="c">${esc(m.gpax || '-')}</td>
+              <td class="c">${esc(m.behaviorScore || '-')}</td>
+              <td class="c"><span class="chk">☐</span></td>
+              <td class="c"><span class="chk">☐</span></td>
+              <td></td>
+              <td></td>
+            </tr>`
+          : `<tr>
+              <td class="c">${idx + 1}</td>
+              <td><strong>${esc(m.colorName)}</strong></td>
+              <td>${esc(m.partyName)}</td>
+              <td class="c">${esc(m.candidateNumber)}</td>
+              <td class="c mono">${esc(m.studentId)}</td>
+              <td>${esc(m.fullname)}</td>
+              <td class="c">${esc(m.room)}</td>
+              <td class="c mono">${esc(m.phone)}</td>
+              <td></td>
+              <td></td>
+            </tr>`
+        ).join('');
         sections.push(buildSectionHtml(
           'ผู้ลงสมัครประธานคณะสี (5 คณะสี)',
-          [
-            { label: 'ที่', style: 'width:4%' },
-            { label: 'สังกัดคณะสี', style: 'width:13%' },
-            { label: 'ชื่อพรรค/ทีม', style: 'width:16%' },
-            { label: 'เบอร์', style: 'width:5%' },
-            { label: 'เลขประจำตัว', style: 'width:9%' },
-            { label: 'ชื่อ - นามสกุล', style: 'width:20%' },
-            { label: 'ห้อง', style: 'width:6%' },
-            { label: 'เบอร์โทร', style: 'width:10%' },
-            { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:11%' },
-            { label: 'หมายเหตุ', style: 'width:6%' }
-          ],
+          isQual
+            ? [
+                { label: 'ที่', style: 'width:3.5%' },
+                { label: 'สังกัดคณะสี', style: 'width:11%' },
+                { label: 'ชื่อพรรค/ทีม', style: 'width:14%' },
+                { label: 'เลขประจำตัว', style: 'width:8%' },
+                { label: 'ชื่อ - นามสกุล', style: 'width:18%' },
+                { label: 'ห้อง', style: 'width:5.5%' },
+                { label: 'GPAX', style: 'width:5%' },
+                { label: 'พฤติกรรม', style: 'width:6%' },
+                { label: 'ผ่าน', style: 'width:4.5%' },
+                { label: 'ไม่ผ่าน', style: 'width:4.5%' },
+                { label: 'ลายมือชื่อครูผู้ตรวจเอกสาร', style: 'width:12%' },
+                { label: 'หมายเหตุ', style: 'width:8%' }
+              ]
+            : [
+                { label: 'ที่', style: 'width:4%' },
+                { label: 'สังกัดคณะสี', style: 'width:13%' },
+                { label: 'ชื่อพรรค/ทีม', style: 'width:16%' },
+                { label: 'เบอร์', style: 'width:5%' },
+                { label: 'เลขประจำตัว', style: 'width:9%' },
+                { label: 'ชื่อ - นามสกุล', style: 'width:20%' },
+                { label: 'ห้อง', style: 'width:6%' },
+                { label: 'เบอร์โทร', style: 'width:10%' },
+                { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:11%' },
+                { label: 'หมายเหตุ', style: 'width:6%' }
+              ],
           rowsHtml,
           ds.colorAllMembers.length,
-          sections.length > 0
+          sections.length > 0,
+          isQual
         ));
       }
 
@@ -7231,7 +7544,8 @@
           ],
           rowsHtml,
           ds.advisorsList.length,
-          sections.length > 0
+          sections.length > 0,
+          false
         ));
       }
 
@@ -7251,15 +7565,16 @@
           table { width: 100%; border-collapse: collapse; font-size: 12px; }
           thead { display: table-header-group; }
           tr { page-break-inside: avoid; break-inside: avoid; }
-          th { background: #f1f5f9; border: 1px solid #000; padding: 7px 6px; font-weight: 700; text-align: center; }
-          td { border: 1px solid #000; padding: 8px 6px; height: 28px; vertical-align: middle; }
+          th { background: #f1f5f9; border: 1px solid #000; padding: 7px 5px; font-weight: 700; text-align: center; }
+          td { border: 1px solid #000; padding: 7px 5px; height: 28px; vertical-align: middle; }
           td.c { text-align: center; }
           td.mono { font-family: monospace; font-size: 11.5px; }
+          .chk { font-size: 16px; line-height: 1; display: inline-block; }
           @media print { body { background: #fff; padding: 0; } .sheet { box-shadow: none; padding: 0; max-width: none; } .toolbar { display: none !important; } }
         </style>
       </head><body>
         <div class="toolbar">
-          <div><strong>ตัวอย่างใบลงชื่อเข้าประชุม (ขนาด A4 ${isLandscape ? 'แนวนอน' : 'แนวตั้ง'})</strong></div>
+          <div><strong>${isQual ? 'ตัวอย่างแบบตรวจสอบคุณสมบัติ (ขนาด A4' : 'ตัวอย่างใบลงชื่อเข้าประชุม (ขนาด A4'} ${isLandscape ? 'แนวนอน' : 'แนวตั้ง'})</strong></div>
           <button onclick="window.print()">🖨️ สั่งพิมพ์ / บันทึกเป็น PDF</button>
         </div>
         <div class="sheet">${sections.join('')}</div>
