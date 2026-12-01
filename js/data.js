@@ -1996,22 +1996,35 @@ const WDSDB = {
     try {
       if (CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
         await this.uploadApplicationPhotosToCloudBins(newEntry);
-        const res = await fetch(CLOUD_SYNC.STORAGE_API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'saveApplication',
-            type: 'council',
-            entry: newEntry
-          })
-        });
-        const resJson = await res.json().catch(() => null);
-        if (res.ok && resJson && resJson.ok && resJson.entry) {
-          newEntry = { ...resJson.entry, _syncedToCloud: true };
+        let savedOk = false;
+        let lastErr = '';
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            const res = await fetch(CLOUD_SYNC.STORAGE_API, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'saveApplication',
+                type: 'council',
+                entry: newEntry
+              })
+            });
+            const resJson = await res.json().catch(() => null);
+            if (res.ok && resJson && resJson.ok && resJson.entry) {
+              newEntry = { ...resJson.entry, _syncedToCloud: true };
+              savedOk = true;
+              break;
+            }
+            lastErr = (resJson && resJson.error) || `HTTP ${res.status}`;
+          } catch (netErr) {
+            lastErr = netErr.message || 'Network error';
+          }
+          if (attempt === 1) await new Promise(r => setTimeout(r, 800));
+        }
+        if (!savedOk) {
+          throw new Error(`ไม่สามารถส่งข้อมูลขึ้นเซิร์ฟเวอร์ได้ (${lastErr}) กรุณาตรวจสอบสัญญาณอินเทอร์เน็ตแล้วกดส่งอีกครั้ง ข้อมูลที่กรอกไว้ยังไม่หายครับ`);
         }
       }
-    } catch (err) {
-      console.warn('Cloud council save error:', err);
     } finally {
       this._isMutatingApps = false;
       this._lastAppMutationAt = Date.now();
@@ -2055,22 +2068,35 @@ const WDSDB = {
     try {
       if (CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
         await this.uploadApplicationPhotosToCloudBins(newEntry);
-        const res = await fetch(CLOUD_SYNC.STORAGE_API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'saveApplication',
-            type: 'color',
-            entry: newEntry
-          })
-        });
-        const resJson = await res.json().catch(() => null);
-        if (res.ok && resJson && resJson.ok && resJson.entry) {
-          newEntry = { ...resJson.entry, _syncedToCloud: true };
+        let savedOk = false;
+        let lastErr = '';
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            const res = await fetch(CLOUD_SYNC.STORAGE_API, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'saveApplication',
+                type: 'color',
+                entry: newEntry
+              })
+            });
+            const resJson = await res.json().catch(() => null);
+            if (res.ok && resJson && resJson.ok && resJson.entry) {
+              newEntry = { ...resJson.entry, _syncedToCloud: true };
+              savedOk = true;
+              break;
+            }
+            lastErr = (resJson && resJson.error) || `HTTP ${res.status}`;
+          } catch (netErr) {
+            lastErr = netErr.message || 'Network error';
+          }
+          if (attempt === 1) await new Promise(r => setTimeout(r, 800));
+        }
+        if (!savedOk) {
+          throw new Error(`ไม่สามารถส่งข้อมูลขึ้นเซิร์ฟเวอร์ได้ (${lastErr}) กรุณาตรวจสอบสัญญาณอินเทอร์เน็ตแล้วกดส่งอีกครั้ง ข้อมูลที่กรอกไว้ยังไม่หายครับ`);
         }
       }
-    } catch (err) {
-      console.warn('Cloud color save error:', err);
     } finally {
       this._isMutatingApps = false;
       this._lastAppMutationAt = Date.now();
