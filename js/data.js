@@ -1836,7 +1836,7 @@ const WDSDB = {
       const RECENT_PENDING_MS = 10 * 60 * 1000;
       const isUsableLocalPhoto = (p) => (
         typeof p === 'string' &&
-        (p.startsWith('https://') || (p.startsWith('data:image/') && !p.startsWith('data:image/svg+xml')))
+        (p.startsWith('https://') || p.startsWith('/api/media?') || (p.startsWith('data:image/') && !p.startsWith('data:image/svg+xml')))
       );
 
       if (Array.isArray(rCouncil)) {

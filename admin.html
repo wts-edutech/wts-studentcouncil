@@ -7801,15 +7801,16 @@
         }
       }
 
-      // ตรวจสอบและซิงค์ใบสมัครจากคลาวด์อัตโนมัติทุก 10 วินาที
+      // ตรวจสอบและซิงค์ใบสมัครจากคลาวด์อัตโนมัติทุก 60 วินาที (หยุดชั่วคราวเมื่อไม่ได้เปิดแท็บนี้)
       setInterval(() => {
+        if (document.hidden) return;
         if (typeof WDSDB !== 'undefined' && typeof WDSDB.syncApplicationsFromCloud === 'function') {
           WDSDB.syncApplicationsFromCloud().then(() => {
             if (typeof updateStatsDashboard === 'function') updateStatsDashboard();
             if (typeof renderTable === 'function' && (activeTab === 'council' || activeTab === 'color')) renderTable();
           }).catch(() => { });
         }
-      }, 10000);
+      }, 60000);
     });
   </script>
 </body>
