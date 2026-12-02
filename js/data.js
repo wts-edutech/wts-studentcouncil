@@ -1734,9 +1734,9 @@ const WDSDB = {
       const local = stored ? JSON.parse(stored) : null;
       const remoteTime = new Date(remote._lastUpdated || 0).getTime();
       const localTime = new Date(local?._lastUpdated || 0).getTime();
-      const localHasLegacyCloudBins = Boolean(stored && /cloudbins?:/i.test(stored));
+      const localHasLegacyCloudBins = Boolean(stored && (/cloudbins?:/i.test(stored) || /blob\.vercel-storage\.com/i.test(stored)));
 
-      const isCloudNewer = !local || !local._lastUpdated || (remoteTime > localTime) || (localHasLegacyCloudBins && remoteTime >= localTime);
+      const isCloudNewer = !local || !local._lastUpdated || (remoteTime > localTime) || localHasLegacyCloudBins;
 
       if (isCloudNewer) {
         const merged = { ...DEFAULT_SITE_CONFIG, ...remote };
