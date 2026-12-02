@@ -555,8 +555,8 @@ function renderRulesAndApplyContent(cfg) {
     applyCouncilBtn.setAttribute('data-apply-role', 'council');
     if (cfg.applyCouncilIsOpen === false) {
       applyCouncilBtn.setAttribute('href', 'javascript:void(0)');
-      applyCouncilBtn.className = 'btn-gov-gray w-full text-center text-xs sm:text-sm md:text-base py-2.5 sm:py-3 shadow-sm opacity-80 cursor-not-allowed';
-      applyCouncilBtn.innerHTML = `<i class="fa-solid fa-lock mr-2 text-rose-500"></i> <span>${escapeHTML(cfg.applyCouncilCloseNotice || 'ปิดรับสมัครชั่วคราว')}</span>`;
+      applyCouncilBtn.className = 'btn-gov-gray w-full flex items-center justify-center gap-2 text-center text-xs sm:text-sm md:text-base py-2.5 sm:py-3 px-3 leading-snug shadow-sm opacity-90 cursor-not-allowed';
+      applyCouncilBtn.innerHTML = `<i class="fa-solid fa-lock text-rose-500 flex-shrink-0"></i> <span>${escapeHTML(cfg.applyCouncilCloseNotice || 'ปิดรับสมัครเลือกตั้งประธานสภานักเรียนแล้ว')}</span>`;
     } else {
       applyCouncilBtn.setAttribute('href', 'apply-council.html');
       applyCouncilBtn.className = 'btn-gov-primary w-full text-center text-xs sm:text-sm md:text-base py-2.5 sm:py-3 shadow-sm';
@@ -570,8 +570,8 @@ function renderRulesAndApplyContent(cfg) {
     applyColorBtn.setAttribute('data-apply-role', 'color');
     if (cfg.applyColorIsOpen === false) {
       applyColorBtn.setAttribute('href', 'javascript:void(0)');
-      applyColorBtn.className = 'btn-gov-gray w-full text-center text-xs sm:text-sm md:text-base py-2.5 sm:py-3 shadow-sm opacity-80 cursor-not-allowed';
-      applyColorBtn.innerHTML = `<i class="fa-solid fa-lock mr-2 text-rose-500"></i> <span>${escapeHTML(cfg.applyColorCloseNotice || 'ปิดรับสมัครชั่วคราว')}</span>`;
+      applyColorBtn.className = 'btn-gov-gray w-full flex items-center justify-center gap-2 text-center text-xs sm:text-sm md:text-base py-2.5 sm:py-3 px-3 leading-snug shadow-sm opacity-90 cursor-not-allowed';
+      applyColorBtn.innerHTML = `<i class="fa-solid fa-lock text-rose-500 flex-shrink-0"></i> <span>${escapeHTML(cfg.applyColorCloseNotice || 'ปิดรับสมัครเลือกตั้งประธานคณะสีแล้ว')}</span>`;
     } else {
       applyColorBtn.setAttribute('href', 'apply-color.html');
       applyColorBtn.className = 'btn-gov-gold w-full text-center text-xs sm:text-sm md:text-base py-2.5 sm:py-3 shadow-sm';
