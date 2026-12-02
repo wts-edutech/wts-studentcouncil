@@ -1323,15 +1323,17 @@ function initHomeLiveStatsAndCountdown() {
   window.addEventListener('wds-apps-synced', updateHomeLiveStats);
   window.addEventListener('wds-cloud-synced', updateHomeLiveStats);
 
-  // ดึงข้อมูลใบสมัครล่าสุดจากคลาวด์อัตโนมัติเฉพาะเมื่อเปิดแท็บตรวจสอบสถานะหรือหน้าแอดมิน
+  // ดึงข้อมูลใบสมัครล่าสุดจากคลาวด์อัตโนมัติเฉพาะเมื่อเปิดดูแท็บตรวจสอบสถานะอยู่บนหน้าจอ (ทุก 60 วินาที)
   setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    const isAdminPage = typeof window !== 'undefined' && window.location && window.location.pathname.includes('admin');
+    if (isAdminPage) return; // หน้าแอดมินมีระบบซิงค์แยกทุก 60 วินาทีอยู่แล้ว
     const statusTab = document.getElementById('contentStatus');
     const isStatusVisible = statusTab && !statusTab.classList.contains('hidden');
-    const isAdminPage = typeof window !== 'undefined' && window.location && window.location.pathname.includes('admin');
-    if ((isStatusVisible || isAdminPage) && typeof WDSDB !== 'undefined' && typeof WDSDB.syncApplicationsFromCloud === 'function') {
+    if (isStatusVisible && typeof WDSDB !== 'undefined' && typeof WDSDB.syncApplicationsFromCloud === 'function') {
       WDSDB.syncApplicationsFromCloud().catch(() => { });
     }
-  }, 15000);
+  }, 60000);
 
   const dEl = document.getElementById('cdDays');
   const hEl = document.getElementById('cdHours');
