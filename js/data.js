@@ -2315,6 +2315,73 @@ const WDSDB = {
     return false;
   },
 
+  async updateApplicationFull(type, id, updatedEntry) {
+    this.init();
+    this._isMutatingApps = true;
+    this._lastAppMutationAt = Date.now();
+    const key = type === 'council' ? STORAGE_KEYS.COUNCIL : STORAGE_KEYS.COLOR;
+    const list = type === 'council' ? this.getCouncilList() : this.getColorList();
+    const idx = list.findIndex(x => x && x.id === id);
+    if (idx === -1) {
+      this._isMutatingApps = false;
+      return { ok: false, error: 'ไม่พบใบสมัครที่ระบุ' };
+    }
+
+    const mergedEntry = {
+      ...list[idx],
+      ...updatedEntry,
+      id,
+      reviewedAt: updatedEntry.reviewedAt || new Date().toLocaleDateString('th-TH'),
+      _syncedToCloud: true
+    };
+
+    list[idx] = mergedEntry;
+    localStorage.setItem(key, JSON.stringify(list));
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('wds-apps-synced'));
+    }
+    if (typeof notifyRealtimeSync === 'function') {
+      notifyRealtimeSync('applications');
+    }
+
+    try {
+      if (CLOUD_SYNC.IS_ENABLED && typeof fetch !== 'undefined') {
+        const res = await fetch(CLOUD_SYNC.STORAGE_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'saveApplication',
+            type,
+            entry: mergedEntry
+          })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) {
+          throw new Error(json.error || `HTTP ${res.status}`);
+        }
+        if (json.entry) {
+          const latestList = type === 'council' ? this.getCouncilList() : this.getColorList();
+          const latestIdx = latestList.findIndex(x => x && x.id === id);
+          if (latestIdx !== -1) {
+            latestList[latestIdx] = { ...json.entry, _syncedToCloud: true };
+            localStorage.setItem(key, JSON.stringify(latestList));
+          }
+          if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('wds-apps-synced'));
+          }
+        }
+        return { ok: true, entry: json.entry || mergedEntry };
+      }
+      return { ok: true, entry: mergedEntry };
+    } catch (err) {
+      console.error('WDSDB updateApplicationFull Cloud Error:', err);
+      return { ok: false, error: err?.message || 'ไม่สามารถบันทึกข้อมูลขึ้นระบบคลาวด์ได้' };
+    } finally {
+      this._isMutatingApps = false;
+      this._lastAppMutationAt = Date.now();
+    }
+  },
+
   async updateApplicationPhotos(type, id, { leaderPhoto, memberPhotos } = {}) {
     this.init();
     this._isMutatingApps = true;

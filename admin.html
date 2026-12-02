@@ -2593,11 +2593,11 @@
     <!-- Review Modal -->
     <div id="reviewModal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3 hidden">
       <div
-        class="bg-white rounded border border-slate-300 max-w-3xl w-full max-h-[92vh] flex flex-col shadow-lg overflow-hidden font-formal">
+        class="bg-white rounded border border-slate-300 max-w-5xl w-full max-h-[94vh] flex flex-col shadow-lg overflow-hidden font-formal">
         <div class="bg-slate-800 text-white p-3 flex items-center justify-between flex-shrink-0 text-xs">
           <h4 class="font-bold flex items-center">
             <i class="fa-solid fa-clipboard-check mr-2 text-amber-400"></i>
-            แบบบันทึกผลการตรวจสอบคุณสมบัติผู้สมัครรับเลือกตั้ง ประจำปีการศึกษา <span data-cfg="academicYear">2570</span>
+            ตรวจสอบคุณสมบัติ & แก้ไขข้อมูลผู้สมัครรับเลือกตั้ง ประจำปีการศึกษา <span data-cfg="academicYear">2570</span>
           </h4>
           <button onclick="closeReviewModal()" class="text-slate-300 hover:text-white px-2">
             <i class="fa-solid fa-xmark"></i>
@@ -5981,8 +5981,8 @@
             <td class="text-center">${statusBadge}</td>
             <td class="text-center text-slate-500 text-[11px]">${item.submittedAt}</td>
             <td class="text-center space-x-1">
-              <button onclick="openReviewModal('${item.id}')" class="gov-btn gov-btn-navy" title="ตรวจคุณสมบัติ">
-                ตรวจ
+              <button onclick="openReviewModal('${item.id}')" class="gov-btn gov-btn-navy" title="ตรวจคุณสมบัติ / แก้ไขชื่อพรรคและข้อมูลนักเรียน">
+                ตรวจ / แก้ไข
               </button>
               <a href="print-application.html?type=${activeTab}&id=${item.id}&from=admin" target="_blank" class="gov-btn gov-btn-gray" title="พิมพ์ใบสมัคร A4">
                 พิมพ์
@@ -6068,12 +6068,13 @@
               photoUrl = (i % 2 === 0) ? THAI_STUDENT_MALE_PHOTO : THAI_STUDENT_FEMALE_PHOTO;
             }
           }
+          const cleanRoom = String(m.room || '').replace(/^ม\.?4\/?/i, '');
           return `
-            <tr>
+            <tr data-edit-member-key="${escapeHTML(entry.key)}">
               <td class="text-center font-bold">${i + 1}</td>
               <td class="text-center p-1">
                 <div class="flex flex-col items-center gap-1">
-                  <div class="w-11 h-14 border ${hasRealPhoto ? 'border-slate-300' : 'border-amber-400'} rounded overflow-hidden bg-slate-100 flex items-center justify-center cursor-pointer shadow-xs hover:border-[#16325c] hover:shadow-md transition" title="คลิกเพื่อดูรูปขยาย" onclick="showPhotoPreview('${escapeHTML(photoUrl)}', '${escapeHTML(m.fullname || entry.title)}')">
+                  <div class="w-10 h-12 border ${hasRealPhoto ? 'border-slate-300' : 'border-amber-400'} rounded overflow-hidden bg-slate-100 flex items-center justify-center cursor-pointer shadow-xs hover:border-[#16325c] hover:shadow-md transition" title="คลิกเพื่อดูรูปขยาย" onclick="showPhotoPreview('${escapeHTML(photoUrl)}', '${escapeHTML(m.fullname || entry.title)}')">
                     <img src="${escapeHTML(photoUrl)}" class="w-full h-full object-cover" onerror="this.src='${THAI_STUDENT_MALE_PHOTO}'" alt="${escapeHTML(m.fullname || '')}">
                   </div>
                   <label class="text-[9.5px] font-semibold ${hasRealPhoto ? 'text-blue-700 hover:underline' : 'text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-300'} cursor-pointer whitespace-nowrap">
@@ -6082,30 +6083,48 @@
                   </label>
                 </div>
               </td>
-              <td>${escapeHTML(m.role || entry.title)}</td>
-              <td class="font-semibold text-slate-800">${escapeHTML(m.fullname || '-')}</td>
-              <td class="text-center">ม.4/${escapeHTML(m.room || '-')}</td>
-              <td class="text-center font-mono">${escapeHTML(m.studentId || '-')}</td>
-              <td class="text-center font-semibold">${escapeHTML(m.gpax || '-')}</td>
-              <td class="text-center font-bold ${m.behaviorScore < cfg.minBehaviorScore ? 'text-red-600' : 'text-green-700'}">${m.behaviorScore !== undefined ? m.behaviorScore : '-'}</td>
+              <td class="text-[11px] text-slate-700 font-medium">${escapeHTML(m.role || entry.title)}</td>
+              <td class="p-1">
+                <input type="text" data-field="fullname" value="${escapeHTML(m.fullname || '')}" class="gov-input w-full py-1 px-1.5 text-[11px] font-semibold" placeholder="ชื่อ-นามสกุล">
+              </td>
+              <td class="p-1">
+                <div class="flex items-center gap-0.5">
+                  <span class="text-[10px] text-slate-500">ม.4/</span>
+                  <input type="text" data-field="room" value="${escapeHTML(cleanRoom)}" class="gov-input w-12 py-1 px-1 text-[11px] text-center" placeholder="ห้อง">
+                </div>
+              </td>
+              <td class="p-1">
+                <input type="text" data-field="studentId" value="${escapeHTML(m.studentId || '')}" class="gov-input w-20 py-1 px-1 text-[11px] text-center font-mono" placeholder="รหัส">
+              </td>
+              <td class="p-1">
+                <input type="text" data-field="phone" value="${escapeHTML(m.phone || '')}" class="gov-input w-24 py-1 px-1 text-[11px] text-center font-mono" placeholder="เบอร์โทร">
+              </td>
+              <td class="p-1">
+                <input type="text" data-field="gpax" value="${escapeHTML(m.gpax !== undefined && m.gpax !== null ? String(m.gpax) : '')}" class="gov-input w-14 py-1 px-1 text-[11px] text-center font-semibold" placeholder="0.00">
+              </td>
+              <td class="p-1">
+                <input type="number" data-field="behaviorScore" value="${m.behaviorScore !== undefined && m.behaviorScore !== null ? escapeHTML(String(m.behaviorScore)) : ''}" class="gov-input w-14 py-1 px-1 text-[11px] text-center font-bold ${m.behaviorScore < cfg.minBehaviorScore ? 'text-red-600' : 'text-green-700'}" placeholder="100">
+              </td>
             </tr>
           `;
         }).join('');
         membersTableHtml = `
           <div class="border border-slate-300 rounded overflow-hidden">
-            <div class="bg-slate-100 px-3 py-1.5 font-bold text-slate-700 border-b border-slate-300">
-              รายชื่อผู้สมัครในพรรค (${displayList.length} ตำแหน่ง)
+            <div class="bg-slate-100 px-3 py-1.5 font-bold text-slate-700 border-b border-slate-300 flex items-center justify-between">
+              <span><i class="fa-solid fa-pen-to-square text-blue-700 mr-1"></i>รายชื่อและข้อมูลผู้สมัครในพรรค (${displayList.length} ตำแหน่ง — แก้ไขได้โดยตรง)</span>
+              <span class="text-[10px] font-normal text-slate-500">พิมพ์แก้ในช่องแล้วกดปุ่ม "บันทึกข้อมูลและผลการตรวจสอบ" ด้านล่าง</span>
             </div>
-            <div class="overflow-x-auto max-h-56">
+            <div class="overflow-x-auto max-h-72">
               <table class="gov-sys-table text-[11px]">
                 <thead>
                   <tr>
-                    <th class="w-8">ที่</th>
+                    <th class="w-7">ที่</th>
                     <th class="w-12 text-center">รูปถ่าย</th>
-                    <th>ตำแหน่ง</th>
-                    <th>ชื่อ-นามสกุล</th>
-                    <th class="w-16">ห้อง</th>
-                    <th class="w-20">เลขประจำตัว</th>
+                    <th class="min-w-[115px]">ตำแหน่ง</th>
+                    <th class="min-w-[165px]">ชื่อ-นามสกุล</th>
+                    <th class="w-20">ห้อง</th>
+                    <th class="w-22">เลขประจำตัว</th>
+                    <th class="w-26">เบอร์โทรศัพท์</th>
                     <th class="w-16">GPAX</th>
                     <th class="w-16">คะแนน</th>
                   </tr>
@@ -6120,27 +6139,34 @@
         const configuredMemCount = (typeof WDSDB !== 'undefined' && WDSDB.getColorMemberPositions) ? WDSDB.getColorMemberPositions().length : 0;
         if (memList.length > 0 || configuredMemCount > 0) {
           const rows = memList.map((m, i) => {
-            const photoUrl = m.photo || ((i % 2 === 0) ? THAI_STUDENT_FEMALE_PHOTO : THAI_STUDENT_MALE_PHOTO);
+            const photoUrl = cleanAdminStudentPhoto(m.photo) || ((i % 2 === 0) ? THAI_STUDENT_FEMALE_PHOTO : THAI_STUDENT_MALE_PHOTO);
+            const cleanRoom = String(m.room || '').replace(/^ม\.?4\/?/i, '');
             return `
-            <tr>
+            <tr data-edit-color-member-idx="${i}">
               <td class="text-center font-bold">${i + 1}</td>
               <td class="text-center p-1">
-                <div class="w-11 h-14 border border-slate-300 rounded overflow-hidden bg-slate-100 mx-auto flex items-center justify-center cursor-pointer shadow-xs hover:border-[#16325c] hover:shadow-md transition" title="คลิกเพื่อดูรูปขยาย" onclick="showPhotoPreview('${escapeHTML(photoUrl)}', '${escapeHTML(m.fullname || m.role || 'สมาชิก')}')">
+                <div class="w-10 h-12 border border-slate-300 rounded overflow-hidden bg-slate-100 mx-auto flex items-center justify-center cursor-pointer shadow-xs hover:border-[#16325c] hover:shadow-md transition" title="คลิกเพื่อดูรูปขยาย" onclick="showPhotoPreview('${escapeHTML(photoUrl)}', '${escapeHTML(m.fullname || m.role || 'สมาชิก')}')">
                   <img src="${escapeHTML(photoUrl)}" class="w-full h-full object-cover" onerror="this.src='${THAI_STUDENT_MALE_PHOTO}'" alt="${escapeHTML(m.fullname || '')}">
                 </div>
               </td>
               <td>${escapeHTML(m.role || 'คณะทำงาน')}</td>
-              <td class="font-semibold text-slate-800">${escapeHTML(m.fullname || '-')}</td>
-              <td class="text-center">ม.4/${escapeHTML(m.room || '-')}</td>
-              <td class="text-center font-mono">${escapeHTML(m.studentId || '-')}</td>
-              <td class="text-center font-bold ${m.behaviorScore < cfg.minBehaviorScore ? 'text-red-600' : 'text-green-700'}">${m.behaviorScore !== undefined ? m.behaviorScore : '-'}</td>
+              <td class="p-1"><input type="text" data-field="fullname" value="${escapeHTML(m.fullname || '')}" class="gov-input w-full py-1 px-1.5 text-[11px] font-semibold"></td>
+              <td class="p-1">
+                <div class="flex items-center gap-0.5">
+                  <span class="text-[10px] text-slate-500">ม.4/</span>
+                  <input type="text" data-field="room" value="${escapeHTML(cleanRoom)}" class="gov-input w-12 py-1 px-1 text-[11px] text-center">
+                </div>
+              </td>
+              <td class="p-1"><input type="text" data-field="studentId" value="${escapeHTML(m.studentId || '')}" class="gov-input w-20 py-1 px-1 text-[11px] text-center font-mono"></td>
+              <td class="p-1"><input type="text" data-field="phone" value="${escapeHTML(m.phone || '')}" class="gov-input w-24 py-1 px-1 text-[11px] text-center font-mono"></td>
+              <td class="p-1"><input type="number" data-field="behaviorScore" value="${m.behaviorScore !== undefined && m.behaviorScore !== null ? escapeHTML(String(m.behaviorScore)) : ''}" class="gov-input w-14 py-1 px-1 text-[11px] text-center font-bold ${m.behaviorScore < cfg.minBehaviorScore ? 'text-red-600' : 'text-green-700'}"></td>
             </tr>
           `;
           }).join('');
           membersTableHtml = `
             <div class="border border-slate-300 rounded overflow-hidden">
               <div class="bg-slate-100 px-3 py-1.5 font-bold text-slate-700 border-b border-slate-300">
-                รายชื่อคณะทำงานในทีม (${memList.length} คน)
+                <i class="fa-solid fa-pen-to-square text-blue-700 mr-1"></i>รายชื่อคณะทำงานในทีม (${memList.length} คน — แก้ไขได้โดยตรง)
               </div>
               <div class="overflow-x-auto max-h-56">
                 <table class="gov-sys-table text-[11px]">
@@ -6149,13 +6175,14 @@
                       <th class="w-8">ที่</th>
                       <th class="w-12 text-center">รูปถ่าย</th>
                       <th>บทบาทหน้าที่</th>
-                      <th>ชื่อ-นามสกุล</th>
-                      <th class="w-16">ห้อง</th>
-                      <th class="w-20">เลขประจำตัว</th>
+                      <th class="min-w-[160px]">ชื่อ-นามสกุล</th>
+                      <th class="w-20">ห้อง</th>
+                      <th class="w-22">เลขประจำตัว</th>
+                      <th class="w-24">เบอร์โทร</th>
                       <th class="w-16">คะแนน</th>
                     </tr>
                   </thead>
-                  <tbody>${rows || '<tr><td colspan="7" class="text-center p-2 text-slate-400">ไม่มีข้อมูลคณะทำงานเพิ่มเติม</td></tr>'}</tbody>
+                  <tbody>${rows || '<tr><td colspan="8" class="text-center p-2 text-slate-400">ไม่มีข้อมูลคณะทำงานเพิ่มเติม</td></tr>'}</tbody>
                 </table>
               </div>
             </div>
@@ -6163,80 +6190,135 @@
         }
       }
 
+      const leaderRoomClean = String(leader?.room || '').replace(/^ม\.?4\/?/i, '');
+
       content.innerHTML = `
-        <div class="border border-slate-300 p-3 bg-slate-50 rounded flex items-start space-x-4">
-          <div class="flex flex-col items-center gap-1 flex-shrink-0">
-            <div class="photo-box cursor-pointer" title="คลิกเพื่อดูรูปขยาย" onclick="showPhotoPreview('${escapeHTML(cleanAdminStudentPhoto(leader?.photo) || THAI_STUDENT_MALE_PHOTO)}', '${escapeHTML(leader?.fullname || 'ผู้ลงสมัครประธาน')}')" style="width: 2.4cm; height: 3.0cm;">
-              <img src="${escapeHTML(cleanAdminStudentPhoto(leader?.photo) || THAI_STUDENT_MALE_PHOTO)}" class="w-full h-full object-cover" onerror="this.src='${THAI_STUDENT_MALE_PHOTO}'">
-            </div>
-            <label class="text-[10px] font-semibold text-blue-700 hover:underline cursor-pointer">
-              <input type="file" accept="image/*" class="sr-only" onchange="handleAdminInlinePhotoChange(this, '${escapeHTML(item.id)}', '${activeTab === 'council' ? escapeHTML(cPositions[0]?.key || 'president') : '__leader__'}')">
-              <i class="fa-solid fa-camera mr-0.5"></i>${cleanAdminStudentPhoto(leader?.photo) ? 'เปลี่ยนรูปประธาน' : 'แนบรูปประธาน'}
-            </label>
-          </div>
-          <div class="flex-grow space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-mono font-bold text-slate-700 text-xs">รหัส: ${item.id}</span>
-              ${activeTab === 'color' ? `<span class="bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded font-bold">${item.colorName}</span>` : '<span class="bg-blue-100 text-blue-900 border border-blue-300 px-2 py-0.5 rounded font-bold">สภานักเรียน</span>'}
-            </div>
-            <div class="text-sm font-bold text-[#1a365d]">${escapeHTML(item.partyName)}</div>
-            <div><strong>ผู้ลงสมัครประธาน:</strong> ${escapeHTML(leader?.fullname)} (ชั้น ม.4/${escapeHTML(leader?.room)} เลขประจำตัว: ${escapeHTML(leader?.studentId)})</div>
-            <div><strong>เกรดเฉลี่ยสะสม (ม.4 เทอม 1):</strong> <span class="font-bold">${escapeHTML(leader?.gpax)}</span> (เกณฑ์ ≥ ${activeTab === 'council' ? cfg.minGpaPresident : cfg.minGpaMember})</div>
-            <div><strong>คะแนนความประพฤติคงเหลือ:</strong> <span class="font-bold text-green-700">${escapeHTML(leader?.behaviorScore)} คะแนน</span> (เกณฑ์ ≥ ${cfg.minBehaviorScore})</div>
-            <div><strong>ครูที่ปรึกษา:</strong> ${escapeHTML(item.advisorName)} (โทร. ${escapeHTML(item.advisorPhone)})</div>
-          </div>
-        </div>
-
-        ${membersTableHtml}
-
-        <form onsubmit="saveReview(event, '${item.id}')" class="space-y-3 pt-1">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">ผลการตรวจสอบคุณสมบัติ <span class="text-red-600">*</span></label>
-              <select id="modalStatus" class="gov-select w-full">
-                <option value="pending" ${item.status === 'pending' ? 'selected' : ''}>รอการตรวจสอบ</option>
-                <option value="approved" ${item.status === 'approved' ? 'selected' : ''}>ผ่านคุณสมบัติ (อนุมัติ)</option>
-                <option value="rejected" ${item.status === 'rejected' ? 'selected' : ''}>เอกสารไม่ครบ / ต้องแก้ไข</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">หมายเลขประจำตัวผู้สมัคร / หมายเลขพรรค</label>
-              <input type="text" id="modalCandidateNumber" value="${item.candidateNumber || ''}" placeholder="เช่น 1 หรือ 2" class="gov-input w-full">
-            </div>
-          </div>
-
-          ${activeTab === 'color' ? `
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">
-                <i class="fa-solid fa-flag text-amber-600 mr-1"></i> สังกัดคณะสี <span class="text-xs font-normal text-slate-500">(สามารถแก้ไขได้หากนักเรียนเลือกสีผิดตอนสมัคร)</span>
+        <form onsubmit="saveReview(event, '${item.id}')" class="space-y-4">
+          <div class="border border-slate-300 p-3.5 bg-slate-50 rounded flex flex-col sm:flex-row items-start gap-4">
+            <div class="flex flex-col items-center gap-1 flex-shrink-0">
+              <div class="photo-box cursor-pointer" title="คลิกเพื่อดูรูปขยาย" onclick="showPhotoPreview('${escapeHTML(cleanAdminStudentPhoto(leader?.photo) || THAI_STUDENT_MALE_PHOTO)}', '${escapeHTML(leader?.fullname || 'ผู้ลงสมัครประธาน')}')" style="width: 2.4cm; height: 3.0cm;">
+                <img src="${escapeHTML(cleanAdminStudentPhoto(leader?.photo) || THAI_STUDENT_MALE_PHOTO)}" class="w-full h-full object-cover" onerror="this.src='${THAI_STUDENT_MALE_PHOTO}'">
+              </div>
+              <label class="text-[10px] font-semibold text-blue-700 hover:underline cursor-pointer">
+                <input type="file" accept="image/*" class="sr-only" onchange="handleAdminInlinePhotoChange(this, '${escapeHTML(item.id)}', '${activeTab === 'council' ? escapeHTML(cPositions[0]?.key || 'president') : '__leader__'}')">
+                <i class="fa-solid fa-camera mr-0.5"></i>${cleanAdminStudentPhoto(leader?.photo) ? 'เปลี่ยนรูปประธาน' : 'แนบรูปประธาน'}
               </label>
-              <select id="modalColorSelect" class="gov-select w-full font-bold">
-                <option value="anchan" ${(item.colorId === 'anchan' || (item.colorName && item.colorName.includes('อัญชัน'))) ? 'selected' : ''}>🔵 คณะสีอัญชัน (สีน้ำเงิน)</option>
-                <option value="nontri" ${(item.colorId === 'nontri' || (item.colorName && item.colorName.includes('นนทรี'))) ? 'selected' : ''}>🟡 คณะสีนนทรี (สีเหลือง)</option>
-                <option value="parichat" ${(item.colorId === 'parichat' || (item.colorName && item.colorName.includes('ปาริชาต'))) ? 'selected' : ''}>🔴 คณะปาริชาต (สีแดง)</option>
-                <option value="euang" ${(item.colorId === 'euang' || (item.colorName && item.colorName.includes('เอื้องช่อแสด'))) ? 'selected' : ''}>🟠 คณะสีเอื้องช่อแสด (สีแสด)</option>
-                <option value="inthanin" ${(item.colorId === 'inthanin' || (item.colorName && item.colorName.includes('อินทนิล'))) ? 'selected' : ''}>🟣 คณะสีอินทนิล (สีม่วง)</option>
-              </select>
             </div>
-          ` : ''}
+            <div class="flex-grow w-full space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono font-bold text-slate-700 text-xs">รหัสใบสมัคร: ${item.id}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10.5px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded font-semibold">
+                    <i class="fa-solid fa-pen mr-1"></i>ครูแก้ไขข้อมูลได้ทุกช่อง
+                  </span>
+                  ${activeTab === 'color' ? `<span class="bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded font-bold">${escapeHTML(item.colorName || 'คณะสี')}</span>` : '<span class="bg-blue-100 text-blue-900 border border-blue-300 px-2 py-0.5 rounded font-bold">สภานักเรียน</span>'}
+                </div>
+              </div>
 
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">บันทึกความเห็น / ข้อสั่งการของคณะกรรมการผู้ตรวจรับ</label>
-            <textarea id="modalNotes" rows="2" placeholder="ระบุสิ่งที่ต้องแก้ไขเพิ่มเติม หรือบันทึกการอนุมัติ..." class="gov-input w-full">${item.notes || ''}</textarea>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-0.5">ชื่อพรรค / ชื่อทีม <span class="text-red-600">*</span></label>
+                  <input type="text" id="modalPartyName" value="${escapeHTML(item.partyName || '')}" required class="gov-input w-full bg-white font-bold text-[#1a365d]" placeholder="ระบุชื่อพรรค / ทีม">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-0.5">สโลแกน / คำขวัญพรรค</label>
+                  <input type="text" id="modalSlogan" value="${escapeHTML(item.slogan || '')}" class="gov-input w-full bg-white" placeholder="สโลแกนหรือคำขวัญพรรค">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-0.5">ชื่อครูที่ปรึกษาพรรค</label>
+                  <input type="text" id="modalAdvisorName" value="${escapeHTML(item.advisorName || '')}" class="gov-input w-full bg-white" placeholder="ชื่อ-นามสกุล ครูที่ปรึกษา">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-0.5">เบอร์โทรศัพท์ครูที่ปรึกษา</label>
+                  <input type="text" id="modalAdvisorPhone" value="${escapeHTML(item.advisorPhone || '')}" class="gov-input w-full bg-white font-mono" placeholder="08x-xxx-xxxx">
+                </div>
+              </div>
+
+              ${activeTab === 'color' ? `
+                <div class="pt-2 border-t border-slate-200">
+                  <div class="text-[11px] font-bold text-amber-900 mb-1.5"><i class="fa-solid fa-user-pen mr-1"></i>ข้อมูลผู้ลงสมัครประธานคณะสี (แก้ไขได้)</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                    <div class="col-span-2">
+                      <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">ชื่อ-นามสกุล ประธานคณะสี</label>
+                      <input type="text" id="modalColorLeaderName" value="${escapeHTML(leader?.fullname || '')}" class="gov-input w-full bg-white font-semibold" placeholder="ชื่อ-นามสกุล">
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">ชั้น ม.4 / ห้อง</label>
+                      <input type="text" id="modalColorLeaderRoom" value="${escapeHTML(leaderRoomClean)}" class="gov-input w-full bg-white text-center" placeholder="ห้อง">
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">เลขประจำตัว</label>
+                      <input type="text" id="modalColorLeaderStudentId" value="${escapeHTML(leader?.studentId || '')}" class="gov-input w-full bg-white text-center font-mono" placeholder="รหัส">
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">GPAX (≥ ${cfg.minGpaMember})</label>
+                      <input type="text" id="modalColorLeaderGpax" value="${escapeHTML(leader?.gpax !== undefined && leader?.gpax !== null ? String(leader.gpax) : '')}" class="gov-input w-full bg-white text-center font-bold" placeholder="0.00">
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">พฤติกรรม (≥ ${cfg.minBehaviorScore})</label>
+                      <input type="number" id="modalColorLeaderBehavior" value="${leader?.behaviorScore !== undefined && leader?.behaviorScore !== null ? escapeHTML(String(leader.behaviorScore)) : ''}" class="gov-input w-full bg-white text-center font-bold text-green-700" placeholder="100">
+                    </div>
+                    <div class="col-span-2">
+                      <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">เบอร์โทรศัพท์ผู้สมัคร</label>
+                      <input type="text" id="modalColorLeaderPhone" value="${escapeHTML(leader?.phone || '')}" class="gov-input w-full bg-white font-mono" placeholder="เบอร์โทรนักเรียน">
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
           </div>
 
-          <div class="flex items-center justify-between pt-2 border-t border-slate-200">
-            <a href="print-application.html?type=${activeTab}&id=${item.id}&from=admin" target="_blank" class="gov-btn gov-btn-gray">
-              <i class="fa-solid fa-print mr-1"></i> เปิดดูและพิมพ์แบบฟอร์ม A4
-            </a>
-            <div class="flex space-x-2">
-              <button type="button" onclick="closeReviewModal()" class="gov-btn gov-btn-gray">
-                ปิดหน้าต่าง
-              </button>
-              <button type="submit" class="gov-btn gov-btn-navy">
-                บันทึกผลการตรวจสอบ
-              </button>
+          ${membersTableHtml}
+
+          <div class="space-y-3 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">ผลการตรวจสอบคุณสมบัติ <span class="text-red-600">*</span></label>
+                <select id="modalStatus" class="gov-select w-full">
+                  <option value="pending" ${item.status === 'pending' ? 'selected' : ''}>รอการตรวจสอบ</option>
+                  <option value="approved" ${item.status === 'approved' ? 'selected' : ''}>ผ่านคุณสมบัติ (อนุมัติ)</option>
+                  <option value="rejected" ${item.status === 'rejected' ? 'selected' : ''}>เอกสารไม่ครบ / ต้องแก้ไข</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">หมายเลขประจำตัวผู้สมัคร / หมายเลขพรรค</label>
+                <input type="text" id="modalCandidateNumber" value="${escapeHTML(item.candidateNumber || '')}" placeholder="เช่น 1 หรือ 2" class="gov-input w-full">
+              </div>
+            </div>
+
+            ${activeTab === 'color' ? `
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">
+                  <i class="fa-solid fa-flag text-amber-600 mr-1"></i> สังกัดคณะสี <span class="text-xs font-normal text-slate-500">(สามารถแก้ไขได้หากนักเรียนเลือกสีผิดตอนสมัคร)</span>
+                </label>
+                <select id="modalColorSelect" class="gov-select w-full font-bold">
+                  <option value="anchan" ${(item.colorId === 'anchan' || (item.colorName && item.colorName.includes('อัญชัน'))) ? 'selected' : ''}>🔵 คณะสีอัญชัน (สีน้ำเงิน)</option>
+                  <option value="nontri" ${(item.colorId === 'nontri' || (item.colorName && item.colorName.includes('นนทรี'))) ? 'selected' : ''}>🟡 คณะสีนนทรี (สีเหลือง)</option>
+                  <option value="parichat" ${(item.colorId === 'parichat' || (item.colorName && item.colorName.includes('ปาริชาต'))) ? 'selected' : ''}>🔴 คณะปาริชาต (สีแดง)</option>
+                  <option value="euang" ${(item.colorId === 'euang' || (item.colorName && item.colorName.includes('เอื้องช่อแสด'))) ? 'selected' : ''}>🟠 คณะสีเอื้องช่อแสด (สีแสด)</option>
+                  <option value="inthanin" ${(item.colorId === 'inthanin' || (item.colorName && item.colorName.includes('อินทนิล'))) ? 'selected' : ''}>🟣 คณะสีอินทนิล (สีม่วง)</option>
+                </select>
+              </div>
+            ` : ''}
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">บันทึกความเห็น / ข้อสั่งการของคณะกรรมการผู้ตรวจรับ</label>
+              <textarea id="modalNotes" rows="2" placeholder="ระบุสิ่งที่ต้องแก้ไขเพิ่มเติม หรือบันทึกการอนุมัติ..." class="gov-input w-full">${escapeHTML(item.notes || '')}</textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+              <a href="print-application.html?type=${activeTab}&id=${item.id}&from=admin" target="_blank" class="gov-btn gov-btn-gray">
+                <i class="fa-solid fa-print mr-1"></i> เปิดดูและพิมพ์แบบฟอร์ม A4
+              </a>
+              <div class="flex space-x-2">
+                <button type="button" onclick="closeReviewModal()" class="gov-btn gov-btn-gray">
+                  ปิดหน้าต่าง
+                </button>
+                <button type="submit" id="btnSaveReviewModal" class="gov-btn gov-btn-navy font-bold">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกข้อมูลและผลการตรวจสอบ
+                </button>
+              </div>
             </div>
           </div>
         </form>
@@ -6266,31 +6348,117 @@
 
     async function saveReview(e, id) {
       e.preventDefault();
-      const status = document.getElementById('modalStatus').value;
-      const candidateNumber = document.getElementById('modalCandidateNumber').value.trim();
-      const notes = document.getElementById('modalNotes').value.trim();
-
-      const extra = {};
-      if (activeTab === 'color') {
-        const colorSel = document.getElementById('modalColorSelect');
-        if (colorSel) {
-          const colorMap = {
-            anchan: 'คณะสีอัญชัน',
-            nontri: 'คณะสีนนทรี',
-            parichat: 'คณะปาริชาต',
-            euang: 'คณะสีเอื้องช่อแสด',
-            inthanin: 'คณะสีอินทนิล'
-          };
-          extra.colorId = colorSel.value;
-          extra.colorName = colorMap[colorSel.value] || 'คณะสี';
-        }
+      const saveBtn = document.getElementById('btnSaveReviewModal');
+      const origBtnHtml = saveBtn ? saveBtn.innerHTML : '';
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังบันทึก...';
       }
 
-      await WDSDB.updateStatus(activeTab, id, status, candidateNumber, notes, extra);
-      closeReviewModal();
-      renderTable();
-      updateStatsDashboard();
-      showToast('บันทึกผลการตรวจสอบเรียบร้อยแล้ว', 'success');
+      try {
+        const currentItem = WDSDB.getById(activeTab, id);
+        if (!currentItem) {
+          showToast('ไม่พบข้อมูลใบสมัครนี้', 'error');
+          return;
+        }
+
+        const updated = JSON.parse(JSON.stringify(currentItem));
+        updated.partyName = (document.getElementById('modalPartyName')?.value || '').trim() || updated.partyName;
+        updated.slogan = (document.getElementById('modalSlogan')?.value || '').trim();
+        updated.advisorName = (document.getElementById('modalAdvisorName')?.value || '').trim();
+        updated.advisorPhone = (document.getElementById('modalAdvisorPhone')?.value || '').trim();
+        updated.status = document.getElementById('modalStatus').value;
+        updated.candidateNumber = document.getElementById('modalCandidateNumber').value.trim();
+        updated.notes = document.getElementById('modalNotes').value.trim();
+        updated.reviewedAt = new Date().toLocaleDateString('th-TH');
+
+        if (activeTab === 'council') {
+          if (!updated.members || typeof updated.members !== 'object') updated.members = {};
+          const rows = document.querySelectorAll('#reviewModalContent tr[data-edit-member-key]');
+          rows.forEach((tr) => {
+            const key = tr.getAttribute('data-edit-member-key');
+            if (!key) return;
+            const prev = updated.members[key] || {};
+            const getVal = (field) => (tr.querySelector(`[data-field="${field}"]`)?.value || '').trim();
+            const rawBehavior = getVal('behaviorScore');
+            const parsedBehavior = rawBehavior !== '' && !isNaN(Number(rawBehavior)) ? Number(rawBehavior) : prev.behaviorScore;
+            updated.members[key] = {
+              ...prev,
+              fullname: getVal('fullname'),
+              room: getVal('room').replace(/^ม\.?4\/?/i, ''),
+              studentId: getVal('studentId'),
+              phone: getVal('phone'),
+              gpax: getVal('gpax'),
+              behaviorScore: parsedBehavior
+            };
+          });
+        } else if (activeTab === 'color') {
+          const colorSel = document.getElementById('modalColorSelect');
+          if (colorSel) {
+            const colorMap = {
+              anchan: 'คณะสีอัญชัน',
+              nontri: 'คณะสีนนทรี',
+              parichat: 'คณะปาริชาต',
+              euang: 'คณะสีเอื้องช่อแสด',
+              inthanin: 'คณะสีอินทนิล'
+            };
+            updated.colorId = colorSel.value;
+            updated.colorName = colorMap[colorSel.value] || 'คณะสี';
+          }
+
+          if (!updated.leader || typeof updated.leader !== 'object') updated.leader = {};
+          const ldrName = document.getElementById('modalColorLeaderName')?.value?.trim();
+          const ldrRoom = document.getElementById('modalColorLeaderRoom')?.value?.trim();
+          const ldrSid = document.getElementById('modalColorLeaderStudentId')?.value?.trim();
+          const ldrGpax = document.getElementById('modalColorLeaderGpax')?.value?.trim();
+          const ldrBeh = document.getElementById('modalColorLeaderBehavior')?.value?.trim();
+          const ldrPhone = document.getElementById('modalColorLeaderPhone')?.value?.trim();
+
+          if (ldrName !== undefined) updated.leader.fullname = ldrName;
+          if (ldrRoom !== undefined) updated.leader.room = ldrRoom.replace(/^ม\.?4\/?/i, '');
+          if (ldrSid !== undefined) updated.leader.studentId = ldrSid;
+          if (ldrGpax !== undefined) updated.leader.gpax = ldrGpax;
+          if (ldrPhone !== undefined) updated.leader.phone = ldrPhone;
+          if (ldrBeh !== undefined && ldrBeh !== '' && !isNaN(Number(ldrBeh))) {
+            updated.leader.behaviorScore = Number(ldrBeh);
+          }
+
+          if (Array.isArray(updated.members)) {
+            const cRows = document.querySelectorAll('#reviewModalContent tr[data-edit-color-member-idx]');
+            cRows.forEach((tr) => {
+              const idx = Number(tr.getAttribute('data-edit-color-member-idx'));
+              if (Number.isNaN(idx) || !updated.members[idx]) return;
+              const prev = updated.members[idx];
+              const getVal = (field) => (tr.querySelector(`[data-field="${field}"]`)?.value || '').trim();
+              const rawBeh = getVal('behaviorScore');
+              updated.members[idx] = {
+                ...prev,
+                fullname: getVal('fullname'),
+                room: getVal('room').replace(/^ม\.?4\/?/i, ''),
+                studentId: getVal('studentId'),
+                phone: getVal('phone'),
+                behaviorScore: rawBeh !== '' && !isNaN(Number(rawBeh)) ? Number(rawBeh) : prev.behaviorScore
+              };
+            });
+          }
+        }
+
+        const res = await WDSDB.updateApplicationFull(activeTab, id, updated);
+        if (!res || !res.ok) {
+          showToast('บันทึกข้อมูลไม่สำเร็จ: ' + (res?.error || 'กรุณาลองใหม่'), 'error');
+          return;
+        }
+
+        closeReviewModal();
+        renderTable();
+        updateStatsDashboard();
+        showToast('✅ บันทึกข้อมูลพรรค รายชื่อนักเรียน และผลการตรวจสอบเรียบร้อยแล้ว', 'success');
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = origBtnHtml || '<i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกข้อมูลและผลการตรวจสอบ';
+        }
+      }
     }
 
     async function deleteApp(id) {
