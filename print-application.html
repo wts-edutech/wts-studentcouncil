@@ -141,7 +141,7 @@
       if (!raw || typeof raw !== 'string') return '';
       const s = raw.trim();
       if (!s || s.startsWith('cloudbin:') || s.startsWith('data:image/svg+xml')) return '';
-      if (/^https?:\/\//i.test(s) || s.startsWith('data:image/')) return s;
+      if (/^https?:\/\//i.test(s) || s.startsWith('/api/media?') || s.startsWith('data:image/')) return s;
       return '';
     }
 

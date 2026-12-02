@@ -4356,7 +4356,7 @@
           }
         }
         currentDocuments[idx].actionType = 'custom_file';
-        const isHttpRef = /^https?:\/\//i.test(ref);
+        const isHttpRef = /^https?:\/\//i.test(ref) || ref.startsWith('/api/media?');
         currentDocuments[idx].fileData = isHttpRef ? '' : ref;
         currentDocuments[idx].cloudBinRef = ref.startsWith('cloudbins:') ? ref : '';
         // ล้าง fileUrl เดิมที่เป็น assets/documents/... ทันที เพื่อให้หน้าเว็บใช้ไฟล์ใหม่ที่อัปโหลด 100%
@@ -4907,7 +4907,7 @@
         const upRes = await uploadPrImageToCloudBin(compressed, 'pr', 'pr-banner');
         if (upRes && upRes.ok && (upRes.url || upRes.uri)) {
           const finalUrl = upRes.url || upRes.uri;
-          const isDirectHttp = /^https?:\/\//i.test(finalUrl) && !finalUrl.includes('extendsclass.com');
+          const isDirectHttp = (/^https?:\/\//i.test(finalUrl) || finalUrl.startsWith('/api/media?')) && !finalUrl.includes('extendsclass.com');
           return {
             ok: true,
             item: {
@@ -5613,7 +5613,7 @@
           const upRes = await uploadPrImageToCloudBin(hdData, 'banners', 'hero-banner');
           if (upRes && upRes.ok) {
             const u = upRes.url || upRes.uri || '';
-            if (/^https?:\/\//i.test(u) && !u.includes('extendsclass.com')) {
+            if ((/^https?:\/\//i.test(u) || u.startsWith('/api/media?')) && !u.includes('extendsclass.com')) {
               finalHeroRef = u;
             } else if (upRes.id) {
               finalHeroRef = `cloudbin:${upRes.id}`;
@@ -6000,7 +6000,7 @@
       if (!raw || typeof raw !== 'string') return '';
       const s = raw.trim();
       if (!s || s.startsWith('cloudbin:') || s.startsWith('data:image/svg+xml')) return '';
-      if (/^https?:\/\//i.test(s) || s.startsWith('data:image/')) return s;
+      if (/^https?:\/\//i.test(s) || s.startsWith('/api/media?') || s.startsWith('data:image/')) return s;
       return '';
     }
 

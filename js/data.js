@@ -207,7 +207,7 @@ async function uploadPrImageToCloudBin(dataUrl, folder = 'photos', fileName = 'i
   if (!dataUrl || typeof dataUrl !== 'string') {
     return { ok: false, error: 'รูปแบบไฟล์รูปภาพไม่ถูกต้อง' };
   }
-  if (/^https?:\/\//i.test(dataUrl.trim())) {
+  if (/^https?:\/\//i.test(dataUrl.trim()) || dataUrl.trim().startsWith('/api/media?')) {
     const u = dataUrl.trim();
     return { ok: true, uri: u, url: u, id: u };
   }
@@ -347,7 +347,7 @@ async function uploadDocDataToCloudBins(dataUrl, fileName = '') {
   if (!dataUrl || typeof dataUrl !== 'string') {
     return { ok: false, error: 'ไม่มีข้อมูลไฟล์สำหรับอัปโหลด' };
   }
-  if (/^https?:\/\//i.test(dataUrl.trim())) {
+  if (/^https?:\/\//i.test(dataUrl.trim()) || dataUrl.trim().startsWith('/api/media?')) {
     return { ok: true, ref: dataUrl.trim(), url: dataUrl.trim(), ids: [] };
   }
   if (isCloudBinsRef(dataUrl)) {
@@ -643,14 +643,14 @@ function triggerDataUrlBlobAction(dataUrl, fileName = 'document.pdf', forceDownl
 function resolveDocumentUploadSource(doc) {
   if (!doc) return '';
   if (typeof doc === 'string') return doc.trim();
-  // ให้ความสำคัญกับลิงก์ Vercel Blob / HTTPS หรือไฟล์ที่อัปโหลดใหม่ก่อนลิงก์ไฟล์เริ่มต้นเสมอ
-  if (doc.fileUrl && /^https?:\/\//i.test(doc.fileUrl.trim())) {
+  // ให้ความสำคัญกับลิงก์ระบบคลาวด์ / HTTPS หรือไฟล์ที่อัปโหลดใหม่ก่อนลิงก์ไฟล์เริ่มต้นเสมอ
+  if (doc.fileUrl && (/^https?:\/\//i.test(doc.fileUrl.trim()) || doc.fileUrl.trim().startsWith('/api/media?'))) {
     return doc.fileUrl.trim();
   }
-  if (doc.fileData && (/^https?:\/\//i.test(doc.fileData.trim()) || doc.fileData.startsWith('data:') || isCloudBinsRef(doc.fileData))) {
+  if (doc.fileData && (/^https?:\/\//i.test(doc.fileData.trim()) || doc.fileData.trim().startsWith('/api/media?') || doc.fileData.startsWith('data:') || isCloudBinsRef(doc.fileData))) {
     return doc.fileData.trim();
   }
-  if (doc.cloudBinRef && (/^https?:\/\//i.test(doc.cloudBinRef.trim()) || isCloudBinsRef(doc.cloudBinRef))) {
+  if (doc.cloudBinRef && (/^https?:\/\//i.test(doc.cloudBinRef.trim()) || doc.cloudBinRef.trim().startsWith('/api/media?') || isCloudBinsRef(doc.cloudBinRef))) {
     return doc.cloudBinRef.trim();
   }
   if (Array.isArray(doc.cloudBinUrls) && doc.cloudBinUrls.length > 0) {
@@ -1555,7 +1555,7 @@ const WDSDB = {
     const tasks = [];
     const resolveMemberPhoto = (obj) => {
       if (!obj || typeof obj !== 'object') return;
-      if (typeof obj.photo === 'string' && /^https?:\/\//i.test(obj.photo.trim()) && !obj.photo.includes('extendsclass.com')) {
+      if (typeof obj.photo === 'string' && (/^https?:\/\//i.test(obj.photo.trim()) || obj.photo.trim().startsWith('/api/media?')) && !obj.photo.includes('extendsclass.com')) {
         delete obj.photoBinUrl;
         return;
       }
