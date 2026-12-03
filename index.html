@@ -306,7 +306,8 @@
                 <i class="fa-solid fa-hourglass-half"></i>
               </div>
               <div class="min-w-0">
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/40 mb-1">
+                <div
+                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/40 mb-1">
                   <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
                   <span>ระบบกำลังเปิดรับสมัครออนไลน์</span>
                 </div>
@@ -315,29 +316,43 @@
                   นับถอยหลังปิดรับสมัครออนไลน์</div>
                 <div class="text-xs sm:text-sm font-semibold text-emerald-200 mt-0.5 flex items-center gap-1.5">
                   <i class="fa-regular fa-clock text-emerald-300"></i>
+                  <span id="homeCountdownTargetText">สิ้นสุด 2 ธันวาคม 2569 เวลา 23:59 น.</span>
                   <span id="homeCountdownTargetText">สิ้นสุด 2 ธันวาคม 2569 เวลา 16:00 น.</span>
                 </div>
               </div>
             </div>
 
-            <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 w-full md:w-auto flex-shrink-0 text-center" id="homeCountdownBoxes">
-              <div class="bg-white border-2 border-emerald-300 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 min-w-[62px] sm:min-w-[76px] shadow-md flex-1 md:flex-initial">
-                <div id="cdDays" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#0f2942] tabular-nums leading-none">--</div>
+            <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 w-full md:w-auto flex-shrink-0 text-center"
+              id="homeCountdownBoxes">
+              <div
+                class="bg-white border-2 border-emerald-300 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 min-w-[62px] sm:min-w-[76px] shadow-md flex-1 md:flex-initial">
+                <div id="cdDays"
+                  class="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#0f2942] tabular-nums leading-none">--
+                </div>
                 <div class="text-[10px] sm:text-xs font-bold text-[#065f46] mt-1">วัน</div>
               </div>
               <span class="text-emerald-200 font-extrabold text-lg sm:text-2xl select-none">:</span>
-              <div class="bg-white border-2 border-emerald-300 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 min-w-[62px] sm:min-w-[76px] shadow-md flex-1 md:flex-initial">
-                <div id="cdHours" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#0f2942] tabular-nums leading-none">--</div>
+              <div
+                class="bg-white border-2 border-emerald-300 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 min-w-[62px] sm:min-w-[76px] shadow-md flex-1 md:flex-initial">
+                <div id="cdHours"
+                  class="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#0f2942] tabular-nums leading-none">--
+                </div>
                 <div class="text-[10px] sm:text-xs font-bold text-[#065f46] mt-1">ชั่วโมง</div>
               </div>
               <span class="text-emerald-200 font-extrabold text-lg sm:text-2xl select-none">:</span>
-              <div class="bg-white border-2 border-emerald-300 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 min-w-[62px] sm:min-w-[76px] shadow-md flex-1 md:flex-initial">
-                <div id="cdMins" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#0f2942] tabular-nums leading-none">--</div>
+              <div
+                class="bg-white border-2 border-emerald-300 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 min-w-[62px] sm:min-w-[76px] shadow-md flex-1 md:flex-initial">
+                <div id="cdMins"
+                  class="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#0f2942] tabular-nums leading-none">--
+                </div>
                 <div class="text-[10px] sm:text-xs font-bold text-[#065f46] mt-1">นาที</div>
               </div>
               <span class="text-emerald-200 font-extrabold text-lg sm:text-2xl select-none">:</span>
-              <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 min-w-[62px] sm:min-w-[76px] shadow-md flex-1 md:flex-initial">
-                <div id="cdSecs" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#059669] tabular-nums leading-none">--</div>
+              <div
+                class="bg-emerald-50 border-2 border-emerald-400 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 min-w-[62px] sm:min-w-[76px] shadow-md flex-1 md:flex-initial">
+                <div id="cdSecs"
+                  class="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#059669] tabular-nums leading-none">--
+                </div>
                 <div class="text-[10px] sm:text-xs font-bold text-[#047857] mt-1">วินาที</div>
               </div>
             </div>
@@ -941,8 +956,8 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="js/data.js?v=257200"></script>
-  <script src="js/app.js?v=257200"></script>
+  <script src="js/data.js?v=257205"></script>
+  <script src="js/app.js?v=257205"></script>
   <script>
     function setActiveTab(tabName) {
       const tabs = ['home', 'rules', 'apply', 'status'];
