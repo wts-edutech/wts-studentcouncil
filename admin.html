@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Custom CSS -->
   <link rel="stylesheet" href="css/style.css?v=257102">
-  <script src="js/data.js?v=257206"></script>
-  <script src="js/app.js?v=257206"></script>
+  <script src="js/data.js?v=257207"></script>
+  <script src="js/app.js?v=257207"></script>
   <script>
     function doDirectLogin() {
       try {
@@ -8375,21 +8375,30 @@
       }
       checkAuthAndRender();
       if (typeof WDSDB !== 'undefined') {
-        try {
-          if (typeof WDSDB.syncFromCloud === 'function') {
-            const synced = await WDSDB.syncFromCloud();
-            if (synced && !settingsFormDirty && typeof loadSettingsIntoForm === 'function') {
-              loadSettingsIntoForm();
+        const runAppSync = async () => {
+          if (typeof WDSDB.syncApplicationsFromCloud === 'function') {
+            try {
+              await WDSDB.syncApplicationsFromCloud();
+              if (typeof renderTable === 'function') renderTable();
+              if (typeof updateStatsDashboard === 'function') updateStatsDashboard();
+            } catch (e) {
+              console.warn('Admin app sync error:', e);
             }
           }
-          if (typeof WDSDB.syncApplicationsFromCloud === 'function') {
-            await WDSDB.syncApplicationsFromCloud();
-            if (typeof renderTable === 'function') renderTable();
-            if (typeof updateStatsDashboard === 'function') updateStatsDashboard();
+        };
+        const runCfgSync = async () => {
+          if (typeof WDSDB.syncFromCloud === 'function') {
+            try {
+              const synced = await WDSDB.syncFromCloud();
+              if (synced && !settingsFormDirty && typeof loadSettingsIntoForm === 'function') {
+                loadSettingsIntoForm();
+              }
+            } catch (e) {
+              console.warn('Admin config sync error:', e);
+            }
           }
-        } catch (e) {
-          console.warn('Admin DOMContentLoaded sync error:', e);
-        }
+        };
+        await Promise.all([runAppSync(), runCfgSync()]);
       }
 
       // ตรวจสอบและซิงค์ใบสมัครจากคลาวด์อัตโนมัติทุก 60 วินาที (หยุดชั่วคราวเมื่อไม่ได้เปิดแท็บนี้)
