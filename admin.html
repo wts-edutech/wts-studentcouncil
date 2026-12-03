@@ -6262,7 +6262,7 @@
                     </div>
                     <div>
                       <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">พฤติกรรม (≥ ${cfg.minBehaviorScore})</label>
-                      <input type="number" id="modalColorLeaderBehavior" value="${leader?.behaviorScore !== undefined && leader?.behaviorScore !== null ? escapeHTML(String(leader.behaviorScore)) : ''}" class="gov-input w-full bg-white text-center font-bold text-green-700" placeholder="100">
+                      <input type="number" step="any" id="modalColorLeaderBehavior" value="${leader?.behaviorScore !== undefined && leader?.behaviorScore !== null ? escapeHTML(String(leader.behaviorScore)) : ''}" class="gov-input w-full bg-white text-center font-bold text-green-700" placeholder="100">
                     </div>
                     <div class="col-span-2">
                       <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">เบอร์โทรศัพท์ผู้สมัคร</label>
@@ -6449,7 +6449,20 @@
           }
         }
 
-        const res = await WDSDB.updateApplicationFull(activeTab, id, updated);
+        let res;
+        if (typeof WDSDB.updateApplicationFull === 'function') {
+          res = await WDSDB.updateApplicationFull(activeTab, id, updated);
+        } else {
+          const fallbackResp = await fetch('/api/storage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'saveApplication', type: activeTab, entry: updated })
+          });
+          res = await fallbackResp.json().catch(() => ({ ok: false, error: 'HTTP ' + fallbackResp.status }));
+          if (res && res.ok && typeof WDSDB.syncApplicationsFromCloud === 'function') {
+            await WDSDB.syncApplicationsFromCloud();
+          }
+        }
         if (!res || !res.ok) {
           showToast('บันทึกข้อมูลไม่สำเร็จ: ' + (res?.error || 'กรุณาลองใหม่'), 'error');
           return;
@@ -6459,6 +6472,9 @@
         renderTable();
         updateStatsDashboard();
         showToast('✅ บันทึกข้อมูลพรรค รายชื่อนักเรียน และผลการตรวจสอบเรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        console.error('saveReview error:', err);
+        showToast('เกิดข้อผิดพลาดในการบันทึก: ' + (err?.message || err), 'error');
       } finally {
         if (saveBtn) {
           saveBtn.disabled = false;
