@@ -2763,8 +2763,8 @@
           </button>
           <div class="flex flex-wrap items-center gap-2 ml-auto">
             <button type="button" onclick="closeAttendanceExportModal()" class="gov-btn gov-btn-gray py-2 px-3">ปิด</button>
-            <button type="button" onclick="printAttendanceHtmlPreview({ autoPrint: true })" class="gov-btn bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-3.5 shadow cursor-pointer">
-              <i class="fa-solid fa-file-pdf mr-1.5"></i> บันทึก PDF
+            <button type="button" id="btnDownloadAttendancePdf" onclick="downloadAttendancePdf()" class="gov-btn bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-3.5 shadow cursor-pointer">
+              <i class="fa-solid fa-file-pdf mr-1.5"></i> ดาวน์โหลด PDF
             </button>
             <button type="button" onclick="downloadAttendanceWord()" class="gov-btn bg-blue-700 hover:bg-blue-800 text-white font-bold py-2 px-3.5 shadow cursor-pointer">
               <i class="fa-solid fa-file-word mr-1.5"></i> Word (.doc)
@@ -8037,6 +8037,123 @@
       } catch (err) {
         console.error('downloadAttendanceWord error:', err);
         showToast('เกิดข้อผิดพลาดในการสร้างไฟล์ Word: ' + (err.message || err), 'error');
+      }
+    }
+
+    let _html2pdfLoadPromise = null;
+    function loadHtml2PdfOnDemand() {
+      if (window.html2pdf) return Promise.resolve(window.html2pdf);
+      if (_html2pdfLoadPromise) return _html2pdfLoadPromise;
+      const cdns = [
+        'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'
+      ];
+      _html2pdfLoadPromise = (async () => {
+        for (const src of cdns) {
+          try {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement('script');
+              s.src = src;
+              s.async = true;
+              s.onload = () => resolve();
+              s.onerror = () => reject(new Error('CDN failed: ' + src));
+              document.head.appendChild(s);
+            });
+            if (window.html2pdf) return window.html2pdf;
+          } catch (e) {
+            console.warn(e.message);
+          }
+        }
+        _html2pdfLoadPromise = null;
+        return null;
+      })();
+      return _html2pdfLoadPromise;
+    }
+
+    async function downloadAttendancePdf() {
+      const btn = document.getElementById('btnDownloadAttendancePdf');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> กำลังสร้างไฟล์ PDF...';
+      }
+
+      let wrapper = null;
+      try {
+        const html2pdf = await loadHtml2PdfOnDemand();
+        if (!html2pdf) {
+          showToast('ไม่สามารถโหลดตัวสร้าง PDF อัตโนมัติได้ กำลังเปิดหน้าพิมพ์แทน (เลือกปลายทางเป็น Save as PDF)', 'warning');
+          printAttendanceHtmlPreview({ autoPrint: true });
+          return;
+        }
+
+        const opts = getSelectedAttOptions();
+        const ds = collectAttendanceDatasets(opts.statusFilter);
+        const isLandscape = opts.orientation !== 'portrait';
+        const isQual = opts.docMode === 'qualification';
+        const sections = buildAttendanceSectionsHtml(opts, ds, false);
+
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        // สร้างหน้า A4 แยกทีละแผ่นใน DOM ชั่วคราวเพื่อให้ html2canvas จับภาพคมชัดและแยกหน้าตรงเป๊ะ 100%
+        wrapper = document.createElement('div');
+        wrapper.style.position = 'fixed';
+        wrapper.style.left = '-99999px';
+        wrapper.style.top = '0';
+        wrapper.style.zIndex = '-1';
+        wrapper.style.background = '#ffffff';
+        wrapper.style.width = isLandscape ? '1040px' : '720px';
+        wrapper.style.fontFamily = "'Sarabun', sans-serif";
+        wrapper.style.color = '#000000';
+
+        wrapper.innerHTML = `
+          <style>
+            .pdf-export-root { font-family: 'Sarabun', sans-serif; color: #000; background: #fff; }
+            .pdf-export-root table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            .pdf-export-root table.data-table th { background: #f1f5f9; border: 1px solid #000; padding: 6px 4px; font-weight: 700; text-align: center; }
+            .pdf-export-root table.data-table td { border: 1px solid #000; padding: 6px 4px; height: 28px; vertical-align: middle; }
+            .pdf-export-root td.c { text-align: center; }
+            .pdf-export-root td.mono { font-family: monospace; font-size: 11.5px; }
+            .pdf-export-root .chk { font-size: 15px; line-height: 1; display: inline-block; }
+            .pdf-page-block { padding: 8px 10px 4px; background: #fff; }
+          </style>
+          <div class="pdf-export-root">
+            ${sections.map((secHtml, i) => `<div class="pdf-page-block" style="${i > 0 ? 'page-break-before: always; break-before: page;' : ''}">${secHtml.replace(/page-break-before:\s*always;\s*break-before:\s*page;/g, '')}</div>`).join('')}
+          </div>
+        `;
+        document.body.appendChild(wrapper);
+
+        const filename = isQual
+          ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.pdf`
+          : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.pdf`;
+
+        const targetEl = wrapper.querySelector('.pdf-export-root');
+        await html2pdf()
+          .set({
+            margin: [8, 10, 8, 10],
+            filename,
+            image: { type: 'jpeg', quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: isLandscape ? 'landscape' : 'portrait' },
+            pagebreak: { mode: ['css', 'legacy'] }
+          })
+          .from(targetEl)
+          .save();
+
+        showToast(isQual
+          ? '✅ ดาวน์โหลดไฟล์ PDF แบบตรวจสอบคุณสมบัติสำเร็จ!'
+          : '✅ ดาวน์โหลดไฟล์ PDF ใบลงชื่อเข้าประชุมสำเร็จ!', 'success');
+      } catch (err) {
+        console.error('downloadAttendancePdf error:', err);
+        showToast('เกิดข้อผิดพลาดในการสร้างไฟล์ PDF: ' + (err.message || err), 'error');
+      } finally {
+        if (wrapper && wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml || '<i class="fa-solid fa-file-pdf mr-1.5"></i> ดาวน์โหลด PDF';
+        }
       }
     }
 
