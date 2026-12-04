@@ -2736,6 +2736,32 @@
             </div>
           </div>
 
+          <!-- รายชื่อกรรมการสภานักเรียนผู้ดำเนินงาน (สำหรับขอเวลาเรียนเรียงตามห้อง) -->
+          <div id="attExtraStaffBox" class="hidden bg-amber-50/70 border border-amber-300 rounded-lg p-3 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="flex items-center gap-2 cursor-pointer font-bold text-amber-950">
+                <input type="checkbox" id="attIncludeStaffChk" checked onchange="updateAttendanceLiveSummary()" class="rounded text-amber-700">
+                <span><i class="fa-solid fa-user-tie mr-1 text-amber-700"></i>รวมรายชื่อคณะกรรมการสภานักเรียนผู้ดำเนินงาน (15 คน) ในใบขอเวลาเรียน</span>
+              </label>
+              <span class="text-[11px] text-slate-600">แก้ไขเพิ่ม/ลดรายชื่อได้ (รูปแบบ: ชื่อ-นามสกุล | ห้อง)</span>
+            </div>
+            <textarea id="attExtraStaffTextarea" rows="4" oninput="updateAttendanceLiveSummary()" class="gov-input w-full bg-white text-xs font-mono leading-relaxed">วรฤทัย ใจเอื้อ | ม.5/11
+น.ส.ภัคจิรา ใจหล้า | ม.5/10
+น.ส.ลวิตรา วังคีรี | ม.5/7
+น.ส.กรรณิการ์ ดำหนา | ม.5/13
+นางสาวพิชาภา อนันตศิริ | ม.5/10
+น.ส.พัชรพร วงษ์ชารี | ม.5/14
+นายพงษ์พรหม พิมนต์ | ม.5/5
+นายศรัณยภัทร สนธิโหมด | ม.5/8
+น.ส.ธัญชนก กองมูล | ม.5/11
+ด.ญ.กรชนก วงเวียน | ม.2/4
+ด.ญ.ณัฐญาวรรณ สอาดวงศ์ | ม.2/5
+นางสาวภัทรภร กุศลส่ง | ม.5/3
+นางสาวหัสยา ขันโอฬาร | ม.5/11
+ด.ช.คณาธิป บุรีธาร | ม.2/6
+ด.ญ.ปัณณพร ธนนันท์สกุล | ม.2/6</textarea>
+          </div>
+
           <!-- ตัวเลือกการจัดหน้า Excel -->
           <div class="bg-emerald-50/60 border border-emerald-200 rounded-lg p-3 space-y-2 text-xs">
             <div class="font-bold text-emerald-950"><i class="fa-solid fa-sliders mr-1.5 text-emerald-700"></i>ตัวเลือกแผ่นงานและหน้ากระดาษ</div>
@@ -6838,19 +6864,26 @@
         }
       });
 
-      // รวมรายชื่อนักเรียนทั้งหมดที่เข้าร่วมกิจกรรม (สภาฯ + ประธานคณะสี) เรียงลำดับตามห้องเรียน
-      const extractRoomNum = (roomStr) => {
-        const s = String(roomStr || '');
-        const slashMatch = s.match(/\/\s*(\d+)/);
-        if (slashMatch) return parseInt(slashMatch[1], 10);
-        const numMatch = s.match(/(\d+)/);
-        return numMatch ? parseInt(numMatch[1], 10) : 999;
+      // รวมรายชื่อนักเรียนทั้งหมดที่เข้าร่วมกิจกรรม (สภาฯ + ประธานคณะสี + กรรมการสภาฯ ผู้ดำเนินงาน) เรียงลำดับตามระดับชั้นและห้องเรียน
+      const parseGradeAndRoom = (roomStr) => {
+        const s = String(roomStr || '').trim();
+        const m = s.match(/(\d+)\s*\/\s*(\d+)/);
+        if (m) return { gradeNum: parseInt(m[1], 10), roomNum: parseInt(m[2], 10) };
+        const single = s.match(/(\d+)/);
+        return { gradeNum: single ? parseInt(single[1], 10) : 99, roomNum: 999 };
+      };
+      const normalizeThaiRoom = (raw) => {
+        const s = String(raw || '').trim();
+        const m = s.match(/(\d+)\s*\/\s*(\d+)/);
+        if (m) return `ม.${m[1]}/${m[2]}`;
+        return s || '-';
       };
       const combinedMap = new Map();
       const addStudentForRoomList = (m, groupLabel) => {
         if (!m || !m.fullname) return;
         const sid = String(m.studentId || '').trim();
-        const dedupKey = sid || `${m.fullname.trim()}_${m.room || ''}`;
+        const normRoom = normalizeThaiRoom(m.room || 'ม.4');
+        const dedupKey = sid || `${m.fullname.trim()}_${normRoom}`;
         if (combinedMap.has(dedupKey)) {
           const prev = combinedMap.get(dedupKey);
           if (!prev.groupLabel.includes(groupLabel)) {
@@ -6861,11 +6894,13 @@
           }
           return;
         }
+        const { gradeNum, roomNum } = parseGradeAndRoom(normRoom);
         combinedMap.set(dedupKey, {
-          studentId: sid,
+          studentId: sid || '-',
           fullname: m.fullname.trim(),
-          room: m.room || 'ม.4',
-          roomNum: extractRoomNum(m.room),
+          room: normRoom,
+          gradeNum,
+          roomNum,
           groupLabel,
           role: m.role || '',
           phone: m.phone || ''
@@ -6874,7 +6909,39 @@
       councilAllMembers.forEach(m => addStudentForRoomList(m, `สภานักเรียน (${m.partyName || '-'})`));
       colorAllMembers.forEach(m => addStudentForRoomList(m, `${m.colorName || 'คณะสี'} (${m.partyName || '-'})`));
 
+      // รวมรายชื่อกรรมการสภานักเรียนผู้ดำเนินงาน (ถ้าติ๊กเลือก)
+      const includeStaffChk = document.getElementById('attIncludeStaffChk');
+      const staffTextarea = document.getElementById('attExtraStaffTextarea');
+      let staffCount = 0;
+      if (!includeStaffChk || includeStaffChk.checked) {
+        const rawLines = (staffTextarea ? staffTextarea.value : '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        rawLines.forEach((line) => {
+          const cleaned = line.replace(/^\d+\.\s*/, '').trim();
+          let namePart = cleaned;
+          let roomPart = '';
+          if (cleaned.includes('|')) {
+            const parts = cleaned.split('|');
+            namePart = (parts[0] || '').trim();
+            roomPart = (parts[1] || '').trim();
+          } else {
+            const rm = cleaned.match(/^(.*?)\s+(?:ม\.?\s*)?(\d+\s*\/\s*\d+)\s*$/);
+            if (rm) {
+              namePart = rm[1].trim();
+              roomPart = rm[2].trim();
+            }
+          }
+          if (namePart) {
+            staffCount++;
+            addStudentForRoomList(
+              { fullname: namePart, room: normalizeThaiRoom(roomPart), studentId: '-', role: 'คณะกรรมการสภานักเรียน' },
+              'คณะกรรมการสภานักเรียน (ผู้ดำเนินงาน)'
+            );
+          }
+        });
+      }
+
       const allStudentsByRoom = Array.from(combinedMap.values()).sort((a, b) => {
+        if (a.gradeNum !== b.gradeNum) return a.gradeNum - b.gradeNum;
         if (a.roomNum !== b.roomNum) return a.roomNum - b.roomNum;
         const sa = parseInt(a.studentId, 10);
         const sb = parseInt(b.studentId, 10);
@@ -6882,10 +6949,20 @@
         return a.fullname.localeCompare(b.fullname, 'th');
       });
 
-      return { councilParties, councilAllMembers, councilLeaders, colorAllMembers, colorTeams, allStudentsByRoom, advisorsList };
+      return { councilParties, councilAllMembers, councilLeaders, colorAllMembers, colorTeams, allStudentsByRoom, staffCount, advisorsList };
+    }
+
+    function toggleAttExtraStaffBox() {
+      const scopeVal = document.getElementById('attScopeSelect')?.value || 'all';
+      const extraBox = document.getElementById('attExtraStaffBox');
+      if (extraBox) {
+        if (scopeVal === 'all_students_by_room') extraBox.classList.remove('hidden');
+        else extraBox.classList.add('hidden');
+      }
     }
 
     function updateAttendanceLiveSummary() {
+      toggleAttExtraStaffBox();
       const statusSel = document.getElementById('attStatusSelect')?.value || 'all';
       const ds = collectAttendanceDatasets(statusSel);
       const box = document.getElementById('attLiveCountSummary');
@@ -6895,6 +6972,7 @@
         <strong>ข้อมูลพร้อมส่งออกล่าสุด:</strong>
         สภานักเรียน <strong>${ds.councilParties.length} พรรค (${ds.councilAllMembers.length} คน)</strong> •
         ประธานคณะสี <strong>${ds.colorAllMembers.length} คน</strong> •
+        กรรมการสภาฯ ผู้ดำเนินงาน <strong>${ds.staffCount} คน</strong> •
         ครูที่ปรึกษา <strong>${ds.advisorsList.length} ท่าน</strong>
       `;
     }
@@ -6905,6 +6983,10 @@
 
       const scopeSel = document.getElementById('attScopeSelect');
       if (scopeSel) {
+        if (!scopeSel._boundChange) {
+          scopeSel._boundChange = true;
+          scopeSel.addEventListener('change', updateAttendanceLiveSummary);
+        }
         if (forceScope) {
           scopeSel.value = forceScope;
         } else if (activeTab === 'council') {
