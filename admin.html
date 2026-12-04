@@ -2724,6 +2724,7 @@
                 <option value="color_all">เฉพาะประธานคณะสี (ครบทั้ง 5 คณะสี)</option>
                 <option value="color_party_members">เฉพาะประธานคณะสี + สมาชิกในพรรค (ทีมละ 1 แผ่น: ประธาน + สมาชิก 9 คน)</option>
                 <option value="all_students_by_room">รายชื่อนักเรียนทั้งหมดเรียงตามห้อง (สำหรับขอเวลาเรียน / ขออนุญาตเข้ากิจกรรม)</option>
+                <option value="staff_only">เฉพาะคณะกรรมการสภานักเรียนผู้ดำเนินงาน 15 คน (ไฟล์แยกขอเวลาเรียนเรียงตามห้อง)</option>
                 <option value="advisors">เฉพาะครูที่ปรึกษาพรรค (สภานักเรียน + คณะสี)</option>
               </select>
             </div>
@@ -6909,36 +6910,54 @@
       councilAllMembers.forEach(m => addStudentForRoomList(m, `สภานักเรียน (${m.partyName || '-'})`));
       colorAllMembers.forEach(m => addStudentForRoomList(m, `${m.colorName || 'คณะสี'} (${m.partyName || '-'})`));
 
-      // รวมรายชื่อกรรมการสภานักเรียนผู้ดำเนินงาน (ถ้าติ๊กเลือก)
+      // รวมรายชื่อกรรมการสภานักเรียนผู้ดำเนินงาน (แยกชุดเฉพาะ 15 คน และรวมเข้าบัญชีทั้งหมด)
       const includeStaffChk = document.getElementById('attIncludeStaffChk');
       const staffTextarea = document.getElementById('attExtraStaffTextarea');
-      let staffCount = 0;
-      if (!includeStaffChk || includeStaffChk.checked) {
-        const rawLines = (staffTextarea ? staffTextarea.value : '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        rawLines.forEach((line) => {
-          const cleaned = line.replace(/^\d+\.\s*/, '').trim();
-          let namePart = cleaned;
-          let roomPart = '';
-          if (cleaned.includes('|')) {
-            const parts = cleaned.split('|');
-            namePart = (parts[0] || '').trim();
-            roomPart = (parts[1] || '').trim();
-          } else {
-            const rm = cleaned.match(/^(.*?)\s+(?:ม\.?\s*)?(\d+\s*\/\s*\d+)\s*$/);
-            if (rm) {
-              namePart = rm[1].trim();
-              roomPart = rm[2].trim();
-            }
+      const staffOnlyList = [];
+      const rawLines = (staffTextarea ? staffTextarea.value : '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      rawLines.forEach((line) => {
+        const cleaned = line.replace(/^\d+\.\s*/, '').trim();
+        let namePart = cleaned;
+        let roomPart = '';
+        if (cleaned.includes('|')) {
+          const parts = cleaned.split('|');
+          namePart = (parts[0] || '').trim();
+          roomPart = (parts[1] || '').trim();
+        } else {
+          const rm = cleaned.match(/^(.*?)\s+(?:ม\.?\s*)?(\d+\s*\/\s*\d+)\s*$/);
+          if (rm) {
+            namePart = rm[1].trim();
+            roomPart = rm[2].trim();
           }
-          if (namePart) {
-            staffCount++;
+        }
+        if (namePart) {
+          const normRoom = normalizeThaiRoom(roomPart);
+          const { gradeNum, roomNum } = parseGradeAndRoom(normRoom);
+          staffOnlyList.push({
+            studentId: '-',
+            fullname: namePart,
+            room: normRoom,
+            gradeNum,
+            roomNum,
+            groupLabel: 'คณะกรรมการสภานักเรียน (ผู้ดำเนินงาน)',
+            role: 'คณะกรรมการสภานักเรียน',
+            phone: ''
+          });
+          if (!includeStaffChk || includeStaffChk.checked) {
             addStudentForRoomList(
-              { fullname: namePart, room: normalizeThaiRoom(roomPart), studentId: '-', role: 'คณะกรรมการสภานักเรียน' },
+              { fullname: namePart, room: normRoom, studentId: '-', role: 'คณะกรรมการสภานักเรียน' },
               'คณะกรรมการสภานักเรียน (ผู้ดำเนินงาน)'
             );
           }
-        });
-      }
+        }
+      });
+
+      const staffStudentsByRoom = [...staffOnlyList].sort((a, b) => {
+        if (a.gradeNum !== b.gradeNum) return a.gradeNum - b.gradeNum;
+        if (a.roomNum !== b.roomNum) return a.roomNum - b.roomNum;
+        return a.fullname.localeCompare(b.fullname, 'th');
+      });
+      const staffCount = (!includeStaffChk || includeStaffChk.checked) ? staffOnlyList.length : 0;
 
       const allStudentsByRoom = Array.from(combinedMap.values()).sort((a, b) => {
         if (a.gradeNum !== b.gradeNum) return a.gradeNum - b.gradeNum;
@@ -6949,14 +6968,14 @@
         return a.fullname.localeCompare(b.fullname, 'th');
       });
 
-      return { councilParties, councilAllMembers, councilLeaders, colorAllMembers, colorTeams, allStudentsByRoom, staffCount, advisorsList };
+      return { councilParties, councilAllMembers, councilLeaders, colorAllMembers, colorTeams, allStudentsByRoom, staffStudentsByRoom, staffCount, advisorsList };
     }
 
     function toggleAttExtraStaffBox() {
       const scopeVal = document.getElementById('attScopeSelect')?.value || 'all';
       const extraBox = document.getElementById('attExtraStaffBox');
       if (extraBox) {
-        if (scopeVal === 'all_students_by_room') extraBox.classList.remove('hidden');
+        if (scopeVal === 'all_students_by_room' || scopeVal === 'staff_only') extraBox.classList.remove('hidden');
         else extraBox.classList.add('hidden');
       }
     }
@@ -7626,9 +7645,9 @@
           });
         };
 
-        // 8) สร้างชีตรายชื่อนักเรียนทั้งหมดเรียงตามห้อง (สำหรับขอเวลาเรียน)
-        const buildAllStudentsByRoomSheet = () => {
-          const ws = wb.addWorksheet(makeSafeSheetName('รายชื่อขอเวลาเรียน(เรียงห้อง)', usedSheetNames));
+        // 8) สร้างชีตรายชื่อนักเรียนเรียงตามห้อง (สำหรับขอเวลาเรียน)
+        const buildStudentsByRoomSheet = (listData, sheetLabel, bannerLabel) => {
+          const ws = wb.addWorksheet(makeSafeSheetName(sheetLabel, usedSheetNames));
           const cols = [
             { width: 6 },   // ที่
             { width: 11 },  // ชั้น/ห้อง
@@ -7639,13 +7658,13 @@
             { width: 16 }   // หมายเหตุ
           ];
           ws.columns = cols;
-          addOfficialHeader(ws, cols.length, 'บัญชีรายชื่อนักเรียนที่เข้าร่วมกิจกรรม (เรียงลำดับตามชั้น/ห้องเรียน เพื่อขออนุญาตเวลาเรียน)');
+          addOfficialHeader(ws, cols.length, bannerLabel);
 
           const hdr = ws.addRow(['ที่', 'ชั้น/ห้อง', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'สังกัดพรรค / คณะสี', 'ตำแหน่ง / บทบาท', 'หมายเหตุ']);
           styleTableHeaderRow(hdr);
           ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
 
-          ds.allStudentsByRoom.forEach((s, idx) => {
+          listData.forEach((s, idx) => {
             const row = ws.addRow([
               idx + 1,
               s.room,
@@ -7665,7 +7684,7 @@
             });
           });
 
-          addSignOffFooter(ws, cols.length, ds.allStudentsByRoom.length, false);
+          addSignOffFooter(ws, cols.length, listData.length, false);
         };
 
         if (opts.scope === 'all') {
@@ -7688,7 +7707,9 @@
         } else if (opts.scope === 'color_party_members') {
           buildColorPartyWith9MembersSheets();
         } else if (opts.scope === 'all_students_by_room') {
-          buildAllStudentsByRoomSheet();
+          buildStudentsByRoomSheet(ds.allStudentsByRoom, 'รายชื่อขอเวลาเรียน(เรียงห้อง)', 'บัญชีรายชื่อนักเรียนที่เข้าร่วมกิจกรรม (เรียงลำดับตามชั้น/ห้องเรียน เพื่อขออนุญาตเวลาเรียน)');
+        } else if (opts.scope === 'staff_only') {
+          buildStudentsByRoomSheet(ds.staffStudentsByRoom, 'กรรมการสภาฯ(ขอเวลาเรียน)', 'บัญชีรายชื่อคณะกรรมการสภานักเรียนผู้ดำเนินงาน (เรียงลำดับตามชั้น/ห้องเรียน เพื่อขออนุญาตเวลาเรียน)');
         } else if (opts.scope === 'advisors') {
           buildAdvisorsSheet();
         }
@@ -7698,13 +7719,15 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = opts.scope === 'all_students_by_room'
-          ? `รายชื่อนักเรียนขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.xlsx`
-          : (opts.scope === 'color_party_members'
-              ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}.xlsx`
-              : (isQual
-                  ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.xlsx`
-                  : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.xlsx`));
+        a.download = opts.scope === 'staff_only'
+          ? `รายชื่อกรรมการสภาฯ_ขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.xlsx`
+          : (opts.scope === 'all_students_by_room'
+              ? `รายชื่อนักเรียนขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.xlsx`
+              : (opts.scope === 'color_party_members'
+                  ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}.xlsx`
+                  : (isQual
+                      ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.xlsx`
+                      : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.xlsx`)));
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -8219,8 +8242,9 @@
         });
       }
 
-      if (opts.scope === 'all_students_by_room') {
-        const rowsHtml = ds.allStudentsByRoom.map((s, idx) => `
+      if (opts.scope === 'all_students_by_room' || opts.scope === 'staff_only') {
+        const listData = opts.scope === 'staff_only' ? ds.staffStudentsByRoom : ds.allStudentsByRoom;
+        const rowsHtml = listData.map((s, idx) => `
           <tr>
             <td class="c">${idx + 1}</td>
             <td class="c"><strong>${esc(s.room)}</strong></td>
@@ -8232,7 +8256,9 @@
           </tr>
         `).join('');
         sections.push(buildSectionHtml(
-          'บัญชีรายชื่อนักเรียนที่เข้าร่วมกิจกรรม (เรียงลำดับตามชั้น/ห้องเรียน เพื่อขออนุญาตเวลาเรียน)',
+          opts.scope === 'staff_only'
+            ? 'บัญชีรายชื่อคณะกรรมการสภานักเรียนผู้ดำเนินงาน (เรียงลำดับตามชั้น/ห้องเรียน เพื่อขออนุญาตเวลาเรียน)'
+            : 'บัญชีรายชื่อนักเรียนที่เข้าร่วมกิจกรรม (เรียงลำดับตามชั้น/ห้องเรียน เพื่อขออนุญาตเวลาเรียน)',
           [
             { label: 'ที่', style: 'width:5%' },
             { label: 'ชั้น/ห้อง', style: 'width:9%' },
@@ -8243,7 +8269,7 @@
             { label: 'หมายเหตุ', style: 'width:8%' }
           ],
           rowsHtml,
-          ds.allStudentsByRoom.length,
+          listData.length,
           sections.length > 0,
           false
         ));
@@ -8291,13 +8317,15 @@
       const isLandscape = opts.orientation !== 'portrait';
       const isQual = opts.docMode === 'qualification';
       const sections = buildAttendanceSectionsHtml(opts, ds, false);
-      const docTitle = opts.scope === 'all_students_by_room'
-        ? `รายชื่อนักเรียนขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}`
-        : (opts.scope === 'color_party_members'
-            ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}`
-            : (isQual
-                ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}`
-                : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}`));
+      const docTitle = opts.scope === 'staff_only'
+        ? `รายชื่อกรรมการสภาฯ_ขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}`
+        : (opts.scope === 'all_students_by_room'
+            ? `รายชื่อนักเรียนขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}`
+            : (opts.scope === 'color_party_members'
+                ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}`
+                : (isQual
+                    ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}`
+                    : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}`)));
 
       const win = window.open('', '_blank');
       if (!win) {
@@ -8424,13 +8452,15 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = opts.scope === 'all_students_by_room'
-          ? `รายชื่อนักเรียนขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.doc`
-          : (opts.scope === 'color_party_members'
-              ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}.doc`
-              : (isQual
-                  ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.doc`
-                  : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.doc`));
+        a.download = opts.scope === 'staff_only'
+          ? `รายชื่อกรรมการสภาฯ_ขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.doc`
+          : (opts.scope === 'all_students_by_room'
+              ? `รายชื่อนักเรียนขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.doc`
+              : (opts.scope === 'color_party_members'
+                  ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}.doc`
+                  : (isQual
+                      ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.doc`
+                      : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.doc`)));
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -8530,13 +8560,15 @@
         `;
         document.body.appendChild(wrapper);
 
-        const filename = opts.scope === 'all_students_by_room'
-          ? `รายชื่อนักเรียนขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.pdf`
-          : (opts.scope === 'color_party_members'
-              ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}.pdf`
-              : (isQual
-                  ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.pdf`
-                  : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.pdf`));
+        const filename = opts.scope === 'staff_only'
+          ? `รายชื่อกรรมการสภาฯ_ขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.pdf`
+          : (opts.scope === 'all_students_by_room'
+              ? `รายชื่อนักเรียนขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.pdf`
+              : (opts.scope === 'color_party_members'
+                  ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}.pdf`
+                  : (isQual
+                      ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.pdf`
+                      : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.pdf`)));
 
         const targetEl = wrapper.querySelector('.pdf-export-root');
         await html2pdf()
