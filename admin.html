@@ -2722,6 +2722,7 @@
                 <option value="council_all">เฉพาะสภานักเรียน — สมาชิกทุกคนในทุกพรรค</option>
                 <option value="council_leaders">เฉพาะสภานักเรียน — หัวหน้าพรรคเท่านั้น</option>
                 <option value="color_all">เฉพาะประธานคณะสี (ครบทั้ง 5 คณะสี)</option>
+                <option value="color_party_members">เฉพาะประธานคณะสี + สมาชิกในพรรค (ทีมละ 1 แผ่น: ประธาน + สมาชิก 9 คน)</option>
                 <option value="advisors">เฉพาะครูที่ปรึกษาพรรค (สภานักเรียน + คณะสี)</option>
               </select>
             </div>
@@ -6739,28 +6740,34 @@
       });
 
       const colorAllMembers = [];
-      rawColor.forEach((team) => {
+      const colorTeams = [];
+      rawColor.forEach((team, tIdx) => {
         const ldr = team.leader || {};
-        if (ldr.fullname) {
-          colorAllMembers.push({
-            appId: team.id,
-            colorName: team.colorName || '',
-            partyName: team.partyName || '',
-            candidateNumber: team.candidateNumber || '',
-            advisorName: team.advisorName || '',
-            advisorPhone: team.advisorPhone || '',
-            role: ldr.role || 'ผู้ลงสมัครประธานคณะสี',
-            fullname: ldr.fullname || '',
-            room: ldr.room ? `ม.4/${String(ldr.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
-            studentId: String(ldr.studentId || ''),
-            phone: String(ldr.phone || ''),
-            gpax: (ldr.gpax !== undefined && ldr.gpax !== null && ldr.gpax !== '') ? String(ldr.gpax) : '',
-            behaviorScore: (ldr.behaviorScore !== undefined && ldr.behaviorScore !== null && ldr.behaviorScore !== '') ? String(ldr.behaviorScore) : ''
-          });
+        const leaderEntry = ldr.fullname ? {
+          appId: team.id,
+          colorName: team.colorName || '',
+          partyName: team.partyName || '',
+          candidateNumber: team.candidateNumber || '',
+          advisorName: team.advisorName || '',
+          advisorPhone: team.advisorPhone || '',
+          role: ldr.role || 'ผู้ลงสมัครประธานคณะสี',
+          fullname: ldr.fullname || '',
+          room: ldr.room ? `ม.4/${String(ldr.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
+          studentId: String(ldr.studentId || ''),
+          phone: String(ldr.phone || ''),
+          gpax: (ldr.gpax !== undefined && ldr.gpax !== null && ldr.gpax !== '') ? String(ldr.gpax) : '',
+          behaviorScore: (ldr.behaviorScore !== undefined && ldr.behaviorScore !== null && ldr.behaviorScore !== '') ? String(ldr.behaviorScore) : '',
+          isLeader: true
+        } : null;
+
+        if (leaderEntry) {
+          colorAllMembers.push(leaderEntry);
         }
+
+        const teamExtraMembers = [];
         (team.members || []).forEach((m) => {
           if (m && m.fullname) {
-            colorAllMembers.push({
+            const memEntry = {
               appId: team.id,
               colorName: team.colorName || '',
               partyName: team.partyName || '',
@@ -6773,10 +6780,51 @@
               studentId: String(m.studentId || ''),
               phone: String(m.phone || ''),
               gpax: (m.gpax !== undefined && m.gpax !== null && m.gpax !== '') ? String(m.gpax) : '',
-              behaviorScore: (m.behaviorScore !== undefined && m.behaviorScore !== null && m.behaviorScore !== '') ? String(m.behaviorScore) : ''
-            });
+              behaviorScore: (m.behaviorScore !== undefined && m.behaviorScore !== null && m.behaviorScore !== '') ? String(m.behaviorScore) : '',
+              isLeader: false
+            };
+            colorAllMembers.push(memEntry);
+            teamExtraMembers.push(memEntry);
           }
         });
+
+        // สร้างชุดรายชื่อ 1 ประธาน + สมาชิกในพรรค 9 คน (รวม 10 แถว/ทีม สำหรับเซ็นเอกสารแยกต่างหาก)
+        const teamRows = [];
+        if (leaderEntry) teamRows.push(leaderEntry);
+        for (let k = 0; k < 9; k++) {
+          if (teamExtraMembers[k]) {
+            teamRows.push(teamExtraMembers[k]);
+          } else {
+            teamRows.push({
+              appId: team.id,
+              colorName: team.colorName || '',
+              partyName: team.partyName || '',
+              candidateNumber: team.candidateNumber || '',
+              advisorName: team.advisorName || '',
+              advisorPhone: team.advisorPhone || '',
+              role: `สมาชิกในพรรค (คนที่ ${k + 1})`,
+              fullname: '',
+              room: '',
+              studentId: '',
+              phone: '',
+              gpax: '',
+              behaviorScore: '',
+              isLeader: false,
+              isBlankSlot: true
+            });
+          }
+        }
+        colorTeams.push({
+          team,
+          teamIndex: tIdx + 1,
+          colorName: team.colorName || '',
+          partyName: team.partyName || '',
+          candidateNumber: team.candidateNumber || '',
+          advisorName: team.advisorName || '',
+          advisorPhone: team.advisorPhone || '',
+          rows: teamRows
+        });
+
         if (team.advisorName) {
           advisorsList.push({
             category: team.colorName || 'ประธานคณะสี',
@@ -6789,7 +6837,7 @@
         }
       });
 
-      return { councilParties, councilAllMembers, councilLeaders, colorAllMembers, advisorsList };
+      return { councilParties, councilAllMembers, councilLeaders, colorAllMembers, colorTeams, advisorsList };
     }
 
     function updateAttendanceLiveSummary() {
@@ -7386,6 +7434,71 @@
           });
         };
 
+        // 7) สร้างชีตประธานคณะสี + สมาชิกในพรรค 9 คน (แยกไฟล์/ตัวเลือกเพิ่มเติม ทีมละ 1 แผ่น A4)
+        const buildColorPartyWith9MembersSheets = () => {
+          ds.colorTeams.forEach(({ team, teamIndex, colorName, partyName, candidateNumber, advisorName, rows: teamRows }) => {
+            const ws = wb.addWorksheet(makeSafeSheetName(`สี${teamIndex}-${partyName || colorName}`, usedSheetNames));
+            const cols = isQual
+              ? [
+                  { width: 6 },   // ลำดับ
+                  { width: 11 },  // เลขประจำตัว
+                  { width: 25 },  // ชื่อ - นามสกุล
+                  { width: 9 },   // ชั้น/ห้อง
+                  { width: 22 },  // ตำแหน่ง / บทบาท
+                  { width: 8 },   // GPAX
+                  { width: 9 },   // พฤติกรรม
+                  { width: 7 },   // ผ่าน
+                  { width: 8 },   // ไม่ผ่าน
+                  { width: 26 },  // ลายมือชื่อครูผู้ตรวจเอกสาร
+                  { width: 18 }   // หมายเหตุ / เอกสารขาด
+                ]
+              : [
+                  { width: 6 },
+                  { width: 12 },
+                  { width: 28 },
+                  { width: 10 },
+                  { width: 24 },
+                  { width: 15 },
+                  { width: 30 },
+                  { width: 16 }
+                ];
+            ws.columns = cols;
+            const subLabel = `${colorName || 'คณะสี'}  |  พรรค/ทีม: ${partyName || '-'}${candidateNumber ? ` (เบอร์ ${candidateNumber})` : ''}  |  ครูที่ปรึกษา: ${advisorName || '-'}`;
+            addOfficialHeader(ws, cols.length, subLabel);
+
+            const hdr = ws.addRow(isQual
+              ? ['ลำดับ', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่ง / บทบาท', 'GPAX', 'พฤติกรรม', 'ผ่าน', 'ไม่ผ่าน', 'ลายมือชื่อครูผู้ตรวจเอกสาร', 'หมายเหตุ / เอกสารขาด']
+              : ['ลำดับ', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่ง / บทบาท', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']
+            );
+            styleTableHeaderRow(hdr);
+            ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
+
+            teamRows.forEach((m, idx) => {
+              const row = ws.addRow(isQual
+                ? [idx + 1, String(m.studentId || ''), m.fullname || '', m.room || '', m.role || '', m.isBlankSlot ? '' : (m.gpax || '-'), m.isBlankSlot ? '' : (m.behaviorScore || '-'), '☐', '☐', '', '']
+                : [idx + 1, String(m.studentId || ''), m.fullname || '', m.room || '', m.role || '', String(m.phone || ''), '', '']
+              );
+              row.height = 30;
+              row.eachCell({ includeEmpty: true }, (cell, colNum) => {
+                if (colNum > cols.length) return;
+                if (isQual) {
+                  cell.font = { name: 'TH SarabunPSK', size: (colNum === 8 || colNum === 9) ? 16 : 15, bold: idx === 0 && colNum === 3 };
+                  cell.border = thinBorder;
+                  cell.alignment = { horizontal: [1, 2, 4, 6, 7, 8, 9].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+                  if (colNum === 2) cell.numFmt = '@';
+                } else {
+                  cell.font = { name: 'TH SarabunPSK', size: 15, bold: idx === 0 && colNum === 3 };
+                  cell.border = thinBorder;
+                  cell.alignment = { horizontal: [1, 2, 4, 6].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+                  if (colNum === 2 || colNum === 6) cell.numFmt = '@';
+                }
+              });
+            });
+
+            addSignOffFooter(ws, cols.length, teamRows.length, isQual);
+          });
+        };
+
         if (opts.scope === 'all') {
           buildCouncilAllSheet();
           buildCouncilLeadersSheet();
@@ -7403,6 +7516,8 @@
         } else if (opts.scope === 'color_all') {
           buildColorAllSheet();
           if (opts.perPartySheets) buildIndividualColorSheets();
+        } else if (opts.scope === 'color_party_members') {
+          buildColorPartyWith9MembersSheets();
         } else if (opts.scope === 'advisors') {
           buildAdvisorsSheet();
         }
@@ -7412,9 +7527,11 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = isQual
-          ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.xlsx`
-          : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.xlsx`;
+        a.download = opts.scope === 'color_party_members'
+          ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}.xlsx`
+          : (isQual
+              ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.xlsx`
+              : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.xlsx`);
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -7868,6 +7985,67 @@
         }
       }
 
+      if (opts.scope === 'color_party_members') {
+        ds.colorTeams.forEach(({ colorName, partyName, candidateNumber, advisorName, rows: teamRows }) => {
+          const rowsHtml = teamRows.map((m, idx) => isQual
+            ? `<tr>
+                <td class="c">${idx + 1}</td>
+                <td class="c mono">${esc(m.studentId)}</td>
+                <td>${idx === 0 ? `<strong>${esc(m.fullname)}</strong>` : esc(m.fullname)}</td>
+                <td class="c">${esc(m.room)}</td>
+                <td>${esc(m.role)}</td>
+                <td class="c">${m.isBlankSlot ? '' : esc(m.gpax || '-')}</td>
+                <td class="c">${m.isBlankSlot ? '' : esc(m.behaviorScore || '-')}</td>
+                <td class="c"><span class="chk">☐</span></td>
+                <td class="c"><span class="chk">☐</span></td>
+                <td></td>
+                <td></td>
+              </tr>`
+            : `<tr>
+                <td class="c">${idx + 1}</td>
+                <td class="c mono">${esc(m.studentId)}</td>
+                <td>${idx === 0 ? `<strong>${esc(m.fullname)}</strong>` : esc(m.fullname)}</td>
+                <td class="c">${esc(m.room)}</td>
+                <td>${esc(m.role)}</td>
+                <td class="c mono">${esc(m.phone)}</td>
+                <td></td>
+                <td></td>
+              </tr>`
+          ).join('');
+          sections.push(buildSectionHtml(
+            `${colorName || 'คณะสี'} | พรรค/ทีม: ${partyName || '-'}${candidateNumber ? ' (เบอร์ ' + candidateNumber + ')' : ''} | ครูที่ปรึกษา: ${advisorName || '-'}`,
+            isQual
+              ? [
+                  { label: 'ที่', style: 'width:4%' },
+                  { label: 'เลขประจำตัว', style: 'width:8%' },
+                  { label: 'ชื่อ - นามสกุล', style: 'width:20%' },
+                  { label: 'ห้อง', style: 'width:6%' },
+                  { label: 'ตำแหน่ง / บทบาท', style: 'width:16%' },
+                  { label: 'GPAX', style: 'width:5.5%' },
+                  { label: 'พฤติกรรม', style: 'width:6.5%' },
+                  { label: 'ผ่าน', style: 'width:5%' },
+                  { label: 'ไม่ผ่าน', style: 'width:5%' },
+                  { label: 'ลายมือชื่อครูผู้ตรวจเอกสาร', style: 'width:14%' },
+                  { label: 'หมายเหตุ / เอกสารขาด', style: 'width:10%' }
+                ]
+              : [
+                  { label: 'ที่', style: 'width:5%' },
+                  { label: 'เลขประจำตัว', style: 'width:10%' },
+                  { label: 'ชื่อ - นามสกุล', style: 'width:24%' },
+                  { label: 'ห้อง', style: 'width:7%' },
+                  { label: 'ตำแหน่ง / บทบาท', style: 'width:20%' },
+                  { label: 'เบอร์โทรศัพท์', style: 'width:11%' },
+                  { label: 'ลายมือชื่อ (เซ็นชื่อ)', style: 'width:15%' },
+                  { label: 'หมายเหตุ', style: 'width:8%' }
+                ],
+            rowsHtml,
+            teamRows.length,
+            sections.length > 0,
+            isQual
+          ));
+        });
+      }
+
       if (opts.scope === 'all' || opts.scope === 'advisors') {
         const rowsHtml = ds.advisorsList.map((a, idx) => `
           <tr>
@@ -7910,9 +8088,11 @@
       const isLandscape = opts.orientation !== 'portrait';
       const isQual = opts.docMode === 'qualification';
       const sections = buildAttendanceSectionsHtml(opts, ds, false);
-      const docTitle = isQual
-        ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}`
-        : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}`;
+      const docTitle = opts.scope === 'color_party_members'
+        ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}`
+        : (isQual
+            ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}`
+            : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}`);
 
       const win = window.open('', '_blank');
       if (!win) {
@@ -8039,9 +8219,11 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = isQual
-          ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.doc`
-          : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.doc`;
+        a.download = opts.scope === 'color_party_members'
+          ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}.doc`
+          : (isQual
+              ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.doc`
+              : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.doc`);
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -8141,9 +8323,11 @@
         `;
         document.body.appendChild(wrapper);
 
-        const filename = isQual
-          ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.pdf`
-          : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.pdf`;
+        const filename = opts.scope === 'color_party_members'
+          ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}.pdf`
+          : (isQual
+              ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.pdf`
+              : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.pdf`);
 
         const targetEl = wrapper.querySelector('.pdf-export-root');
         await html2pdf()
