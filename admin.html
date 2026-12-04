@@ -411,6 +411,13 @@
             <i class="fa-solid fa-file-excel"></i>
             <span>ใบเซ็นชื่อประชุม (Excel)</span>
           </button>
+          <button type="button" onclick="switchTab('reports')"
+            class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-md font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+            title="ดูรายการแจ้งเหตุ / ร้องเรียนการกระทำความผิด">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>แจ้งเหตุ/ร้องเรียน</span>
+            <span id="headerReportsPendingBadge" class="hidden bg-white text-rose-700 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">0</span>
+          </button>
           <div id="adminUserBadge"
             class="hidden md:flex items-center gap-1.5 px-3 py-1 bg-white/10 rounded-full border border-white/20 text-xs text-white">
             <i class="fa-solid fa-user-shield text-amber-300"></i>
@@ -588,38 +595,31 @@
         <!-- แท็บนำทางหลักของระบบหลังบ้าน -->
         <div
           class="flex flex-wrap items-center justify-between border-b border-slate-300 bg-slate-100 px-3 sm:px-4 pt-2 gap-2">
-          <div class="flex space-x-1 overflow-x-auto no-scrollbar w-full sm:w-auto pb-1 sm:pb-0"
-            style="-webkit-overflow-scrolling: touch;">
+          <div class="flex flex-wrap gap-1 w-full pb-1 sm:pb-0">
             <button onclick="switchTab('settings')" id="tabSettingsBtn"
-              class="gov-tab-active px-3 sm:px-4 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap">
-              <i class="fa-solid fa-gear mr-1.5 text-amber-600"></i> <span class="sm:hidden">1. ตั้งค่าระบบ</span><span
-                class="hidden sm:inline">1. ตั้งค่าข้อมูลเว็บไซต์และระบบ (CMS)</span>
+              class="gov-tab-active px-2.5 sm:px-3 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap">
+              <i class="fa-solid fa-gear mr-1 text-amber-600"></i> <span>1. ตั้งค่าข้อมูลระบบ (CMS)</span>
             </button>
             <button onclick="switchTab('apply')" id="tabApplyBtn"
-              class="gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap">
-              <i class="fa-regular fa-pen-to-square mr-1.5 text-emerald-600"></i> <span class="sm:hidden">2.
-                หน้าสมัครออนไลน์</span><span class="hidden sm:inline">2. จัดการหน้ายื่นใบสมัครออนไลน์ (Tab 3)</span>
-            </button>
-            <button onclick="switchTab('positions')" id="tabPositionsBtn"
-              class="gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap">
-              <i class="fa-solid fa-users-gear mr-1.5 text-indigo-600"></i> <span class="sm:hidden">5.
-                ชื่อตำแหน่ง</span><span class="hidden sm:inline">5. กำหนดชื่อตำแหน่ง (สภา/คณะสี)</span>
+              class="gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap">
+              <i class="fa-regular fa-pen-to-square mr-1 text-emerald-600"></i> <span>2. หน้าสมัครออนไลน์</span>
             </button>
             <button onclick="switchTab('council')" id="tabCouncilBtn"
-              class="gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap">
-              <i class="fa-solid fa-landmark mr-1.5 text-blue-700"></i> <span class="sm:hidden">3.
-                สภานักเรียน</span><span class="hidden sm:inline">3. ทะเบียนผู้สมัครสภานักเรียน</span>
+              class="gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap">
+              <i class="fa-solid fa-landmark mr-1 text-blue-700"></i> <span>3. สภานักเรียน</span>
             </button>
             <button onclick="switchTab('color')" id="tabColorBtn"
-              class="gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap">
-              <i class="fa-solid fa-flag mr-1.5 text-amber-700"></i> <span class="sm:hidden">4. คณะสี (5 สี)</span><span
-                class="hidden sm:inline">4. ทะเบียนผู้สมัครประธานคณะสี</span>
+              class="gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap">
+              <i class="fa-solid fa-flag mr-1 text-amber-700"></i> <span>4. คณะสี (5 สี)</span>
+            </button>
+            <button onclick="switchTab('positions')" id="tabPositionsBtn"
+              class="gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap">
+              <i class="fa-solid fa-users-gear mr-1 text-indigo-600"></i> <span>5. ชื่อตำแหน่ง</span>
             </button>
             <button onclick="switchTab('reports')" id="tabReportsBtn"
-              class="gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5">
+              class="gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5">
               <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
-              <span class="sm:hidden">6. ร้องเรียน</span>
-              <span class="hidden sm:inline">6. แจ้งเหตุ / ร้องเรียน</span>
+              <span>6. แจ้งเหตุ / ร้องเรียน</span>
               <span id="adminReportsPendingBadge" class="hidden bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
             </button>
           </div>
@@ -7781,73 +7781,6 @@
         };
 
         if (opts.scope === 'all') {
-          buildCouncilAllSheet();
-          buildCouncilLeadersSheet();
-          buildColorAllSheet();
-          buildAdvisorsSheet();
-          if (opts.perPartySheets) {
-            buildIndividualPartySheets();
-            buildIndividualColorSheets();
-          }
-        } else if (opts.scope === 'council_all') {
-          buildCouncilAllSheet();
-          if (opts.perPartySheets) buildIndividualPartySheets();
-        } else if (opts.scope === 'council_leaders') {
-          buildCouncilLeadersSheet();
-        } else if (opts.scope === 'color_all') {
-          buildColorAllSheet();
-          if (opts.perPartySheets) buildIndividualColorSheets();
-        } else if (opts.scope === 'color_party_members') {
-          buildColorPartyWith9MembersSheets();
-        } else if (opts.scope === 'all_students_by_room') {
-          buildStudentsByRoomSheet(ds.allStudentsByRoom, 'รายชื่อขอเวลาเรียน(เรียงห้อง)', 'บัญชีรายชื่อนักเรียนที่เข้าร่วมกิจกรรม (เรียงลำดับตามชั้น/ห้องเรียน เพื่อขออนุญาตเวลาเรียน)');
-        } else if (opts.scope === 'staff_only') {
-          buildStudentsByRoomSheet(ds.staffStudentsByRoom, 'กรรมการสภาฯ(ขอเวลาเรียน)', 'บัญชีรายชื่อคณะกรรมการสภานักเรียนผู้ดำเนินงาน (เรียงลำดับตามชั้น/ห้องเรียน เพื่อขออนุญาตเวลาเรียน)');
-        } else if (opts.scope === 'advisors') {
-          buildAdvisorsSheet();
-        }
-
-        const buffer = await wb.xlsx.writeBuffer();
-        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = opts.scope === 'staff_only'
-          ? `รายชื่อกรรมการสภาฯ_ขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.xlsx`
-          : (opts.scope === 'all_students_by_room'
-              ? `รายชื่อนักเรียนขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.xlsx`
-              : (opts.scope === 'color_party_members'
-                  ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}.xlsx`
-                  : (isQual
-                      ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.xlsx`
-                      : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.xlsx`)));
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-
-        showToast(isQual
-          ? '✅ ดาวน์โหลดไฟล์ Excel (.xlsx) แบบตรวจสอบคุณสมบัติสำเร็จ!'
-          : '✅ ดาวน์โหลดไฟล์ Excel (.xlsx) ใบลงชื่อเข้าประชุมสำเร็จ!', 'success');
-      } catch (err) {
-        console.error('downloadAttendanceExcel error:', err);
-        showToast('เกิดข้อผิดพลาดในการสร้างไฟล์ Excel: ' + (err.message || err), 'error');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = origHtml || '<i class="fa-solid fa-file-excel mr-1.5"></i> ดาวน์โหลดไฟล์ Excel (.xlsx)';
-        }
-      }
-    }
-
-    function exportFallbackAttendanceCsv(opts, ds) {
-      const isQual = opts.docMode === 'qualification';
-      const rows = [
-        [opts.schoolName, opts.departmentName],
-        [`${opts.title} ประจำปีการศึกษา ${opts.academicYear}`],
-        [opts.dateText, opts.locationText],
-        [],
-        isQual
           ? ['ลำดับ', 'ประเภท', 'พรรค/คณะสี', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่ง', 'GPAX', 'คะแนนพฤติกรรม', 'ผ่าน', 'ไม่ผ่าน', 'ลายมือชื่อครูผู้ตรวจเอกสาร', 'หมายเหตุ / เอกสารขาด']
           : ['ลำดับ', 'ประเภท', 'พรรค/คณะสี', 'หมายเลข', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่ง', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']
       ];
@@ -8951,15 +8884,17 @@
     }
 
     function updateAdminReportsBadge() {
-      const badge = document.getElementById('adminReportsPendingBadge');
-      if (!badge) return;
       const pendingCnt = adminReportsList.filter(r => r && (r.status === 'pending' || r.status === 'investigating')).length;
-      if (pendingCnt > 0) {
-        badge.textContent = pendingCnt;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
+      ['adminReportsPendingBadge', 'headerReportsPendingBadge'].forEach((id) => {
+        const badge = document.getElementById(id);
+        if (!badge) return;
+        if (pendingCnt > 0) {
+          badge.textContent = pendingCnt;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      });
     }
 
     function renderAdminReportsTable() {
