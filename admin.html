@@ -7781,6 +7781,73 @@
         };
 
         if (opts.scope === 'all') {
+          buildCouncilAllSheet();
+          buildCouncilLeadersSheet();
+          buildColorAllSheet();
+          buildAdvisorsSheet();
+          if (opts.perPartySheets) {
+            buildIndividualPartySheets();
+            buildIndividualColorSheets();
+          }
+        } else if (opts.scope === 'council_all') {
+          buildCouncilAllSheet();
+          if (opts.perPartySheets) buildIndividualPartySheets();
+        } else if (opts.scope === 'council_leaders') {
+          buildCouncilLeadersSheet();
+        } else if (opts.scope === 'color_all') {
+          buildColorAllSheet();
+          if (opts.perPartySheets) buildIndividualColorSheets();
+        } else if (opts.scope === 'color_party_members') {
+          buildColorPartyWith9MembersSheets();
+        } else if (opts.scope === 'all_students_by_room') {
+          buildStudentsByRoomSheet(ds.allStudentsByRoom, 'รายชื่อขอเวลาเรียน(เรียงห้อง)', 'บัญชีรายชื่อนักเรียนที่เข้าร่วมกิจกรรม (เรียงลำดับตามชั้น/ห้องเรียน เพื่อขออนุญาตเวลาเรียน)');
+        } else if (opts.scope === 'staff_only') {
+          buildStudentsByRoomSheet(ds.staffStudentsByRoom, 'กรรมการสภาฯ(ขอเวลาเรียน)', 'บัญชีรายชื่อคณะกรรมการสภานักเรียนผู้ดำเนินงาน (เรียงลำดับตามชั้น/ห้องเรียน เพื่อขออนุญาตเวลาเรียน)');
+        } else if (opts.scope === 'advisors') {
+          buildAdvisorsSheet();
+        }
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = opts.scope === 'staff_only'
+          ? `รายชื่อกรรมการสภาฯ_ขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.xlsx`
+          : (opts.scope === 'all_students_by_room'
+              ? `รายชื่อนักเรียนขอเวลาเรียน_เรียงตามห้อง_${opts.academicYear}.xlsx`
+              : (opts.scope === 'color_party_members'
+                  ? `ใบเซ็นชื่อ_ประธานคณะสีและสมาชิก9คน_เลือกตั้ง_${opts.academicYear}.xlsx`
+                  : (isQual
+                      ? `แบบบันทึกตรวจสอบคุณสมบัติ_เลือกตั้ง_${opts.academicYear}.xlsx`
+                      : `ใบลงชื่อเข้าประชุม_เลือกตั้ง_${opts.academicYear}.xlsx`)));
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+        showToast(isQual
+          ? '✅ ดาวน์โหลดไฟล์ Excel (.xlsx) แบบตรวจสอบคุณสมบัติสำเร็จ!'
+          : '✅ ดาวน์โหลดไฟล์ Excel (.xlsx) ใบลงชื่อเข้าประชุมสำเร็จ!', 'success');
+      } catch (err) {
+        console.error('downloadAttendanceExcel error:', err);
+        showToast('เกิดข้อผิดพลาดในการสร้างไฟล์ Excel: ' + (err.message || err), 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml || '<i class="fa-solid fa-file-excel mr-1.5"></i> Excel (.xlsx)';
+        }
+      }
+    }
+
+    function exportFallbackAttendanceCsv(opts, ds) {
+      const isQual = opts.docMode === 'qualification';
+      const rows = [
+        [opts.schoolName, opts.departmentName],
+        [`${opts.title} ประจำปีการศึกษา ${opts.academicYear}`],
+        [opts.dateText, opts.locationText],
+        [],
+        isQual
           ? ['ลำดับ', 'ประเภท', 'พรรค/คณะสี', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่ง', 'GPAX', 'คะแนนพฤติกรรม', 'ผ่าน', 'ไม่ผ่าน', 'ลายมือชื่อครูผู้ตรวจเอกสาร', 'หมายเหตุ / เอกสารขาด']
           : ['ลำดับ', 'ประเภท', 'พรรค/คณะสี', 'หมายเลข', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่ง', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']
       ];
