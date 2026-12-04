@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>แจ้งเหตุ / ร้องเรียนการกระทำความผิดการเลือกตั้ง | โรงเรียนวชิรธรรมสาธิต</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css?v=257102">
+</head>
+<body class="flex flex-col min-h-screen font-formal bg-slate-100">
+
+  <!-- แถบสังกัด -->
+  <div class="bg-slate-900 text-slate-300 text-[11px] sm:text-xs py-1.5 px-3 sm:px-4 border-b border-slate-800">
+    <div class="max-w-5xl mx-auto flex justify-between items-center">
+      <div class="truncate max-w-[240px] sm:max-w-none"><span data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</span> • สพม.กทม.2</div>
+      <div class="text-[10px] sm:text-xs text-slate-400">ปีการศึกษา <span data-cfg="academicYear">2570</span></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="gov-header-bar text-white py-3.5 px-4 sm:px-6 shadow">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center space-x-2.5 sm:space-x-3">
+        <a href="index.html" class="text-white hover:text-amber-300 transition text-xs sm:text-sm flex items-center mr-1 flex-shrink-0">
+          <i class="fa-solid fa-chevron-left mr-1"></i> กลับหน้าหลัก
+        </a>
+        <div class="hidden sm:flex items-center space-x-2 border-l border-slate-500 pl-3">
+          <div class="w-10 h-10 flex items-center justify-center overflow-hidden flex-shrink-0" data-cfg-logo>
+            <img src="assets/images/school-logo-transparent.png" class="w-full h-full object-contain" alt="ตราประจำโรงเรียน">
+          </div>
+        </div>
+        <div class="border-l border-slate-500 pl-2.5 sm:border-l-0 sm:pl-1">
+          <h1 class="text-sm sm:text-lg font-bold leading-tight">
+            <i class="fa-solid fa-shield-halved text-amber-300 mr-1.5"></i>ศูนย์รับแจ้งเหตุและร้องเรียนการกระทำความผิดการเลือกตั้ง
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-200"><span data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</span> • <span data-cfg="departmentName">คณะกรรมการจัดการเลือกตั้งสภานักเรียนและคณะสี</span></p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-3 sm:px-6 py-6 flex-grow w-full space-y-5">
+
+    <!-- แถบรับรองความปลอดภัยข้อมูล -->
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 sm:p-4 flex items-start gap-3 text-xs sm:text-sm text-blue-950 shadow-xs">
+      <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+        <i class="fa-solid fa-user-secret"></i>
+      </div>
+      <div>
+        <div class="font-bold">การคุ้มครองข้อมูลผู้แจ้งเหตุ</div>
+        <p class="text-slate-700 text-xs mt-0.5 leading-relaxed">
+          ข้อมูลและหลักฐานทั้งหมดจะถูกส่งตรงถึงคณะกรรมการจัดการเลือกตั้ง (ครูที่ปรึกษาและ กกต.โรงเรียน) เพื่อตรวจสอบข้อเท็จจริงอย่างเป็นธรรม
+          คุณสามารถเลือก <strong>"แจ้งแบบไม่เปิดเผยตัวตน"</strong> ได้
+        </p>
+      </div>
+    </div>
+
+    <!-- แท็บสลับ แจ้งเหตุ vs ติดตามสถานะ -->
+    <div class="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden">
+      <div class="flex border-b border-slate-200 bg-slate-50">
+        <button type="button" id="btnTabReport" onclick="switchReportTab('report')"
+          class="flex-1 py-3 px-4 text-xs sm:text-sm font-bold text-[#0f2942] border-b-2 border-rose-600 bg-white flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-bullhorn text-rose-600"></i> แจ้งเหตุ / ร้องเรียนความผิด
+        </button>
+        <button type="button" id="btnTabTrack" onclick="switchReportTab('track')"
+          class="flex-1 py-3 px-4 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 border-b-2 border-transparent flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-magnifying-glass text-blue-700"></i> ติดตามสถานะเรื่องร้องเรียน
+        </button>
+      </div>
+
+      <!-- TAB 1: ฟอร์มแจ้งเหตุ -->
+      <div id="panelReportForm" class="p-4 sm:p-6">
+        <div id="reportSuccessCard" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-xl p-5 text-center space-y-3 mb-4">
+          <div class="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl mx-auto shadow">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-emerald-950">ส่งเรื่องแจ้งเหตุ / ร้องเรียนเข้าสู่ระบบเรียบร้อยแล้ว</h2>
+          <p class="text-xs sm:text-sm text-slate-700">กรุณาบันทึกรหัสติดตามเรื่องด้านล่างนี้ไว้ เพื่อใช้ตรวจสอบความคืบหน้า</p>
+          <div class="inline-flex items-center gap-2 bg-white border-2 border-emerald-500 rounded-lg px-4 py-2.5 shadow-xs">
+            <span class="text-xs text-slate-500">รหัสติดตามเรื่อง:</span>
+            <strong id="repSuccessCode" class="font-mono text-base sm:text-lg text-emerald-900 select-all">REP-2570-001</strong>
+            <button type="button" onclick="copyReportCode()" class="text-xs bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-2 py-1 rounded font-semibold cursor-pointer">
+              <i class="fa-regular fa-copy mr-1"></i>คัดลอก
+            </button>
+          </div>
+          <div class="pt-2 flex flex-wrap justify-center gap-2">
+            <button type="button" onclick="trackCreatedReport()" class="gov-btn gov-btn-navy text-xs px-4 py-2 cursor-pointer">
+              <i class="fa-solid fa-magnifying-glass mr-1"></i> ดูสถานะเรื่องนี้
+            </button>
+            <button type="button" onclick="resetReportForm()" class="gov-btn gov-btn-gray text-xs px-4 py-2 cursor-pointer">
+              <i class="fa-solid fa-plus mr-1"></i> แจ้งเรื่องใหม่อีกครั้ง
+            </button>
+          </div>
+        </div>
+
+        <form id="electionReportForm" onsubmit="submitElectionReport(event)" class="space-y-4 text-xs sm:text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-800 mb-1">1. ประเภทการกระทำความผิด / เรื่องร้องเรียน <span class="text-red-600">*</span></label>
+              <select id="repCategory" required class="gov-select w-full font-semibold">
+                <option value="">-- เลือกประเภทการกระทำความผิด --</option>
+                <option value="หาเสียงเกินเวลา / นอกเขตที่กำหนด">หาเสียงเกินเวลา / นอกเขตที่กำหนด</option>
+                <option value="ใส่ร้ายป้ายสี / โจมตีผู้สมัครหรือพรรคอื่น">ใส่ร้ายป้ายสี / โจมตีผู้สมัครหรือพรรคอื่น</option>
+                <option value="ซื้อสิทธิขายเสียง / แจกสิ่งของจูงใจ">ซื้อสิทธิขายเสียง / แจกสิ่งของจูงใจ</option>
+                <option value="ทำลายป้ายหาเสียง / สื่อประชาสัมพันธ์">ทำลายป้ายหาเสียง / สื่อประชาสัมพันธ์</option>
+                <option value="ใช้คำพูด สื่อ หรือพฤติกรรมไม่เหมาะสมผิดระเบียบ">ใช้คำพูด สื่อ หรือพฤติกรรมไม่เหมาะสมผิดระเบียบ</option>
+                <option value="แอบอ้างหรือทุจริตการใช้สิทธิ์เลือกตั้ง">แอบอ้างหรือทุจริตการใช้สิทธิ์เลือกตั้ง</option>
+                <option value="เจ้าหน้าที่หรือกรรมการไม่เป็นกลาง">เจ้าหน้าที่หรือกรรมการไม่เป็นกลาง</option>
+                <option value="อื่นๆ">อื่นๆ (ระบุในรายละเอียด)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-800 mb-1">2. พรรค / คณะสี / ผู้ถูกร้องเรียน <span class="text-red-600">*</span></label>
+              <select id="repTargetSelect" onchange="toggleCustomTargetInput()" required class="gov-select w-full">
+                <option value="">-- กำลังโหลดรายชื่อพรรคและคณะสี... --</option>
+              </select>
+              <input type="text" id="repTargetCustom" class="gov-input w-full mt-2 hidden" placeholder="ระบุชื่อพรรค คณะสี หรือชื่อบุคคลที่ต้องการร้องเรียน...">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-800 mb-1">3. วัน-เวลา ที่พบเหตุการณ์</label>
+              <input type="text" id="repIncidentDate" class="gov-input w-full" placeholder="เช่น 4 ธ.ค. 2569 เวลา 12:30 น.">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-800 mb-1">4. สถานที่เกิดเหตุ / ช่องทางที่พบ</label>
+              <input type="text" id="repIncidentLocation" class="gov-input w-full" placeholder="เช่น โรงอาหาร / หน้าอาคาร 2 / IG Story / กลุ่มไลน์">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-800 mb-1">5. รายละเอียดเหตุการณ์ / พฤติการณ์ที่พบ <span class="text-red-600">*</span></label>
+            <textarea id="repDescription" rows="4" required class="gov-input w-full" placeholder="อธิบายเหตุการณ์ที่พบเห็น บุคคลที่เกี่ยวข้อง และลักษณะการกระทำความผิดให้ชัดเจน..."></textarea>
+          </div>
+
+          <!-- แนบหลักฐาน -->
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
+            <div>
+              <label class="block font-bold text-slate-800 mb-1">
+                <i class="fa-solid fa-camera text-blue-700 mr-1"></i>6. แนบหลักฐานภาพถ่าย / ภาพหน้าจอ (สูงสุด 3 รูป — ไม่บังคับ)
+              </label>
+              <input type="file" id="repEvidenceFiles" accept="image/*" multiple onchange="handleEvidenceFilesChange(this)"
+                class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-800 hover:file:bg-blue-100 cursor-pointer">
+              <div id="repEvidencePreview" class="flex flex-wrap gap-2.5 mt-2"></div>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1 text-xs">ลิงก์หลักฐานเพิ่มเติม (เช่น Google Drive / คลิปวิดีโอ / โพสต์ — ถ้ามี)</label>
+              <input type="url" id="repEvidenceLink" class="gov-input w-full bg-white text-xs" placeholder="https://...">
+            </div>
+          </div>
+
+          <!-- ข้อมูลผู้แจ้ง -->
+          <div class="bg-amber-50/60 border border-amber-200 rounded-lg p-3.5 space-y-3">
+            <label class="flex items-center gap-2 cursor-pointer font-bold text-amber-950">
+              <input type="checkbox" id="repAnonymousChk" onchange="toggleAnonymousReporter()" class="rounded text-amber-700">
+              <span>แจ้งเหตุแบบไม่เปิดเผยตัวตน (ไม่ระบุชื่อ-นามสกุลผู้แจ้ง)</span>
+            </label>
+            <div id="repReporterFields" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ - นามสกุลผู้แจ้ง</label>
+                <input type="text" id="repReporterName" class="gov-input w-full bg-white" placeholder="ชื่อ-นามสกุล (เก็บเป็นความลับ)">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ชั้น / ห้อง</label>
+                <input type="text" id="repReporterClass" class="gov-input w-full bg-white" placeholder="เช่น ม.4/1">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">เบอร์โทร / ช่องทางติดต่อกลับ</label>
+                <input type="text" id="repReporterPhone" class="gov-input w-full bg-white" placeholder="เผื่อ กกต. สอบถามข้อมูลเพิ่ม">
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+            <span class="text-[11px] text-slate-500">* กรุณาแจ้งข้อมูลตามความเป็นจริง เพื่อความบริสุทธิ์ยุติธรรมในการเลือกตั้ง</span>
+            <button type="submit" id="btnSubmitReport" class="gov-btn bg-rose-600 hover:bg-rose-700 text-white font-bold px-6 py-2.5 shadow cursor-pointer">
+              <i class="fa-solid fa-paper-plane mr-1.5"></i> ส่งเรื่องแจ้งเหตุ / ร้องเรียน
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 2: ติดตามสถานะ -->
+      <div id="panelTrackReport" class="p-4 sm:p-6 hidden space-y-4 text-xs sm:text-sm">
+        <form onsubmit="lookupReportStatus(event)" class="flex flex-col sm:flex-row gap-2.5">
+          <input type="text" id="trackCodeInput" required class="gov-input flex-grow font-mono uppercase" placeholder="กรอกรหัสติดตามเรื่อง เช่น REP-2570-001-XXXX">
+          <button type="submit" id="btnTrackReport" class="gov-btn gov-btn-navy px-5 py-2.5 font-bold cursor-pointer whitespace-nowrap">
+            <i class="fa-solid fa-magnifying-glass mr-1.5"></i> ตรวจสอบสถานะ
+          </button>
+        </form>
+        <div id="trackResultBox" class="hidden"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="bg-slate-800 text-slate-400 text-xs py-4 border-t border-slate-700 text-center mt-auto">
+    <span data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</span> • ระบบแจ้งเหตุและร้องเรียนการเลือกตั้ง ประจำปีการศึกษา <span data-cfg="academicYear">2570</span>
+  </footer>
+
+  <script src="js/data.js?v=257207"></script>
+  <script src="js/app.js?v=257207"></script>
+  <script>
+    let uploadedEvidenceUrls = [];
+    let lastCreatedCode = '';
+
+    function switchReportTab(tab) {
+      const pForm = document.getElementById('panelReportForm');
+      const pTrack = document.getElementById('panelTrackReport');
+      const bForm = document.getElementById('btnTabReport');
+      const bTrack = document.getElementById('btnTabTrack');
+      if (tab === 'track') {
+        pForm.classList.add('hidden');
+        pTrack.classList.remove('hidden');
+        bTrack.className = 'flex-1 py-3 px-4 text-xs sm:text-sm font-bold text-[#0f2942] border-b-2 border-blue-700 bg-white flex items-center justify-center gap-2 cursor-pointer';
+        bForm.className = 'flex-1 py-3 px-4 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 border-b-2 border-transparent flex items-center justify-center gap-2 cursor-pointer';
+      } else {
+        pTrack.classList.add('hidden');
+        pForm.classList.remove('hidden');
+        bForm.className = 'flex-1 py-3 px-4 text-xs sm:text-sm font-bold text-[#0f2942] border-b-2 border-rose-600 bg-white flex items-center justify-center gap-2 cursor-pointer';
+        bTrack.className = 'flex-1 py-3 px-4 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 border-b-2 border-transparent flex items-center justify-center gap-2 cursor-pointer';
+      }
+    }
+
+    function toggleCustomTargetInput() {
+      const sel = document.getElementById('repTargetSelect');
+      const custom = document.getElementById('repTargetCustom');
+      if (!sel || !custom) return;
+      if (sel.value === '__OTHER__') {
+        custom.classList.remove('hidden');
+        custom.required = true;
+      } else {
+        custom.classList.add('hidden');
+        custom.required = false;
+      }
+    }
+
+    function toggleAnonymousReporter() {
+      const chk = document.getElementById('repAnonymousChk');
+      const fields = document.getElementById('repReporterFields');
+      if (!chk || !fields) return;
+      if (chk.checked) {
+        fields.classList.add('opacity-40', 'pointer-events-none');
+      } else {
+        fields.classList.remove('opacity-40', 'pointer-events-none');
+      }
+    }
+
+    async function populateTargetOptions() {
+      const sel = document.getElementById('repTargetSelect');
+      if (!sel) return;
+      try {
+        if (typeof WDSDB !== 'undefined' && typeof WDSDB.syncApplicationsFromCloud === 'function') {
+          await WDSDB.syncApplicationsFromCloud();
+        }
+      } catch (e) {}
+
+      const councils = (typeof WDSDB !== 'undefined' && WDSDB.getCouncilList) ? WDSDB.getCouncilList() : [];
+      const colors = (typeof WDSDB !== 'undefined' && WDSDB.getColorList) ? WDSDB.getColorList() : [];
+
+      let optsHtml = '<option value="">-- เลือกพรรค / คณะสี / ผู้ถูกร้องเรียน --</option>';
+      if (councils.length > 0) {
+        optsHtml += '<optgroup label="ผู้สมัครสภานักเรียน">';
+        councils.forEach(c => {
+          const label = `สภานักเรียน: พรรค ${c.partyName || '-'}${c.candidateNumber ? ' (เบอร์ ' + c.candidateNumber + ')' : ''}`;
+          optsHtml += `<option value="${escapeHTML(label)}">${escapeHTML(label)}</option>`;
+        });
+        optsHtml += '</optgroup>';
+      }
+      if (colors.length > 0) {
+        optsHtml += '<optgroup label="ผู้สมัครประธานคณะสี">';
+        colors.forEach(k => {
+          const label = `${k.colorName || 'คณะสี'}: ${k.partyName || '-'} (${k.leader?.fullname || '-'})`;
+          optsHtml += `<option value="${escapeHTML(label)}">${escapeHTML(label)}</option>`;
+        });
+        optsHtml += '</optgroup>';
+      }
+      optsHtml += '<option value="ไม่ทราบผู้กระทำผิด / ทั่วไป">ไม่ทราบผู้กระทำผิด / แจ้งเหตุทั่วไป</option>';
+      optsHtml += '<option value="__OTHER__">อื่นๆ (ระบุชื่อพรรค / บุคคลเอง)</option>';
+      sel.innerHTML = optsHtml;
+    }
+
+    function compressEvidenceFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxSide = 1280;
+            let w = img.width, h = img.height;
+            if (Math.max(w, h) > maxSide) {
+              const s = maxSide / Math.max(w, h);
+              w = Math.round(w * s);
+              h = Math.round(h * s);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = () => resolve(String(ev.target.result || ''));
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleEvidenceFilesChange(input) {
+      const files = Array.from(input?.files || []).slice(0, 3);
+      const previewBox = document.getElementById('repEvidencePreview');
+      uploadedEvidenceUrls = [];
+      if (!previewBox) return;
+      if (files.length === 0) {
+        previewBox.innerHTML = '';
+        return;
+      }
+
+      previewBox.innerHTML = '<div class="text-xs text-blue-700"><i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังอัปโหลดรูปหลักฐาน...</div>';
+      const urls = [];
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const dataUrl = await compressEvidenceFile(files[i]);
+          const res = await fetch('/api/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dataUrl, folder: 'evidence', fileName: `evidence-${i + 1}.jpg` })
+          });
+          const j = await res.json().catch(() => ({}));
+          if (res.ok && j.ok && j.url) {
+            urls.push(j.url);
+          } else {
+            urls.push(dataUrl);
+          }
+        } catch (err) {
+          console.warn('Evidence upload error:', err);
+        }
+      }
+      uploadedEvidenceUrls = urls.filter(Boolean);
+      previewBox.innerHTML = uploadedEvidenceUrls.map((u, idx) => `
+        <div class="relative w-20 h-20 rounded-lg border border-slate-300 overflow-hidden bg-white shadow-xs">
+          <img src="${escapeHTML(u)}" class="w-full h-full object-cover" alt="หลักฐาน ${idx + 1}">
+        </div>
+      `).join('');
+    }
+
+    async function submitElectionReport(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitReport');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> กำลังส่งเรื่องร้องเรียน...';
+
+      try {
+        const targetSel = document.getElementById('repTargetSelect').value;
+        const targetParty = targetSel === '__OTHER__'
+          ? document.getElementById('repTargetCustom').value.trim()
+          : targetSel;
+        const isAnonymous = document.getElementById('repAnonymousChk').checked;
+        const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+
+        const payload = {
+          action: 'submitReport',
+          report: {
+            academicYear: cfg.academicYear || '2570',
+            category: document.getElementById('repCategory').value,
+            targetParty,
+            incidentDate: document.getElementById('repIncidentDate').value.trim(),
+            incidentLocation: document.getElementById('repIncidentLocation').value.trim(),
+            description: document.getElementById('repDescription').value.trim(),
+            evidenceLink: document.getElementById('repEvidenceLink').value.trim(),
+            evidenceImages: uploadedEvidenceUrls,
+            isAnonymous,
+            reporterName: isAnonymous ? 'ไม่ประสงค์ออกนาม' : document.getElementById('repReporterName').value.trim(),
+            reporterClass: isAnonymous ? '-' : document.getElementById('repReporterClass').value.trim(),
+            reporterPhone: isAnonymous ? '' : document.getElementById('repReporterPhone').value.trim()
+          }
+        };
+
+        const res = await fetch('/api/storage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok || !j.report) {
+          alert('ส่งเรื่องไม่สำเร็จ: ' + (j.error || 'กรุณาลองใหม่อีกครั้ง'));
+          return;
+        }
+
+        lastCreatedCode = j.report.id;
+        document.getElementById('repSuccessCode').textContent = lastCreatedCode;
+        document.getElementById('electionReportForm').classList.add('hidden');
+        document.getElementById('reportSuccessCard').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    function copyReportCode() {
+      if (!lastCreatedCode) return;
+      navigator.clipboard?.writeText(lastCreatedCode).then(() => {
+        alert('คัดลอกรหัสติดตามเรื่อง ' + lastCreatedCode + ' เรียบร้อยแล้ว');
+      }).catch(() => {});
+    }
+
+    function trackCreatedReport() {
+      switchReportTab('track');
+      document.getElementById('trackCodeInput').value = lastCreatedCode;
+      lookupReportStatus(new Event('submit'));
+    }
+
+    function resetReportForm() {
+      document.getElementById('electionReportForm').reset();
+      uploadedEvidenceUrls = [];
+      document.getElementById('repEvidencePreview').innerHTML = '';
+      toggleCustomTargetInput();
+      toggleAnonymousReporter();
+      document.getElementById('reportSuccessCard').classList.add('hidden');
+      document.getElementById('electionReportForm').classList.remove('hidden');
+    }
+
+    async function lookupReportStatus(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const code = document.getElementById('trackCodeInput').value.trim().toUpperCase();
+      const box = document.getElementById('trackResultBox');
+      if (!code || !box) return;
+
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="p-4 text-center text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i> กำลังค้นหาข้อมูล...</div>';
+
+      try {
+        const res = await fetch(`/api/storage?type=report_track&code=${encodeURIComponent(code)}`, { cache: 'no-store' });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok || !j.report) {
+          box.innerHTML = `<div class="p-4 bg-rose-50 border border-rose-200 rounded-lg text-rose-800 text-center font-semibold"><i class="fa-solid fa-circle-exclamation mr-1.5"></i> ${escapeHTML(j.error || 'ไม่พบข้อมูลรหัสติดตามเรื่องนี้')}</div>`;
+          return;
+        }
+        const r = j.report;
+        const statusMap = {
+          pending: { label: 'รอรับเรื่อง / รอตรวจสอบ', cls: 'bg-amber-100 text-amber-900 border-amber-300' },
+          investigating: { label: 'กำลังตรวจสอบข้อเท็จจริง', cls: 'bg-blue-100 text-blue-900 border-blue-300' },
+          resolved: { label: 'ดำเนินการเรียบร้อยแล้ว', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+          dismissed: { label: 'ยุติเรื่อง / ไม่พบมูลความผิด', cls: 'bg-slate-200 text-slate-700 border-slate-300' }
+        };
+        const st = statusMap[r.status] || statusMap.pending;
+        box.innerHTML = `
+          <div class="border border-slate-300 rounded-xl p-4 bg-slate-50 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+              <div class="font-mono font-bold text-slate-800">รหัสเรื่อง: ${escapeHTML(r.id)}</div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold border ${st.cls}">${st.label}</span>
+            </div>
+            <div><strong>ประเภทความผิด:</strong> ${escapeHTML(r.category)}</div>
+            <div><strong>ผู้ถูกร้องเรียน:</strong> ${escapeHTML(r.targetParty)}</div>
+            <div><strong>วันที่แจ้งเรื่อง:</strong> ${escapeHTML(r.submittedAt)}</div>
+            ${r.reviewedAt ? `<div><strong>อัปเดตล่าสุด:</strong> ${escapeHTML(r.reviewedAt)}</div>` : ''}
+            ${r.adminNotes ? `<div class="p-3 bg-white border border-slate-200 rounded-lg"><strong>บันทึก / ผลการพิจารณาจาก กกต.โรงเรียน:</strong><div class="mt-1 text-slate-700">${escapeHTML(r.adminNotes)}</div></div>` : '<div class="text-xs text-slate-500 italic">ยังไม่มีบันทึกผลการพิจารณาเพิ่มเติม</div>'}
+          </div>
+        `;
+      } catch (err) {
+        box.innerHTML = `<div class="p-4 bg-rose-50 border border-rose-200 rounded-lg text-rose-800 text-center">เกิดข้อผิดพลาด: ${escapeHTML(err.message || err)}</div>`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof applySiteConfig === 'function') applySiteConfig();
+      populateTargetOptions();
+    });
+  </script>
+</body>
+</html>

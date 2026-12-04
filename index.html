@@ -531,7 +531,7 @@
           <div class="text-[11px] sm:text-xs md:text-sm lg:text-[14.5px] text-slate-600">
             * ก่อนกรอกใบสมัคร กรุณาอ่านระเบียบคุณสมบัติ และเตรียมเอกสารยินยอมจากผู้ปกครอง
           </div>
-          <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5">
             <button onclick="setActiveTab('rules')"
               class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-full px-3.5 sm:px-4 md:px-5 py-2 sm:py-2.5 text-[11px] sm:text-xs md:text-sm lg:text-base font-semibold flex items-center justify-center shadow-sm transition">
               <i class="fa-regular fa-file-lines mr-1 sm:mr-1.5 text-slate-600"></i> อ่านระเบียบการ
@@ -540,8 +540,12 @@
               class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-full px-3.5 sm:px-4 md:px-5 py-2 sm:py-2.5 text-[11px] sm:text-xs md:text-sm lg:text-base font-bold flex items-center justify-center shadow-sm transition">
               <i class="fa-solid fa-book-open mr-1 sm:mr-1.5 text-amber-800"></i> คู่มือการใช้งานระบบ
             </a>
+            <a href="report.html"
+              class="bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 rounded-full px-3.5 sm:px-4 md:px-5 py-2 sm:py-2.5 text-[11px] sm:text-xs md:text-sm lg:text-base font-bold flex items-center justify-center shadow-sm transition">
+              <i class="fa-solid fa-triangle-exclamation mr-1 sm:mr-1.5 text-rose-600"></i> แจ้งเหตุ / ร้องเรียน
+            </a>
             <button onclick="setActiveTab('apply')"
-              class="col-span-2 sm:col-span-1 bg-[#0e4838] hover:bg-[#093529] text-white rounded-full px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs md:text-sm lg:text-base font-semibold flex items-center justify-center shadow-sm transition">
+              class="bg-[#0e4838] hover:bg-[#093529] text-white rounded-full px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs md:text-sm lg:text-base font-semibold flex items-center justify-center shadow-sm transition">
               <i class="fa-solid fa-paper-plane mr-1.5 text-xs sm:text-sm"></i> ไปที่หน้ากรอกใบสมัคร
             </button>
           </div>

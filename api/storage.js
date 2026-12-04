@@ -6,7 +6,8 @@ import {
   ensureApplicationPhotosInBlob,
   mergeItemPreservingPhotos,
   normalizeConfigMediaInBlob,
-  normalizePersonPhotoObject
+  normalizePersonPhotoObject,
+  normalizeReportEvidenceInBlob
 } from '../lib/blobStore.js';
 
 const NO_STORE_HEADERS = {
@@ -28,6 +29,34 @@ export async function GET(request) {
       metric('storage.read', 1, { type: 'all', outcome: 'success' });
       return Response.json(
         { ok: true, config, council: council || [], color: color || [] },
+        { headers: NO_STORE_HEADERS }
+      );
+    }
+
+    if (type === 'report_track') {
+      const code = String(searchParams.get('code') || '').trim().toUpperCase();
+      if (!code) {
+        return Response.json({ ok: false, error: 'กรุณาระบุรหัสติดตามเรื่อง' }, { status: 400, headers: NO_STORE_HEADERS });
+      }
+      const list = (await readJsonState('reports')) || [];
+      const found = (Array.isArray(list) ? list : []).find(r => r && String(r.id || '').toUpperCase() === code);
+      if (!found) {
+        return Response.json({ ok: false, error: 'ไม่พบข้อมูลเรื่องร้องเรียนตามรหัสที่ระบุ' }, { status: 404, headers: NO_STORE_HEADERS });
+      }
+      return Response.json(
+        {
+          ok: true,
+          report: {
+            id: found.id,
+            category: found.category || '',
+            targetParty: found.targetParty || '',
+            incidentDate: found.incidentDate || '',
+            status: found.status || 'pending',
+            adminNotes: found.adminNotes || '',
+            submittedAt: found.submittedAt || '',
+            reviewedAt: found.reviewedAt || ''
+          }
+        },
         { headers: NO_STORE_HEADERS }
       );
     }
@@ -212,6 +241,84 @@ export async function POST(request) {
       const { cleanupPromise } = await writeJsonState(type, arr);
       waitUntil(cleanupPromise);
       metric('storage.mutation', 1, { action: 'deleteApplication', type, outcome: 'success' });
+
+      return Response.json({ ok: true, count: arr.length }, { headers: NO_STORE_HEADERS });
+    }
+
+    if (action === 'submitReport') {
+      const rawReport = body?.report;
+      if (!rawReport || typeof rawReport !== 'object' || !String(rawReport.description || '').trim()) {
+        return Response.json({ ok: false, error: 'กรุณากรอกรายละเอียดเหตุการณ์ / การกระทำความผิด' }, { status: 400 });
+      }
+      const currentList = (await readJsonState('reports')) || [];
+      const arr = Array.isArray(currentList) ? [...currentList] : [];
+      const year = String(rawReport.academicYear || '2570').trim() || '2570';
+      const seq = String(arr.length + 1).padStart(3, '0');
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const id = String(rawReport.id || `REP-${year}-${seq}-${rand}`).trim().toUpperCase();
+
+      const cleanReport = await normalizeReportEvidenceInBlob({
+        id,
+        category: String(rawReport.category || 'อื่นๆ').trim(),
+        targetParty: String(rawReport.targetParty || 'ไม่ระบุ').trim(),
+        incidentDate: String(rawReport.incidentDate || '').trim(),
+        incidentLocation: String(rawReport.incidentLocation || '').trim(),
+        description: String(rawReport.description || '').trim(),
+        evidenceLink: String(rawReport.evidenceLink || '').trim(),
+        evidenceImages: Array.isArray(rawReport.evidenceImages) ? rawReport.evidenceImages : [],
+        isAnonymous: Boolean(rawReport.isAnonymous),
+        reporterName: rawReport.isAnonymous ? 'ไม่ประสงค์ออกนาม' : String(rawReport.reporterName || 'ไม่ระบุ').trim(),
+        reporterClass: rawReport.isAnonymous ? '-' : String(rawReport.reporterClass || '').trim(),
+        reporterPhone: rawReport.isAnonymous ? '' : String(rawReport.reporterPhone || '').trim(),
+        status: 'pending',
+        adminNotes: '',
+        submittedAt: new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' น.',
+        _createdTimestamp: Date.now()
+      });
+
+      arr.unshift(cleanReport);
+      const { cleanupPromise } = await writeJsonState('reports', arr);
+      waitUntil(cleanupPromise);
+      metric('storage.mutation', 1, { action: 'submitReport', type: 'reports', outcome: 'success' });
+
+      return Response.json({ ok: true, report: cleanReport, count: arr.length }, { headers: NO_STORE_HEADERS });
+    }
+
+    if (action === 'updateReportStatus') {
+      const id = String(body?.id || '').trim();
+      if (!id) {
+        return Response.json({ ok: false, error: 'Missing report id' }, { status: 400 });
+      }
+      const currentList = (await readJsonState('reports')) || [];
+      const arr = Array.isArray(currentList) ? [...currentList] : [];
+      const idx = arr.findIndex(r => r && r.id === id);
+      if (idx === -1) {
+        return Response.json({ ok: false, error: 'ไม่พบเรื่องร้องเรียนที่ระบุ' }, { status: 404 });
+      }
+      const updated = {
+        ...arr[idx],
+        status: body.status || arr[idx].status || 'pending',
+        adminNotes: body.adminNotes !== undefined ? String(body.adminNotes).trim() : (arr[idx].adminNotes || ''),
+        reviewedAt: new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' น.'
+      };
+      arr[idx] = updated;
+      const { cleanupPromise } = await writeJsonState('reports', arr);
+      waitUntil(cleanupPromise);
+      metric('storage.mutation', 1, { action: 'updateReportStatus', type: 'reports', outcome: 'success' });
+
+      return Response.json({ ok: true, report: updated }, { headers: NO_STORE_HEADERS });
+    }
+
+    if (action === 'deleteReport') {
+      const id = String(body?.id || '').trim();
+      if (!id) {
+        return Response.json({ ok: false, error: 'Missing report id' }, { status: 400 });
+      }
+      const currentList = (await readJsonState('reports')) || [];
+      const arr = (Array.isArray(currentList) ? currentList : []).filter(r => r && r.id !== id);
+      const { cleanupPromise } = await writeJsonState('reports', arr);
+      waitUntil(cleanupPromise);
+      metric('storage.mutation', 1, { action: 'deleteReport', type: 'reports', outcome: 'success' });
 
       return Response.json({ ok: true, count: arr.length }, { headers: NO_STORE_HEADERS });
     }

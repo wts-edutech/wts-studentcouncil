@@ -1,7 +1,7 @@
 import { metric } from '@vercel/functions';
 import { uploadDataUrlToBlob } from '../lib/blobStore.js';
 
-const ALLOWED_FOLDERS = new Set(['photos', 'pr', 'docs', 'config-media', 'banners', 'logos', 'qr']);
+const ALLOWED_FOLDERS = new Set(['photos', 'pr', 'docs', 'config-media', 'banners', 'logos', 'qr', 'evidence']);
 
 export async function POST(request) {
   const startedAt = performance.now();

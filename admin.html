@@ -615,6 +615,13 @@
               <i class="fa-solid fa-flag mr-1.5 text-amber-700"></i> <span class="sm:hidden">4. คณะสี (5 สี)</span><span
                 class="hidden sm:inline">4. ทะเบียนผู้สมัครประธานคณะสี</span>
             </button>
+            <button onclick="switchTab('reports')" id="tabReportsBtn"
+              class="gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5">
+              <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+              <span class="sm:hidden">6. ร้องเรียน</span>
+              <span class="hidden sm:inline">6. แจ้งเหตุ / ร้องเรียน</span>
+              <span id="adminReportsPendingBadge" class="hidden bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+            </button>
           </div>
 
           <div class="pb-1.5 hidden flex flex-wrap items-center gap-2" id="toolbarExportGroup">
@@ -2586,6 +2593,50 @@
 
         </div>
 
+        <!-- VIEW 6: ศูนย์รับแจ้งเหตุ / ร้องเรียนการกระทำความผิด -->
+        <div id="viewReports" class="hidden">
+          <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-800"><i class="fa-solid fa-shield-halved text-rose-600 mr-1"></i>รายการแจ้งเหตุ / ร้องเรียนการกระทำความผิด</span>
+              <select id="adminReportStatusFilter" onchange="renderAdminReportsTable()" class="gov-select">
+                <option value="all">ทุกสถานะ</option>
+                <option value="pending">รอรับเรื่อง / รอตรวจสอบ</option>
+                <option value="investigating">กำลังตรวจสอบข้อเท็จจริง</option>
+                <option value="resolved">ดำเนินการเรียบร้อยแล้ว</option>
+                <option value="dismissed">ยุติเรื่อง / ไม่พบมูลความผิด</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="loadAdminReports(true)" class="gov-btn gov-btn-navy text-xs cursor-pointer">
+                <i class="fa-solid fa-rotate mr-1"></i> ดึงข้อมูลร้องเรียนล่าสุด
+              </button>
+              <a href="report.html" target="_blank" class="gov-btn bg-rose-600 hover:bg-rose-700 text-white text-xs">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> เปิดหน้าแจ้งเหตุ (หน้าบ้าน)
+              </a>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="gov-sys-table text-xs w-full">
+              <thead>
+                <tr>
+                  <th class="w-10 text-center">ที่</th>
+                  <th class="w-32 text-center">รหัสเรื่อง</th>
+                  <th>ประเภทความผิด</th>
+                  <th>ผู้ถูกร้องเรียน</th>
+                  <th>วัน-เวลา / สถานที่</th>
+                  <th>ผู้แจ้ง</th>
+                  <th class="w-28 text-center">สถานะ</th>
+                  <th class="w-32 text-center">วันที่แจ้ง</th>
+                  <th class="w-28 text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="adminReportsTableBody">
+                <tr><td colspan="9" class="p-6 text-center text-slate-500">กำลังโหลดข้อมูล...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
       </div>
 
     </main>
@@ -3038,10 +3089,12 @@
       const sBtn = document.getElementById('tabSettingsBtn');
       const aBtn = document.getElementById('tabApplyBtn');
       const pBtn = document.getElementById('tabPositionsBtn');
+      const rBtn = document.getElementById('tabReportsBtn');
       const viewReg = document.getElementById('viewRegistries');
       const viewSet = document.getElementById('viewSettings');
       const viewApply = document.getElementById('viewApplyManager');
       const viewPos = document.getElementById('viewPositions');
+      const viewRep = document.getElementById('viewReports');
       const exportGrp = document.getElementById('toolbarExportGroup');
 
       if (cBtn) cBtn.className = 'gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap';
@@ -3049,6 +3102,7 @@
       if (sBtn) sBtn.className = 'gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap';
       if (aBtn) aBtn.className = 'gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap';
       if (pBtn) pBtn.className = 'gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap';
+      if (rBtn) rBtn.className = 'gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5';
 
       updateStatsDashboard();
 
@@ -3062,6 +3116,8 @@
           colorFilterBar.style.display = 'none';
         }
       }
+
+      if (viewRep) viewRep.classList.add('hidden');
 
       if (tab === 'settings') {
         if (sBtn) sBtn.className = 'gov-tab-active px-3 sm:px-4 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap';
@@ -3091,6 +3147,15 @@
         if (!positionsEditorDirty) {
           loadPositionsIntoForm();
         }
+      } else if (tab === 'reports') {
+        if (rBtn) rBtn.className = 'gov-tab-active px-3 sm:px-4 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap flex items-center gap-1.5';
+        if (viewReg) viewReg.classList.add('hidden');
+        if (viewSet) viewSet.classList.add('hidden');
+        if (viewApply) viewApply.classList.add('hidden');
+        if (viewPos) viewPos.classList.add('hidden');
+        if (viewRep) viewRep.classList.remove('hidden');
+        if (exportGrp) exportGrp.classList.add('hidden');
+        loadAdminReports(false);
       } else if (tab === 'council') {
         if (cBtn) cBtn.className = 'gov-tab-active px-3 sm:px-4 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap';
         if (viewReg) viewReg.classList.remove('hidden');
@@ -8851,7 +8916,7 @@
             }
           }
         };
-        await Promise.all([runAppSync(), runCfgSync()]);
+        await Promise.all([runAppSync(), runCfgSync(), loadAdminReports(false)]);
       }
 
       // ตรวจสอบและซิงค์ใบสมัครจากคลาวด์อัตโนมัติทุก 60 วินาที (หยุดชั่วคราวเมื่อไม่ได้เปิดแท็บนี้)
@@ -8865,6 +8930,187 @@
         }
       }, 60000);
     });
+
+    // ===== ระบบจัดการแจ้งเหตุ / ร้องเรียนการกระทำความผิด =====
+    let adminReportsList = [];
+
+    async function loadAdminReports(showToastMsg = false) {
+      try {
+        const res = await fetch(`/api/storage?type=reports&_cb=${Date.now()}`, { cache: 'no-store' });
+        const j = await res.json().catch(() => ({}));
+        if (res.ok && j.ok && Array.isArray(j.data)) {
+          adminReportsList = j.data;
+          updateAdminReportsBadge();
+          if (activeTab === 'reports') renderAdminReportsTable();
+          if (showToastMsg) showToast(`ดึงข้อมูลแจ้งเหตุ/ร้องเรียนล่าสุดแล้ว (${adminReportsList.length} เรื่อง)`, 'success');
+        }
+      } catch (e) {
+        console.warn('loadAdminReports error:', e);
+        if (showToastMsg) showToast('ไม่สามารถดึงข้อมูลร้องเรียนได้', 'error');
+      }
+    }
+
+    function updateAdminReportsBadge() {
+      const badge = document.getElementById('adminReportsPendingBadge');
+      if (!badge) return;
+      const pendingCnt = adminReportsList.filter(r => r && (r.status === 'pending' || r.status === 'investigating')).length;
+      if (pendingCnt > 0) {
+        badge.textContent = pendingCnt;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderAdminReportsTable() {
+      const tbody = document.getElementById('adminReportsTableBody');
+      if (!tbody) return;
+      const filter = document.getElementById('adminReportStatusFilter')?.value || 'all';
+      const list = filter === 'all' ? adminReportsList : adminReportsList.filter(r => r && r.status === filter);
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-500">ยังไม่มีรายการแจ้งเหตุ / ร้องเรียนในหมวดนี้</td></tr>';
+        return;
+      }
+
+      const statusBadgeMap = {
+        pending: '<span class="badge-pending">รอรับเรื่อง</span>',
+        investigating: '<span class="bg-blue-100 text-blue-900 border border-blue-300 px-2 py-0.5 rounded-full text-[11px] font-bold">กำลังตรวจสอบ</span>',
+        resolved: '<span class="badge-approved">ดำเนินการแล้ว</span>',
+        dismissed: '<span class="bg-slate-200 text-slate-700 border border-slate-300 px-2 py-0.5 rounded-full text-[11px] font-bold">ยุติเรื่อง</span>'
+      };
+
+      tbody.innerHTML = list.map((r, idx) => `
+        <tr>
+          <td class="text-center font-bold">${idx + 1}</td>
+          <td class="text-center font-mono font-bold text-slate-700">${escapeHTML(r.id)}</td>
+          <td class="font-semibold text-rose-800">${escapeHTML(r.category)}</td>
+          <td>${escapeHTML(r.targetParty)}</td>
+          <td class="text-[11px] text-slate-600">${escapeHTML([r.incidentDate, r.incidentLocation].filter(Boolean).join(' • ') || '-')}</td>
+          <td class="text-[11px]">${r.isAnonymous ? '<span class="text-slate-500 italic">ไม่ประสงค์ออกนาม</span>' : `${escapeHTML(r.reporterName)}${r.reporterClass ? ' (' + escapeHTML(r.reporterClass) + ')' : ''}`}</td>
+          <td class="text-center">${statusBadgeMap[r.status] || statusBadgeMap.pending}</td>
+          <td class="text-center text-[11px] text-slate-500">${escapeHTML(r.submittedAt || '-')}</td>
+          <td class="text-center space-x-1">
+            <button type="button" onclick="openReportDetailModal('${escapeHTML(r.id)}')" class="gov-btn gov-btn-navy text-[11px] cursor-pointer">ดู / จัดการ</button>
+            <button type="button" onclick="deleteAdminReport('${escapeHTML(r.id)}')" class="text-red-700 hover:text-red-900 px-1 cursor-pointer" title="ลบเรื่องนี้"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openReportDetailModal(id) {
+      const r = adminReportsList.find(x => x && x.id === id);
+      if (!r) return;
+      const modal = document.getElementById('reviewModal');
+      const content = document.getElementById('reviewModalContent');
+      if (!modal || !content) return;
+
+      const evImgsHtml = Array.isArray(r.evidenceImages) && r.evidenceImages.length > 0
+        ? `<div class="flex flex-wrap gap-2 mt-1">${r.evidenceImages.map((u, i) => `
+            <div onclick="showPhotoPreview('${escapeHTML(u)}', 'หลักฐานเรื่อง ${escapeHTML(r.id)} (${i + 1})')" class="w-24 h-24 border border-slate-300 rounded overflow-hidden cursor-pointer hover:border-blue-600 shadow-xs">
+              <img src="${escapeHTML(u)}" class="w-full h-full object-cover" alt="หลักฐาน ${i + 1}">
+            </div>`).join('')}</div>`
+        : '<span class="text-slate-400 italic">ไม่มีภาพหลักฐานแนบ</span>';
+
+      content.innerHTML = `
+        <form onsubmit="saveAdminReportUpdate(event, '${escapeHTML(r.id)}')" class="space-y-4">
+          <div class="bg-rose-50/70 border border-rose-200 rounded-lg p-3.5 space-y-1.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rose-200 pb-2">
+              <span class="font-mono font-bold text-rose-950 text-sm">รหัสเรื่อง: ${escapeHTML(r.id)}</span>
+              <span class="text-slate-600">แจ้งเมื่อ: ${escapeHTML(r.submittedAt || '-')}</span>
+            </div>
+            <div><strong>ประเภทความผิด:</strong> <span class="text-rose-800 font-bold">${escapeHTML(r.category)}</span></div>
+            <div><strong>ผู้ถูกร้องเรียน / พรรค:</strong> ${escapeHTML(r.targetParty)}</div>
+            <div><strong>วัน-เวลา / สถานที่:</strong> ${escapeHTML([r.incidentDate, r.incidentLocation].filter(Boolean).join(' • ') || '-')}</div>
+            <div><strong>ผู้แจ้ง:</strong> ${r.isAnonymous ? 'ไม่ประสงค์ออกนาม' : `${escapeHTML(r.reporterName)} ${r.reporterClass ? '(' + escapeHTML(r.reporterClass) + ')' : ''} ${r.reporterPhone ? 'โทร. ' + escapeHTML(r.reporterPhone) : ''}`}</div>
+          </div>
+
+          <div class="border border-slate-200 rounded-lg p-3 bg-slate-50">
+            <div class="font-bold text-slate-800 mb-1">รายละเอียดเหตุการณ์:</div>
+            <div class="whitespace-pre-wrap text-slate-700 leading-relaxed">${escapeHTML(r.description)}</div>
+          </div>
+
+          <div class="border border-slate-200 rounded-lg p-3 space-y-2">
+            <div class="font-bold text-slate-800">หลักฐานประกอบ (คลิกที่รูปเพื่อขยาย):</div>
+            ${evImgsHtml}
+            ${r.evidenceLink ? `<div class="pt-1"><strong>ลิงก์เพิ่มเติม:</strong> <a href="${escapeHTML(r.evidenceLink)}" target="_blank" rel="noopener" class="text-blue-700 underline break-all">${escapeHTML(r.evidenceLink)}</a></div>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">สถานะการดำเนินการ</label>
+              <select id="adminReportModalStatus" class="gov-select w-full">
+                <option value="pending" ${r.status === 'pending' ? 'selected' : ''}>รอรับเรื่อง / รอตรวจสอบ</option>
+                <option value="investigating" ${r.status === 'investigating' ? 'selected' : ''}>กำลังตรวจสอบข้อเท็จจริง</option>
+                <option value="resolved" ${r.status === 'resolved' ? 'selected' : ''}>ดำเนินการเรียบร้อยแล้ว (ตักเตือน/ลงโทษ)</option>
+                <option value="dismissed" ${r.status === 'dismissed' ? 'selected' : ''}>ยุติเรื่อง / ไม่พบมูลความผิด</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">อัปเดตล่าสุด</label>
+              <input type="text" readonly value="${escapeHTML(r.reviewedAt || 'ยังไม่เคยอัปเดต')}" class="gov-input w-full bg-slate-100 text-slate-600">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">บันทึกผลการตรวจสอบ / ข้อสั่งการ กกต.โรงเรียน (แสดงให้ผู้ติดตามรหัสเห็นด้วย)</label>
+            <textarea id="adminReportModalNotes" rows="3" class="gov-input w-full" placeholder="ระบุผลการสอบสวนหรือการดำเนินการ...">${escapeHTML(r.adminNotes || '')}</textarea>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+            <button type="button" onclick="closeReviewModal()" class="gov-btn gov-btn-gray">ปิด</button>
+            <button type="submit" class="gov-btn gov-btn-navy font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกสถานะเรื่องร้องเรียน</button>
+          </div>
+        </form>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    async function saveAdminReportUpdate(e, id) {
+      e.preventDefault();
+      const status = document.getElementById('adminReportModalStatus').value;
+      const adminNotes = document.getElementById('adminReportModalNotes').value.trim();
+      try {
+        const res = await fetch('/api/storage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'updateReportStatus', id, status, adminNotes })
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok) {
+          showToast('บันทึกไม่สำเร็จ: ' + (j.error || 'กรุณาลองใหม่'), 'error');
+          return;
+        }
+        const idx = adminReportsList.findIndex(x => x && x.id === id);
+        if (idx !== -1 && j.report) adminReportsList[idx] = j.report;
+        updateAdminReportsBadge();
+        renderAdminReportsTable();
+        closeReviewModal();
+        showToast('✅ อัปเดตสถานะเรื่องร้องเรียนเรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteAdminReport(id) {
+      if (!confirm(`ยืนยันการลบเรื่องร้องเรียนรหัส ${id} ออกจากระบบ?`)) return;
+      try {
+        const res = await fetch('/api/storage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'deleteReport', id })
+        });
+        const j = await res.json().catch(() => ({}));
+        if (res.ok && j.ok) {
+          adminReportsList = adminReportsList.filter(x => x && x.id !== id);
+          updateAdminReportsBadge();
+          renderAdminReportsTable();
+          showToast('ลบเรื่องร้องเรียนเรียบร้อยแล้ว', 'info');
+        }
+      } catch (err) {
+        showToast('ลบไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
   </script>
 </body>
 
