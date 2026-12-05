@@ -17,8 +17,9 @@
   <style>
     .grid-nav-group {
       display: grid !important;
-      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
       width: 100% !important;
+      overflow: visible !important;
     }
 
     @media (min-width: 768px) {
@@ -27,7 +28,7 @@
         flex-direction: row !important;
         align-items: center !important;
         width: 100% !important;
-        gap: 2px !important;
+        gap: 6px !important;
       }
     }
 
@@ -254,35 +255,59 @@
     </div>
   </header>
 
-  <!-- แถบเมนูนำทางหลักแบบแท็บงานบริการ (แสดงครบ 5 ปุ่ม 100% บนทุกหน้าจอ) -->
-  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-6xl mx-auto px-1 sm:px-4">
+  <!-- แถบเมนูนำทางหลัก (หน้าแรก | ยื่นใบสมัคร ▾ | แจ้งร้องเรียน) -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm overflow-visible">
+    <div class="max-w-6xl mx-auto px-1 sm:px-4 overflow-visible">
       <div class="grid-nav-group" id="tabNavGroup">
-        <button onclick="setActiveTab('home')" id="btnTabHome" class="portal-nav-btn active">
+        <button onclick="closeApplyDropdown(); setActiveTab('home')" id="btnTabHome" class="portal-nav-btn active cursor-pointer">
           <i class="fa-solid fa-house"></i>
           <span class="nav-label-desktop">หน้าแรก</span>
           <span class="nav-label-mobile">หน้าแรก</span>
         </button>
-        <button onclick="setActiveTab('rules')" id="btnTabRules" class="portal-nav-btn">
-          <i class="fa-regular fa-file-lines"></i>
-          <span class="nav-label-desktop">ระเบียบการรับสมัคร</span>
-          <span class="nav-label-mobile">ระเบียบ</span>
-        </button>
-        <button onclick="setActiveTab('apply')" id="btnTabApply" class="portal-nav-btn">
-          <i class="fa-regular fa-pen-to-square"></i>
-          <span class="nav-label-desktop">ยื่นใบสมัครออนไลน์</span>
-          <span class="nav-label-mobile">สมัคร</span>
-        </button>
-        <button onclick="setActiveTab('status')" id="btnTabStatus" class="portal-nav-btn">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <span class="nav-label-desktop">ตรวจสอบสถานะ & พิมพ์ A4</span>
-          <span class="nav-label-mobile">สถานะ</span>
-        </button>
-        <a href="documents.html" class="portal-nav-btn">
-          <i class="fa-solid fa-download"></i>
-          <span class="nav-label-desktop">ดาวน์โหลดเอกสาร</span>
-          <span class="nav-label-mobile">เอกสาร</span>
-        </a>
+
+        <!-- ดรอปดาวน์เมนูยื่นใบสมัคร -->
+        <div class="relative w-full md:w-auto" id="applyNavDropdownWrap">
+          <button type="button" onclick="toggleApplyDropdown(event)" id="btnTabApplyMenu"
+            class="portal-nav-btn cursor-pointer" aria-expanded="false" aria-haspopup="true">
+            <i class="fa-regular fa-pen-to-square"></i>
+            <span class="nav-label-desktop">ยื่นใบสมัคร <i class="fa-solid fa-chevron-down text-[11px] ml-1 inline-block transition-transform duration-150" id="applyDropdownArrowDesktop"></i></span>
+            <span class="nav-label-mobile">ยื่นใบสมัคร ▾</span>
+          </button>
+
+          <div id="applyNavDropdownMenu"
+            class="hidden absolute left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0 top-full mt-1 w-64 sm:w-72 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-50 text-left">
+            <button type="button" onclick="closeApplyDropdown(); setActiveTab('apply')" id="btnTabApply"
+              class="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center gap-2.5 transition cursor-pointer">
+              <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                <i class="fa-regular fa-pen-to-square"></i>
+              </span>
+              <span>ยื่นใบสมัครออนไลน์</span>
+            </button>
+            <button type="button" onclick="closeApplyDropdown(); setActiveTab('rules')" id="btnTabRules"
+              class="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#16325c] flex items-center gap-2.5 transition cursor-pointer">
+              <span class="w-7 h-7 rounded-lg bg-blue-50 text-[#16325c] flex items-center justify-center shrink-0">
+                <i class="fa-regular fa-file-lines"></i>
+              </span>
+              <span>ระเบียบการรับสมัคร</span>
+            </button>
+            <button type="button" onclick="closeApplyDropdown(); setActiveTab('status')" id="btnTabStatus"
+              class="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-800 flex items-center gap-2.5 transition cursor-pointer">
+              <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </span>
+              <span>ตรวจสอบสถานะ &amp; พิมพ์ A4</span>
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <a href="documents.html"
+              class="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#16325c] flex items-center gap-2.5 transition">
+              <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-download"></i>
+              </span>
+              <span>ดาวน์โหลดเอกสาร</span>
+            </a>
+          </div>
+        </div>
+
         <a href="report.html" class="portal-nav-btn">
           <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
           <span class="nav-label-desktop">แจ้งร้องเรียน</span>
@@ -905,21 +930,63 @@
   <script src="js/data.js?v=257212"></script>
   <script src="js/app.js?v=257212"></script>
   <script>
+    function toggleApplyDropdown(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('applyNavDropdownMenu');
+      const btn = document.getElementById('btnTabApplyMenu');
+      const arrow = document.getElementById('applyDropdownArrowDesktop');
+      if (!menu) return;
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+        if (arrow) arrow.style.transform = 'rotate(180deg)';
+      } else {
+        closeApplyDropdown();
+      }
+    }
+
+    function closeApplyDropdown() {
+      const menu = document.getElementById('applyNavDropdownMenu');
+      const btn = document.getElementById('btnTabApplyMenu');
+      const arrow = document.getElementById('applyDropdownArrowDesktop');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (arrow) arrow.style.transform = '';
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('applyNavDropdownWrap');
+      if (wrap && !wrap.contains(e.target)) {
+        closeApplyDropdown();
+      }
+    });
+
     function setActiveTab(tabName) {
       const tabs = ['home', 'rules', 'apply', 'status'];
       tabs.forEach(t => {
         const content = document.getElementById('content' + t.charAt(0).toUpperCase() + t.slice(1));
         const btn = document.getElementById('btnTab' + t.charAt(0).toUpperCase() + t.slice(1));
-        if (content && btn) {
+        if (content) {
+          if (t === tabName) content.classList.remove('hidden');
+          else content.classList.add('hidden');
+        }
+        if (btn) {
           if (t === tabName) {
-            content.classList.remove('hidden');
-            btn.classList.add('active');
+            btn.classList.add('active', 'bg-emerald-50/70', 'text-[#065f46]');
           } else {
-            content.classList.add('hidden');
-            btn.classList.remove('active');
+            btn.classList.remove('active', 'bg-emerald-50/70', 'text-[#065f46]');
           }
         }
       });
+      const applyMenuBtn = document.getElementById('btnTabApplyMenu');
+      if (applyMenuBtn) {
+        if (['rules', 'apply', 'status'].includes(tabName)) {
+          applyMenuBtn.classList.add('active');
+        } else {
+          applyMenuBtn.classList.remove('active');
+        }
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
