@@ -2761,6 +2761,10 @@
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="openBehaviorLineReminderModal()"
+                class="gov-btn bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-bold text-xs cursor-pointer shadow-sm">
+                <i class="fa-brands fa-line mr-1.5 text-sm"></i> แจ้งเตือนทาง LINE
+              </button>
               <button type="button" onclick="loadBehaviorTrackingData(true)" class="gov-btn gov-btn-navy text-xs cursor-pointer">
                 <i class="fa-solid fa-rotate mr-1.5"></i> ดึงข้อมูลล่าสุด
               </button>
@@ -2797,6 +2801,140 @@
       </div>
 
     </main>
+
+    <!-- LINE Reminder Modal (สไตล์เดียวกับ Art Room — คัดลอก / แชร์เข้า LINE ทันที) -->
+    <div id="behaviorLineReminderModal" onclick="if(event.target===this) closeBehaviorLineReminderModal()"
+      class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs">
+      <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-emerald-100 overflow-hidden font-formal"
+        onclick="event.stopPropagation()">
+        <!-- Modal Header สีเขียว LINE -->
+        <div class="px-5 py-4 bg-gradient-to-r from-[#06C755] to-emerald-700 text-white flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white shrink-0 border border-white/25">
+              <i class="fa-brands fa-line text-2xl"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-base sm:text-lg font-extrabold text-white leading-tight">
+                  ระบบแจ้งเตือนทาง LINE (ติดตามคะแนนพฤติกรรม 3 ครั้ง)
+                </h3>
+                <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold border border-white/30">
+                  LINE Auto Reminder
+                </span>
+              </div>
+              <p class="text-xs text-emerald-50 truncate">
+                เลือกพรรค / รอบติดตาม / รายชื่อนักเรียน เพื่อคัดลอกหรือส่งแชร์เข้ากลุ่ม LINE ได้ทันที
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="refreshBehaviorLineModalData()"
+              class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span class="hidden sm:inline">เช็คล่าสุด</span>
+            </button>
+            <button type="button" onclick="closeBehaviorLineReminderModal()"
+              class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition cursor-pointer"
+              aria-label="ปิดหน้าต่าง">
+              <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- แถบตัวกรอง: พรรค + รอบติดตาม + กลุ่มเป้าหมาย -->
+        <div class="px-5 py-3 bg-emerald-50/70 border-b border-emerald-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs shrink-0">
+          <div>
+            <label class="block font-bold text-emerald-950 mb-1"><i class="fa-solid fa-users-rectangle mr-1 text-emerald-700"></i>เลือกพรรค / คณะสี</label>
+            <select id="lineModalPartySelect" onchange="onBehaviorLineModalFilterChange()"
+              class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl font-semibold text-slate-800 outline-none focus:border-emerald-500"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-emerald-950 mb-1"><i class="fa-solid fa-list-ol mr-1 text-emerald-700"></i>เลือกรอบติดตาม</label>
+            <select id="lineModalRoundSelect" onchange="onBehaviorLineModalFilterChange()"
+              class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl font-semibold text-slate-800 outline-none focus:border-emerald-500">
+              <option value="latest">ภาพรวมคะแนนล่าสุด (ทุกครั้ง)</option>
+              <option value="round1">เฉพาะติดตามครั้งที่ 1</option>
+              <option value="round2">เฉพาะติดตามครั้งที่ 2</option>
+              <option value="round3">เฉพาะติดตามครั้งที่ 3</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-emerald-950 mb-1"><i class="fa-solid fa-filter mr-1 text-emerald-700"></i>เงื่อนไขนักเรียนที่จะแจ้ง</label>
+            <select id="lineModalModeSelect" onchange="onBehaviorLineModalFilterChange()"
+              class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl font-semibold text-slate-800 outline-none focus:border-emerald-500">
+              <option value="all">ทุกคนในพรรค/ทีมที่เลือก</option>
+              <option value="dropped_or_low">เฉพาะคะแนนลดลง / ต่ำกว่าเกณฑ์</option>
+              <option value="has_note">เฉพาะคนที่มีหมายเหตุ</option>
+              <option value="unrecorded">เฉพาะคนที่ยังไม่กรอกคะแนน</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- เนื้อหา 2 คอลัมน์ (ซ้าย: รายชื่อนักเรียนติ๊กเลือก | ขวา: ตัวอย่างข้อความ LINE + ปุ่มแชร์) -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 bg-slate-50/70">
+          <!-- ฝั่งซ้าย: รายชื่อนักเรียน -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col overflow-hidden min-h-[300px] max-h-[56vh]">
+            <div class="p-3 border-b border-slate-100 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-user-check text-emerald-600"></i>
+                <span>รายชื่อนักเรียนที่จะแจ้ง</span>
+                <span id="lineModalSelectedCountBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10.5px] font-extrabold">0 คน</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px]">
+                <button type="button" onclick="toggleAllBehaviorLineStudents(true)" class="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 cursor-pointer">เลือกทั้งหมด</button>
+                <button type="button" onclick="toggleAllBehaviorLineStudents(false)" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-200 cursor-pointer">ล้างทั้งหมด</button>
+              </div>
+            </div>
+            <div class="p-2.5 border-b border-slate-100">
+              <input type="text" id="lineModalStudentSearch" oninput="renderBehaviorLineStudentList()"
+                placeholder="ค้นหาชื่อนักเรียน, ห้อง, เลขประจำตัว..."
+                class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-emerald-500">
+            </div>
+            <div id="lineModalStudentList" class="flex-1 overflow-y-auto divide-y divide-slate-100 p-2 space-y-1"></div>
+          </div>
+
+          <!-- ฝั่งขวา: ตัวอย่างข้อความ LINE + ปุ่มคัดลอก/แชร์ -->
+          <div class="lg:col-span-6 flex flex-col gap-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5 shadow-2xs">
+              <label class="block text-xs font-bold text-slate-700">
+                <i class="fa-solid fa-comment-dots text-emerald-600 mr-1"></i>ข้อความเพิ่มเติมจากครูหัวหน้าระดับ (ต่อท้ายข้อความ)
+              </label>
+              <input type="text" id="lineModalCustomNote" oninput="updateBehaviorLinePreview()"
+                value="ขอให้นักเรียนทุกคนรักษาระเบียบวินัยและคะแนนพฤติกรรมให้ผ่านเกณฑ์ตามที่โรงเรียนกำหนด"
+                class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-emerald-500">
+            </div>
+
+            <div class="bg-white rounded-2xl border border-emerald-200 shadow-2xs flex-1 flex flex-col overflow-hidden">
+              <div class="px-3.5 py-2 bg-emerald-50/80 border-b border-emerald-100 flex items-center justify-between text-xs">
+                <span class="font-bold text-emerald-900"><i class="fa-brands fa-line text-[#06C755] mr-1"></i>ตัวอย่างข้อความที่จะส่งเข้า LINE</span>
+                <span class="text-[10.5px] text-emerald-700">แก้ไขข้อความในกล่องนี้ได้โดยตรง</span>
+              </div>
+              <textarea id="lineModalMessagePreview" rows="11"
+                class="w-full flex-1 p-3.5 text-xs leading-relaxed text-slate-800 bg-[#f7fdf9] outline-none resize-none font-sans"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer ปุ่มส่ง LINE / คัดลอก -->
+        <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+          <div class="text-[11px] text-slate-500">
+            <i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i>
+            กด <strong>ส่งแชร์เข้า LINE ทันที</strong> เพื่อเลือกกลุ่ม/แชตในแอป LINE ได้เลย หรือกดคัดลอกข้อความไปวางในกลุ่ม
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnCopyBehaviorLineMsg" onclick="copyBehaviorLineMessage()"
+              class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1.5 border border-slate-300 cursor-pointer transition">
+              <i class="fa-regular fa-copy"></i> <span>คัดลอกข้อความ</span>
+            </button>
+            <button type="button" onclick="shareBehaviorLineMessage()"
+              class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition">
+              <i class="fa-brands fa-line text-base"></i> <span>ส่งแชร์เข้า LINE ทันที</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Review Modal -->
     <div id="reviewModal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3 hidden">
@@ -7673,122 +7811,6 @@
             row.eachCell({ includeEmpty: true }, (cell, colNum) => {
               if (colNum > cols.length) return;
               if (isQual) {
-                cell.font = { name: 'TH SarabunPSK', size: (colNum === 9 || colNum === 10) ? 16 : 15, bold: colNum === 2 || colNum === 5 };
-                cell.border = thinBorder;
-                cell.alignment = { horizontal: [1, 4, 6, 7, 8, 9, 10].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
-                if (colNum === 4) cell.numFmt = '@';
-              } else {
-                cell.font = { name: 'TH SarabunPSK', size: 15, bold: colNum === 2 || colNum === 6 };
-                cell.border = thinBorder;
-                cell.alignment = { horizontal: [1, 4, 5, 7, 8].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
-                if (colNum === 5 || colNum === 8) cell.numFmt = '@';
-              }
-            });
-          });
-
-          addSignOffFooter(ws, cols.length, ds.colorAllMembers.length, isQual);
-        };
-
-        // 4) สร้างชีตครูที่ปรึกษาพรรค
-        const buildAdvisorsSheet = () => {
-          const ws = wb.addWorksheet(makeSafeSheetName('4.ครูที่ปรึกษาพรรค', usedSheetNames));
-          const cols = [
-            { width: 6 },
-            { width: 18 },
-            { width: 26 },
-            { width: 26 },
-            { width: 26 },
-            { width: 16 },
-            { width: 30 },
-            { width: 16 }
-          ];
-          ws.columns = cols;
-          addOfficialHeader(ws, cols.length, 'ใบลงชื่อครูที่ปรึกษาพรรคสภานักเรียน และครูที่ปรึกษาพรรคคณะสี');
-
-          const hdr = ws.addRow(['ที่', 'ประเภท', 'ชื่อพรรค / ทีม', 'ผู้สมัครประธาน (นักเรียน)', 'ชื่อ - นามสกุล ครูที่ปรึกษา', 'เบอร์โทรศัพท์', 'ลายมือชื่อครูที่ปรึกษา', 'หมายเหตุ']);
-          styleTableHeaderRow(hdr);
-          ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
-
-          ds.advisorsList.forEach((a, i) => {
-            const row = ws.addRow([
-              i + 1,
-              a.category,
-              a.groupName,
-              a.leaderName,
-              a.advisorName,
-              String(a.advisorPhone || ''),
-              '',
-              ''
-            ]);
-            row.height = 30;
-            row.eachCell({ includeEmpty: true }, (cell, colNum) => {
-              if (colNum > cols.length) return;
-              cell.font = { name: 'TH SarabunPSK', size: 15, bold: colNum === 5 };
-              cell.border = thinBorder;
-              cell.alignment = { horizontal: [1, 2, 6].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
-              if (colNum === 6) cell.numFmt = '@';
-            });
-          });
-
-          addSignOffFooter(ws, cols.length, ds.advisorsList.length, false);
-        };
-
-        // 5) สร้างชีตแยกรายพรรค (1 พรรค = 1 แผ่น A4 พอดี 10 คน!)
-        const buildIndividualPartySheets = () => {
-          ds.councilParties.forEach(({ party, partyIndex, members }) => {
-            const ws = wb.addWorksheet(makeSafeSheetName(`พรรค${partyIndex}-${party.partyName}`, usedSheetNames));
-            const cols = isQual
-              ? [
-                  { width: 6 },   // ลำดับ
-                  { width: 11 },  // เลขประจำตัว
-                  { width: 25 },  // ชื่อ - นามสกุล
-                  { width: 9 },   // ชั้น/ห้อง
-                  { width: 21 },  // ตำแหน่ง
-                  { width: 8 },   // GPAX
-                  { width: 9 },   // พฤติกรรม
-                  { width: 7 },   // ผ่าน
-                  { width: 8 },   // ไม่ผ่าน
-                  { width: 26 },  // ลายมือชื่อครูผู้ตรวจเอกสาร
-                  { width: 18 }   // หมายเหตุ / เอกสารที่ขาด
-                ]
-              : [
-                  { width: 6 },
-                  { width: 12 },
-                  { width: 28 },
-                  { width: 10 },
-                  { width: 26 },
-                  { width: 15 },
-                  { width: 30 },
-                  { width: 16 }
-                ];
-            ws.columns = cols;
-            const subLabel = `พรรค: ${party.partyName || '-'}${party.candidateNumber ? ` (เบอร์ ${party.candidateNumber})` : ''}  |  ครูที่ปรึกษา: ${party.advisorName || '-'}`;
-            addOfficialHeader(ws, cols.length, subLabel);
-
-            const hdr = ws.addRow(isQual
-              ? ['ลำดับ', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่งในสภานักเรียน', 'GPAX', 'พฤติกรรม', 'ผ่าน', 'ไม่ผ่าน', 'ลายมือชื่อครูผู้ตรวจเอกสาร', 'หมายเหตุ / เอกสารขาด']
-              : ['ลำดับ', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ชั้น/ห้อง', 'ตำแหน่งในสภานักเรียน', 'เบอร์โทรศัพท์', 'ลายมือชื่อ (เซ็นชื่อ)', 'เวลามา / หมายเหตุ']
-            );
-            styleTableHeaderRow(hdr);
-            ws.pageSetup.printTitlesRow = `${hdr.number}:${hdr.number}`;
-
-            members.forEach((m, idx) => {
-              const row = ws.addRow(isQual
-                ? [idx + 1, String(m.studentId || ''), m.fullname, m.room, m.role, m.gpax || '-', m.behaviorScore || '-', '☐', '☐', '', '']
-                : [idx + 1, String(m.studentId || ''), m.fullname, m.room, m.role, String(m.phone || ''), '', '']
-              );
-              row.height = 30;
-              row.eachCell({ includeEmpty: true }, (cell, colNum) => {
-                if (colNum > cols.length) return;
-                if (isQual) {
-                  cell.font = { name: 'TH SarabunPSK', size: (colNum === 8 || colNum === 9) ? 16 : 15, bold: idx === 0 && colNum === 3 };
-                  cell.border = thinBorder;
-                  cell.alignment = { horizontal: [1, 2, 4, 6, 7, 8, 9].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
-                  if (colNum === 2) cell.numFmt = '@';
-                } else {
-                  cell.font = { name: 'TH SarabunPSK', size: 15, bold: idx === 0 && colNum === 3 };
-                  cell.border = thinBorder;
-                  cell.alignment = { horizontal: [1, 2, 4, 6].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
                   if (colNum === 2 || colNum === 6) cell.numFmt = '@';
                 }
               });
@@ -9681,6 +9703,284 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       showToast('✅ ดาวน์โหลด Excel สรุปคะแนนพฤติกรรม 3 ครั้งสำเร็จ!', 'success');
+    }
+
+    // ===== หน้าต่างแจ้งเตือนทาง LINE สไตล์ Art Room (คัดลอก / แชร์เข้า LINE ทันที) =====
+    let _behLineCandidates = [];
+    let _behLineSelectedKeys = new Set();
+
+    function openBehaviorLineReminderModal() {
+      const modal = document.getElementById('behaviorLineReminderModal');
+      if (!modal) return;
+
+      // Sync party options from main behaviorPartyFilter
+      const mainSel = document.getElementById('behaviorPartyFilter');
+      const modalSel = document.getElementById('lineModalPartySelect');
+      if (mainSel && modalSel) {
+        modalSel.innerHTML = mainSel.innerHTML;
+        modalSel.value = mainSel.value || 'all_council';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      onBehaviorLineModalFilterChange();
+    }
+
+    function closeBehaviorLineReminderModal() {
+      const modal = document.getElementById('behaviorLineReminderModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function refreshBehaviorLineModalData() {
+      await loadBehaviorTrackingData(true);
+      onBehaviorLineModalFilterChange();
+    }
+
+    function collectBehaviorLineCandidates() {
+      const partyVal = document.getElementById('lineModalPartySelect')?.value || 'all_council';
+      const roundMode = document.getElementById('lineModalRoundSelect')?.value || 'latest';
+      const filterMode = document.getElementById('lineModalModeSelect')?.value || 'all';
+      const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+      const minBeh = Number(cfg.minBehaviorScore || 70);
+
+      // Temporarily read groups using same logic as buildBehaviorPartyGroups
+      const mainSel = document.getElementById('behaviorPartyFilter');
+      const mainSearch = document.getElementById('behaviorSearchInput');
+      const prevParty = mainSel ? mainSel.value : 'all_council';
+      const prevSearch = mainSearch ? mainSearch.value : '';
+      if (mainSel) mainSel.value = partyVal;
+      if (mainSearch) mainSearch.value = '';
+      const groups = buildBehaviorPartyGroups();
+      if (mainSel) mainSel.value = prevParty;
+      if (mainSearch) mainSearch.value = prevSearch;
+
+      const getNum = (r) => (r && r.score !== undefined && r.score !== null && r.score !== '' && !Number.isNaN(Number(r.score))) ? Number(r.score) : null;
+      const items = [];
+
+      groups.forEach((g) => {
+        g.students.forEach((s) => {
+          const rec = behaviorRecordsMap[s.studentKey] || {};
+          const s1 = getNum(rec.round1);
+          const s2 = getNum(rec.round2);
+          const s3 = getNum(rec.round3);
+          const latestScore = s3 !== null ? s3 : (s2 !== null ? s2 : (s1 !== null ? s1 : s.baseScore));
+          const latestNote = s3 !== null ? (rec.round3?.note || '') : (s2 !== null ? (rec.round2?.note || '') : (s1 !== null ? (rec.round1?.note || '') : ''));
+
+          let activeScore = latestScore;
+          let activeNote = latestNote;
+          let isRecorded = s1 !== null || s2 !== null || s3 !== null;
+
+          if (roundMode === 'round1') {
+            activeScore = s1;
+            activeNote = rec.round1?.note || '';
+            isRecorded = s1 !== null;
+          } else if (roundMode === 'round2') {
+            activeScore = s2;
+            activeNote = rec.round2?.note || '';
+            isRecorded = s2 !== null;
+          } else if (roundMode === 'round3') {
+            activeScore = s3;
+            activeNote = rec.round3?.note || '';
+            isRecorded = s3 !== null;
+          }
+
+          const effectiveScore = activeScore !== null ? activeScore : s.baseScore;
+          const diffFromBase = Math.round((effectiveScore - s.baseScore) * 100) / 100;
+          const isLow = effectiveScore < minBeh;
+          const isDropped = activeScore !== null && activeScore < s.baseScore;
+
+          let include = true;
+          if (filterMode === 'dropped_or_low') {
+            include = isLow || isDropped;
+          } else if (filterMode === 'has_note') {
+            include = Boolean(activeNote && activeNote.trim());
+          } else if (filterMode === 'unrecorded') {
+            include = !isRecorded;
+          }
+
+          if (include) {
+            items.push({
+              ...s,
+              groupTitle: g.title,
+              activeScore,
+              effectiveScore,
+              diffFromBase,
+              activeNote: (activeNote || '').trim(),
+              isRecorded,
+              isLow,
+              minBeh
+            });
+          }
+        });
+      });
+
+      return items;
+    }
+
+    function onBehaviorLineModalFilterChange() {
+      _behLineCandidates = collectBehaviorLineCandidates();
+      _behLineSelectedKeys = new Set(_behLineCandidates.map(x => x.studentKey));
+      renderBehaviorLineStudentList();
+      updateBehaviorLinePreview();
+    }
+
+    function toggleAllBehaviorLineStudents(selectAll) {
+      if (selectAll) {
+        _behLineSelectedKeys = new Set(_behLineCandidates.map(x => x.studentKey));
+      } else {
+        _behLineSelectedKeys = new Set();
+      }
+      renderBehaviorLineStudentList();
+      updateBehaviorLinePreview();
+    }
+
+    function toggleSingleBehaviorLineStudent(studentKey) {
+      if (_behLineSelectedKeys.has(studentKey)) {
+        _behLineSelectedKeys.delete(studentKey);
+      } else {
+        _behLineSelectedKeys.add(studentKey);
+      }
+      updateBehaviorLineSelectedBadge();
+      updateBehaviorLinePreview();
+    }
+
+    function updateBehaviorLineSelectedBadge() {
+      const badge = document.getElementById('lineModalSelectedCountBadge');
+      if (badge) badge.textContent = `${_behLineSelectedKeys.size} คน`;
+    }
+
+    function renderBehaviorLineStudentList() {
+      const listEl = document.getElementById('lineModalStudentList');
+      if (!listEl) return;
+      updateBehaviorLineSelectedBadge();
+
+      const q = (document.getElementById('lineModalStudentSearch')?.value || '').toLowerCase().trim();
+      const filtered = q
+        ? _behLineCandidates.filter(s => `${s.fullname} ${s.room} ${s.studentId} ${s.groupTitle} ${s.activeNote}`.toLowerCase().includes(q))
+        : _behLineCandidates;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">ไม่พบรายชื่อนักเรียนตามเงื่อนไขที่เลือก</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((s) => {
+        const checked = _behLineSelectedKeys.has(s.studentKey);
+        const sk = escapeHTML(s.studentKey);
+        const scoreBadge = s.activeScore === null
+          ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">ยังไม่กรอก (ตั้งต้น ${s.baseScore})</span>`
+          : `<span class="px-2 py-0.5 rounded-full ${s.isLow ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'} text-[10px] font-extrabold">${s.activeScore} คะแนน${s.diffFromBase !== 0 ? ` (${s.diffFromBase > 0 ? '+' + s.diffFromBase : s.diffFromBase})` : ''}</span>`;
+        return `
+          <label class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-emerald-50/50 cursor-pointer transition">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSingleBehaviorLineStudent('${sk}')"
+              class="mt-1 w-4 h-4 accent-[#06C755] rounded cursor-pointer shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="font-bold text-slate-800 text-xs truncate">${escapeHTML(s.fullname)}</span>
+                ${scoreBadge}
+              </div>
+              <div class="text-[10.5px] text-slate-500 truncate">${escapeHTML(s.room)} • ${escapeHTML(s.groupTitle)}</div>
+              ${s.activeNote ? `<div class="text-[10.5px] text-amber-800 bg-amber-50 border border-amber-200/70 rounded px-1.5 py-0.5 mt-1">หมายเหตุ: ${escapeHTML(s.activeNote)}</div>` : ''}
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function updateBehaviorLinePreview() {
+      const previewEl = document.getElementById('lineModalMessagePreview');
+      if (!previewEl) return;
+
+      const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+      const minBeh = Number(cfg.minBehaviorScore || 70);
+      const roundSel = document.getElementById('lineModalRoundSelect');
+      const partySel = document.getElementById('lineModalPartySelect');
+      const roundLabel = roundSel?.options[roundSel.selectedIndex]?.text || 'ภาพรวมคะแนนล่าสุด';
+      const partyLabel = partySel?.options[partySel.selectedIndex]?.text || 'ทุกพรรค';
+      const customNote = (document.getElementById('lineModalCustomNote')?.value || '').trim();
+      const recorder = (document.getElementById('behaviorRecorderName')?.value || '').trim() || 'ครูหัวหน้าระดับ';
+
+      const selectedList = _behLineCandidates.filter(s => _behLineSelectedKeys.has(s.studentKey));
+      const passCnt = selectedList.filter(s => !s.isLow).length;
+      const failCnt = selectedList.length - passCnt;
+
+      let listText = '';
+      if (selectedList.length === 0) {
+        listText = '— ยังไม่ได้เลือกรายชื่อนักเรียน —';
+      } else {
+        const byGroup = new Map();
+        selectedList.forEach((s) => {
+          if (!byGroup.has(s.groupTitle)) byGroup.set(s.groupTitle, []);
+          byGroup.get(s.groupTitle).push(s);
+        });
+        const blocks = [];
+        byGroup.forEach((stList, gTitle) => {
+          const lines = [`📍 ${gTitle} (${stList.length} คน):`];
+          stList.forEach((s, idx) => {
+            const scText = s.activeScore === null
+              ? `ยังไม่กรอก (ตั้งต้น ${s.baseScore})`
+              : `${s.activeScore} คะแนน${s.diffFromBase !== 0 ? ` (${s.diffFromBase > 0 ? '+' + s.diffFromBase : s.diffFromBase})` : ''}${s.isLow ? ' ⚠️ต่ำกว่าเกณฑ์' : ''}`;
+            const notePart = s.activeNote ? ` | หมายเหตุ: ${s.activeNote}` : '';
+            lines.push(`  ${idx + 1}. ${s.fullname} (${s.room}) — ${scText}${notePart}`);
+          });
+          blocks.push(lines.join('\n'));
+        });
+        listText = blocks.join('\n\n');
+      }
+
+      const todayStr = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+      const msg = [
+        `📢 [แจ้งเตือน] รายงานติดตามคะแนนพฤติกรรมผู้สมัครเลือกตั้ง`,
+        `🏫 ${cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต'} (ปีการศึกษา ${cfg.academicYear || '2570'})`,
+        `📅 วันที่: ${todayStr}`,
+        `📂 รอบติดตาม: ${roundLabel}`,
+        `👥 กลุ่มที่เลือก: ${partyLabel}`,
+        ``,
+        `📊 สรุปภาพรวม (${selectedList.length} คน):`,
+        `• ผ่านเกณฑ์ (≥ ${minBeh} คะแนน): ${passCnt} คน`,
+        `• ต่ำกว่าเกณฑ์: ${failCnt} คน`,
+        ``,
+        `📋 รายชื่อนักเรียน:`,
+        listText,
+        ``,
+        customNote ? `💬 ข้อความจาก${recorder}: ${customNote}` : null,
+        `🔗 ระบบเลือกตั้ง: https://wts-studentcouncil.com`
+      ].filter(x => x !== null).join('\n');
+
+      previewEl.value = msg;
+    }
+
+    async function copyBehaviorLineMessage() {
+      const msg = document.getElementById('lineModalMessagePreview')?.value || '';
+      if (!msg.trim()) {
+        showToast('ไม่มีข้อความให้คัดลอก', 'warning');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(msg);
+        const btn = document.getElementById('btnCopyBehaviorLineMsg');
+        if (btn) {
+          btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> <span class="text-emerald-700">คัดลอกแล้ว!</span>';
+          setTimeout(() => {
+            btn.innerHTML = '<i class="fa-regular fa-copy"></i> <span>คัดลอกข้อความ</span>';
+          }, 2200);
+        }
+        showToast('✅ คัดลอกข้อความแจ้งเตือน LINE เรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากด Ctrl+C ในกล่องข้อความ', 'warning');
+      }
+    }
+
+    function shareBehaviorLineMessage() {
+      const msg = document.getElementById('lineModalMessagePreview')?.value || '';
+      if (!msg.trim()) {
+        showToast('ไม่มีข้อความสำหรับแชร์เข้า LINE', 'warning');
+        return;
+      }
+      const encoded = encodeURIComponent(msg);
+      window.open(`https://line.me/R/share?text=${encoded}`, '_blank', 'noopener');
     }
 
     // ===== ระบบจัดการแจ้งเหตุ / ร้องเรียนการกระทำความผิด =====
