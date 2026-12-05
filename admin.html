@@ -2712,7 +2712,7 @@
                 </span>
               </div>
               <p class="text-slate-600 text-xs leading-relaxed">
-                ครูหัวหน้าระดับสามารถกรอก<strong>คะแนนพฤติกรรมปัจจุบัน</strong>ของนักเรียนในแต่ละครั้ง (ครั้งที่ 1–3) พร้อมเลือกหรือพิมพ์หมายเหตุได้ทันที ระบบจะอัปเดตคะแนนล่าสุดขึ้นคลาวด์แบบเรียลไทม์อัตโนมัติ
+                ครูหัวหน้าระดับสามารถกรอก<strong>คะแนนพฤติกรรมปัจจุบัน</strong>ของนักเรียนในแต่ละครั้ง (ครั้งที่ 1–3) พร้อมพิมพ์หมายเหตุเพิ่มเติมได้ทันที ระบบจะอัปเดตคะแนนล่าสุดขึ้นคลาวด์แบบเรียลไทม์อัตโนมัติ
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -9117,28 +9117,6 @@
     let behaviorRecordsMap = {};
     let _behaviorFilterPopulated = false;
 
-    const BEHAVIOR_NOTE_PRESETS = {
-      deduct: [
-        'นักเรียนหญิงไม่ติดโบว์หรือโบว์ผิดระเบียบ',
-        'ไม่ติดกระดุมสีหรือติดไม่ครบ',
-        'ไม่ติดเข็มตราสัญลักษณ์โรงเรียน',
-        'เสื้อออกนอกกางเกงหรือกระโปรง',
-        'กระโปรงผิดระเบียบ',
-        'กางเกงผิดระเบียบ',
-        'รองเท้าผิดระเบียบ',
-        'โพสต์ข้อความหยาบคาย หรือให้ร้ายผู้อื่นเกิดความเสียหาย',
-        'แสดงพฤติกรรมไม่เหมาะสมลงสื่อโซเชียล',
-        'มีพฤติกรรมชู้สาว',
-        'มาสาย / ขาดกิจกรรมหน้าเสาธง',
-        'ผิดระเบียบการหาเสียง'
-      ],
-      bonus: [
-        'แต่งกายเรียบร้อย / ผ่านการตรวจ',
-        'ทำความดี / จิตอาสาช่วยงานโรงเรียน',
-        'ให้ความร่วมมือกิจกรรมดีเยี่ยม'
-      ]
-    };
-
     async function loadBehaviorTrackingData(showToastMsg = false) {
       try {
         const res = await fetch(`/api/storage?type=behavior&_cb=${Date.now()}`, { cache: 'no-store' });
@@ -9280,16 +9258,6 @@
         return;
       }
 
-      const presetOptionsHtml = `
-        <option value="">+ เลือกหมายเหตุด่วน...</option>
-        <optgroup label="⚠️ ผิดระเบียบ / หักคะแนน">
-          ${BEHAVIOR_NOTE_PRESETS.deduct.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('')}
-        </optgroup>
-        <optgroup label="✅ ทำความดี / เพิ่มคะแนน">
-          ${BEHAVIOR_NOTE_PRESETS.bonus.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('')}
-        </optgroup>
-      `;
-
       const getRoundScoreVal = (r) => {
         if (!r || r.score === undefined || r.score === null || r.score === '') return null;
         const n = Number(r.score);
@@ -9319,7 +9287,7 @@
           ? 'text-slate-700 bg-white border-slate-300'
           : (score < minBeh ? 'text-rose-700 bg-rose-50 border-rose-300' : 'text-emerald-800 bg-emerald-50/70 border-emerald-300');
         return `
-          <td class="p-2 align-top bg-white min-w-[215px]">
+          <td class="p-2 align-top bg-white min-w-[205px]">
             <div class="flex items-center justify-between gap-1.5 mb-1.5">
               <div class="flex items-center gap-1.5 flex-1">
                 <span class="text-[10.5px] font-semibold text-slate-500 whitespace-nowrap">คะแนน:</span>
@@ -9327,15 +9295,8 @@
                   placeholder="กรอกคะแนน"
                   onchange="saveBehaviorRound('${sk}', '${roundKey}', this.value, document.getElementById('beh_note_${sk}_${roundKey}').value)"
                   class="w-24 text-center font-extrabold text-xs py-1 px-1.5 border rounded-lg outline-none focus:ring-2 focus:ring-blue-900/15 transition ${scoreBoxCls}">
+                ${diffHtml}
               </div>
-              ${diffHtml}
-            </div>
-            <div class="flex items-center gap-1 mb-1">
-              <select onchange="if(this.value){ appendBehaviorPresetNote('${sk}', '${roundKey}', this.value); this.value=''; }"
-                class="flex-1 min-w-0 text-[10.5px] px-1.5 py-1 border border-slate-300 rounded-lg bg-white text-slate-700 cursor-pointer"
-                title="เลือกตัวเลือกหมายเหตุด่วน (เลือกเพิ่มได้หลายข้อ)">
-                ${presetOptionsHtml}
-              </select>
               <button type="button" onclick="openBehaviorNoteModal('${sk}', '${roundKey}', '${fnEsc}', '${roundLabel}')"
                 title="ขยายหน้าต่างเขียนหมายเหตุแบบละเอียด"
                 class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[10px] font-bold shrink-0 cursor-pointer">
@@ -9345,7 +9306,7 @@
             <textarea id="beh_note_${sk}_${roundKey}" rows="2"
               onchange="saveBehaviorRound('${sk}', '${roundKey}', document.getElementById('beh_val_${sk}_${roundKey}').value, this.value)"
               placeholder="พิมพ์หมายเหตุ${roundLabel} (ลากมุมขวาล่างเพื่อขยายได้)..."
-              class="w-full text-[11px] leading-snug px-2 py-1 border border-slate-300 rounded-lg bg-slate-50 focus:bg-white resize-y min-h-[44px]">${escapeHTML(note)}</textarea>
+              class="w-full text-[11px] leading-snug px-2 py-1 border border-slate-300 rounded-lg bg-slate-50 focus:bg-white resize-y min-h-[48px]">${escapeHTML(note)}</textarea>
             ${meta ? `<div class="text-[9.5px] text-slate-400 mt-0.5 truncate" title="${escapeHTML(meta)}">${escapeHTML(meta)}</div>` : ''}
           </td>
         `;
@@ -9420,20 +9381,6 @@
       }).join('');
     }
 
-    async function appendBehaviorPresetNote(studentKey, roundKey, presetText) {
-      const valEl = document.getElementById(`beh_val_${studentKey}_${roundKey}`);
-      const noteEl = document.getElementById(`beh_note_${studentKey}_${roundKey}`);
-      const curNote = (noteEl ? noteEl.value : (behaviorRecordsMap[studentKey]?.[roundKey]?.note || '')).trim();
-      const parts = curNote ? curNote.split(/\s*,\s*/).filter(Boolean) : [];
-      if (!parts.includes(presetText)) {
-        parts.push(presetText);
-      }
-      const nextNote = parts.join(', ');
-      if (noteEl) noteEl.value = nextNote;
-      const curScore = valEl ? valEl.value : (behaviorRecordsMap[studentKey]?.[roundKey]?.score ?? '');
-      await saveBehaviorRound(studentKey, roundKey, curScore, nextNote);
-    }
-
     function openBehaviorNoteModal(studentKey, roundKey, studentName, roundLabel) {
       const modal = document.getElementById('reviewModal');
       const content = document.getElementById('reviewModalContent');
@@ -9445,16 +9392,6 @@
       const curScore = valEl ? valEl.value : (r.score !== undefined && r.score !== null ? r.score : '');
       const curNote = noteEl ? noteEl.value : (r.note || '');
       const sk = escapeHTML(studentKey);
-
-      const deductChips = BEHAVIOR_NOTE_PRESETS.deduct.map(p => {
-        const pEsc = escapeHTML(p).replace(/'/g, '&#39;');
-        return `<button type="button" onclick="appendBehaviorModalChip('${pEsc}')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-medium cursor-pointer transition">+ ${escapeHTML(p)}</button>`;
-      }).join('');
-
-      const bonusChips = BEHAVIOR_NOTE_PRESETS.bonus.map(p => {
-        const pEsc = escapeHTML(p).replace(/'/g, '&#39;');
-        return `<button type="button" onclick="appendBehaviorModalChip('${pEsc}')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-medium cursor-pointer transition">+ ${escapeHTML(p)}</button>`;
-      }).join('');
 
       content.innerHTML = `
         <form onsubmit="saveBehaviorNoteModal(event, '${sk}', '${roundKey}')" class="space-y-4">
@@ -9469,22 +9406,12 @@
             </div>
           </div>
 
-          <div class="space-y-2">
-            <div class="text-xs font-bold text-rose-800"><i class="fa-solid fa-triangle-exclamation mr-1"></i> คลิกเพื่อเพิ่มหมายเหตุผิดระเบียบ (เลือกได้หลายข้อ):</div>
-            <div class="flex flex-wrap gap-1.5">${deductChips}</div>
-          </div>
-
-          <div class="space-y-2">
-            <div class="text-xs font-bold text-emerald-800"><i class="fa-solid fa-circle-check mr-1"></i> คลิกเพื่อเพิ่มหมายเหตุความดี / ผ่านการตรวจ:</div>
-            <div class="flex flex-wrap gap-1.5">${bonusChips}</div>
-          </div>
-
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="block text-xs font-bold text-slate-800">รายละเอียดหมายเหตุ (พิมพ์ได้ไม่จำกัดความยาว)</label>
               <button type="button" onclick="document.getElementById('behModalNoteTextarea').value=''" class="text-[11px] text-rose-600 hover:underline cursor-pointer">ล้างข้อความ</button>
             </div>
-            <textarea id="behModalNoteTextarea" rows="6" class="gov-input w-full text-sm leading-relaxed" placeholder="พิมพ์รายละเอียดพฤติกรรม วันที่ เหตุการณ์ หรือข้อสังเกตเพิ่มเติมได้ตามต้องการ...">${escapeHTML(curNote)}</textarea>
+            <textarea id="behModalNoteTextarea" rows="7" class="gov-input w-full text-sm leading-relaxed" placeholder="พิมพ์รายละเอียดพฤติกรรม วันที่ เหตุการณ์ หรือข้อสังเกตเพิ่มเติมได้ตามต้องการ...">${escapeHTML(curNote)}</textarea>
           </div>
 
           <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
@@ -9498,18 +9425,6 @@
         const ta = document.getElementById('behModalNoteTextarea');
         if (ta) ta.focus();
       }, 60);
-    }
-
-    function appendBehaviorModalChip(text) {
-      const ta = document.getElementById('behModalNoteTextarea');
-      if (!ta) return;
-      const cur = ta.value.trim();
-      if (!cur) {
-        ta.value = text;
-      } else if (!cur.includes(text)) {
-        ta.value = cur + ', ' + text;
-      }
-      ta.focus();
     }
 
     async function saveBehaviorNoteModal(e, studentKey, roundKey) {
