@@ -964,10 +964,25 @@
     </div>
   </footer>
 
+  <!-- ปุ่มลอยสำหรับกลับระบบหลังบ้าน (แสดงเฉพาะเมื่อผู้ดูแลระบบหรือครูหัวหน้าระดับล็อกอินค้างไว้เท่านั้น) -->
+  <a id="floatingBackToAdminBtn" href="admin.html"
+    class="hidden fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#0e2245] to-[#1a3e78] hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-xl border-2 border-[#d4a843]/80 transition-all hover:-translate-y-0.5">
+    <i class="fa-solid fa-user-shield text-amber-300"></i>
+    <span>กลับระบบหลังบ้าน</span>
+  </a>
+
   <!-- Scripts -->
   <script src="js/data.js?v=257206"></script>
   <script src="js/app.js?v=257206"></script>
   <script>
+    (function showBackToAdminIfLoggedIn() {
+      try {
+        if (typeof WDSDB !== 'undefined' && typeof WDSDB.isAdminLoggedIn === 'function' && WDSDB.isAdminLoggedIn()) {
+          const btn = document.getElementById('floatingBackToAdminBtn');
+          if (btn) btn.classList.remove('hidden');
+        }
+      } catch (e) {}
+    })();
     function setActiveTab(tabName) {
       const tabs = ['home', 'rules', 'apply', 'status'];
       tabs.forEach(t => {
