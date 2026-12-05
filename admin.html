@@ -9247,13 +9247,13 @@
                 <div class="text-[10.5px] text-slate-500 font-mono">${escapeHTML(s.room)} • รหัส ${escapeHTML(s.studentId || '-')}</div>
               </td>
               <td class="text-center font-bold text-slate-700">${s.baseScore}</td>
-              ${renderRoundCell(s, 'round1', 'ครั้ง 1')}
-              ${renderRoundCell(s, 'round2', 'ครั้ง 2')}
-              ${renderRoundCell(s, 'round3', 'ครั้ง 3')}
-              <td class="text-center">
+              <td class="text-center ${isPass ? 'bg-emerald-50/40' : 'bg-rose-50/50'}">
                 <div id="beh_net_${escapeHTML(s.studentKey)}" class="text-sm font-extrabold ${isPass ? 'text-emerald-700' : 'text-rose-600'}">${netScore}</div>
                 <div class="text-[10px] font-bold ${isPass ? 'text-emerald-700' : 'text-rose-600'}">${isPass ? 'ผ่านเกณฑ์' : 'ต่ำกว่าเกณฑ์'}</div>
               </td>
+              ${renderRoundCell(s, 'round1', 'ครั้ง 1')}
+              ${renderRoundCell(s, 'round2', 'ครั้ง 2')}
+              ${renderRoundCell(s, 'round3', 'ครั้ง 3')}
             </tr>
           `;
         }).join('');
@@ -9279,10 +9279,10 @@
                     <th class="min-w-[120px]">ตำแหน่ง / ทีม</th>
                     <th class="min-w-[165px]">ชื่อ - นามสกุล / ห้อง</th>
                     <th class="w-16 text-center">ตั้งต้น</th>
+                    <th class="w-24 text-center bg-emerald-50 text-emerald-950">คะแนนสุทธิ</th>
                     <th class="text-center bg-blue-50 text-blue-950">ติดตามครั้งที่ 1</th>
                     <th class="text-center bg-amber-50 text-amber-950">ติดตามครั้งที่ 2</th>
                     <th class="text-center bg-purple-50 text-purple-950">ติดตามครั้งที่ 3</th>
-                    <th class="w-24 text-center">คะแนนสุทธิ</th>
                   </tr>
                 </thead>
                 <tbody>${rowsHtml}</tbody>
