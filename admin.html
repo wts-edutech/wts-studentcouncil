@@ -28,114 +28,132 @@
   </script>
   <style>
     .gov-sys-header {
-      background-color: #1a365d;
-      border-bottom: 2px solid #c59b27;
+      background: linear-gradient(135deg, #0b1f3f 0%, #143366 55%, #0f254a 100%);
+      border-bottom: 2px solid #d4a843;
       color: #ffffff;
+      box-shadow: 0 10px 30px -12px rgba(11, 31, 63, 0.45);
     }
 
     .gov-sys-table {
       width: 100%;
       border-collapse: collapse;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #e2e8f0;
       font-size: 13px;
     }
 
     .gov-sys-table th {
-      background-color: #f1f5f9;
+      background-color: #f8fafc;
       color: #1e293b;
-      font-weight: 600;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
+      font-weight: 700;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
       text-align: center;
     }
 
     .gov-sys-table td {
-      padding: 8px 10px;
+      padding: 9px 11px;
       border: 1px solid #e2e8f0;
       color: #334155;
     }
 
-    .gov-sys-table tr:nth-child(even) {
-      background-color: #f8fafc;
+    .gov-sys-table tbody tr:nth-child(even) {
+      background-color: #fafcff;
+    }
+
+    .gov-sys-table tbody tr:hover {
+      background-color: #f1f5f9;
     }
 
     .gov-btn {
       font-size: 12px;
-      padding: 5px 12px;
-      border-radius: 3px;
-      font-weight: 500;
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background-color 0.1s;
+      white-space: nowrap;
+      transition: all 0.16s ease;
     }
 
     .gov-btn-navy {
-      background-color: #1e3a8a;
+      background: linear-gradient(135deg, #16325c 0%, #1e40af 100%);
       color: white;
-      border: 1px solid #172554;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 2px 6px rgba(22, 50, 92, 0.22);
     }
 
     .gov-btn-navy:hover {
-      background-color: #1d4ed8;
+      filter: brightness(1.08);
+      transform: translateY(-1px);
     }
 
     .gov-btn-gray {
-      background-color: #f1f5f9;
+      background-color: #ffffff;
       color: #334155;
       border: 1px solid #cbd5e1;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
     }
 
     .gov-btn-gray:hover {
-      background-color: #e2e8f0;
+      background-color: #f8fafc;
+      border-color: #94a3b8;
     }
 
     .gov-btn-green {
-      background-color: #15803d;
+      background: linear-gradient(135deg, #047857 0%, #10b981 100%);
       color: white;
-      border: 1px solid #166534;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.25);
     }
 
     .gov-btn-green:hover {
-      background-color: #16a34a;
+      filter: brightness(1.06);
+      transform: translateY(-1px);
     }
 
     .gov-tab-active {
       background-color: #ffffff;
-      color: #1a365d;
-      border-top: 3px solid #1a365d;
-      border-left: 1px solid #cbd5e1;
-      border-right: 1px solid #cbd5e1;
-      border-bottom: 1px solid #ffffff;
-      font-weight: bold;
+      color: #0f254a;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 37, 74, 0.09);
+      font-weight: 700;
     }
 
     .gov-tab-inactive {
-      background-color: #f1f5f9;
+      background-color: transparent;
       color: #64748b;
       border: 1px solid transparent;
-      border-bottom: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .gov-tab-inactive:hover {
+      background-color: rgba(255, 255, 255, 0.7);
+      color: #1e293b;
     }
 
     @media (min-width: 1024px) {
       .gov-sys-table {
-        font-size: 14.5px;
+        font-size: 13.5px;
       }
 
       .gov-sys-table th,
       .gov-sys-table td {
-        padding: 11px 14px;
+        padding: 10px 12px;
       }
 
       .gov-btn {
-        font-size: 13.5px;
-        padding: 7px 16px;
+        font-size: 13px;
+        padding: 7px 14px;
       }
 
       .gov-tab-active,
       .gov-tab-inactive {
-        font-size: 15px;
-        padding: 12px 24px;
+        font-size: 13.5px;
+        padding: 9px 16px;
       }
     }
   </style>
@@ -337,243 +355,265 @@
   </div>
 
   <!-- แผงเนื้อหาแดชบอร์ดหลังบ้าน (Admin App Wrapper - ซ่อนไว้จนกว่าจะผ่านการล็อกอิน) -->
-  <div id="adminAppWrapper" class="hidden flex-col min-h-screen">
+  <div id="adminAppWrapper" class="hidden flex-col min-h-screen bg-[#f4f7fb]">
 
-    <!-- แถบแจ้งเตือนสถานะการแก้ไข -->
-    <div
-      class="bg-amber-600 text-white text-xs sm:text-sm py-1.5 sm:py-2 px-4 sm:px-6 shadow-sm flex flex-wrap justify-between items-center gap-2">
-      <div>
-        <i class="fa-solid fa-pen-to-square mr-1.5"></i>
-        <strong>แผงควบคุมหลังบ้าน:</strong> สามารถแก้ไขชื่อโรงเรียน, ตราสัญลักษณ์, ปีการศึกษา
-        และข้อมูลทุกจุดในหน้าบ้านได้ที่แท็บ <strong>"⚙️ ตั้งค่าข้อมูลเว็บไซต์และระบบ (CMS)"</strong>
-      </div>
-      <div class="flex items-center space-x-2">
-        <a href="manual.html" target="_blank"
-          class="bg-amber-800 text-amber-100 font-bold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded text-[11px] sm:text-xs hover:bg-amber-900 flex items-center border border-amber-700">
-          <i class="fa-solid fa-book mr-1 text-amber-300"></i> คู่มือการใช้งานระบบ
-        </a>
-        <a href="index.html" target="_blank"
-          class="bg-white text-amber-900 font-bold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded text-[11px] sm:text-xs hover:bg-amber-50 flex items-center">
-          <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> เปิดดูหน้าบ้าน (แถบใหม่)
-        </a>
+    <!-- แถบแจ้งเตือนสถานะการแก้ไข (แสดงเฉพาะผู้ดูแลระบบ Admin) -->
+    <div id="adminCmsHintBar"
+      class="bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 text-white text-xs py-1.5 px-4 sm:px-6 shadow-xs">
+      <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <i class="fa-solid fa-sparkles text-amber-100"></i>
+          <span><strong>แผงควบคุมหลังบ้าน:</strong> แก้ไขข้อมูลเว็บไซต์และใบสมัครได้ที่แท็บ <strong>"1. ตั้งค่าข้อมูลระบบ (CMS)"</strong></span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="manual.html" target="_blank"
+            class="bg-amber-900/40 hover:bg-amber-900/60 text-white font-semibold px-2.5 py-0.5 rounded-full text-[11px] inline-flex items-center gap-1 border border-white/20 whitespace-nowrap transition">
+            <i class="fa-solid fa-book text-amber-200"></i> คู่มือใช้งาน
+          </a>
+          <a href="index.html" target="_blank"
+            class="bg-white text-amber-900 font-bold px-2.5 py-0.5 rounded-full text-[11px] hover:bg-amber-50 inline-flex items-center gap-1 whitespace-nowrap shadow-2xs transition">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดหน้าบ้าน
+          </a>
+        </div>
       </div>
     </div>
 
-    <!-- แถบหัวระบบราชการ -->
-    <header class="gov-sys-header py-3 sm:py-4 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
-        <div class="flex items-center space-x-3">
-          <div class="flex items-center space-x-2">
-            <div class="w-11 h-11 sm:w-13 sm:h-13 flex items-center justify-center flex-shrink-0 overflow-hidden"
+    <!-- แถบหัวระบบหลังบ้านสไตล์โมเดิร์น -->
+    <header class="gov-sys-header py-3.5 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 bg-white rounded-xl p-1 shadow-md ring-2 ring-[#d4a843]/50 flex items-center justify-center overflow-hidden"
               data-cfg-logo>
               <img src="assets/images/school-logo-transparent.png" class="w-full h-full object-contain"
                 alt="ตราโรงเรียน">
             </div>
-            <div class="w-11 h-11 sm:w-13 sm:h-13 flex items-center justify-center flex-shrink-0 overflow-hidden"
+            <div class="w-10 h-10 bg-white/95 rounded-xl p-1 shadow-sm flex items-center justify-center overflow-hidden hidden"
               data-cfg-logo2>
-              <!-- ตรา 2 -->
             </div>
-            <div class="w-11 h-11 sm:w-13 sm:h-13 flex items-center justify-center flex-shrink-0 overflow-hidden"
+            <div class="w-10 h-10 bg-white/95 rounded-xl p-1 shadow-sm flex items-center justify-center overflow-hidden hidden"
               data-cfg-logo3>
-              <!-- ตรา 3 -->
             </div>
           </div>
-          <div>
-            <h1 class="text-base sm:text-lg lg:text-xl font-bold tracking-tight">ระบบบริหารจัดการและแก้ไขข้อมูลเว็บไซต์
-              (CMS)</h1>
-            <p class="text-xs sm:text-sm text-slate-200"><span data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</span> •
-              ปีการศึกษา <span data-cfg="academicYear">2570</span></p>
+          <div class="min-w-0">
+            <h1 id="adminHeaderTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+              ระบบบริหารจัดการหลังบ้าน (CMS)
+            </h1>
+            <p class="text-xs text-sky-100/85 flex items-center gap-1.5 truncate">
+              <span data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</span>
+              <span class="text-amber-300">•</span>
+              <span class="text-amber-200 font-semibold">ปีการศึกษา <span data-cfg="academicYear">2570</span></span>
+            </p>
           </div>
         </div>
 
-        <div class="flex items-center space-x-2 sm:space-x-2.5">
+        <div class="flex flex-wrap items-center gap-2">
           <div id="adminCloudBadge"
-            class="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/20 rounded-full border border-emerald-400/40 text-[11px] sm:text-xs text-emerald-200 shadow-sm"
-            title="ระบบซิงค์คลาวด์อัตโนมัติ Real-time ระหว่างคอมพิวเตอร์และมือถือ">
-            <i class="fa-solid fa-cloud text-emerald-300 animate-pulse"></i>
-            <span class="hidden sm:inline">คลาวด์: ออนไลน์</span>
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/15 rounded-full border border-emerald-400/35 text-xs text-emerald-200 font-semibold whitespace-nowrap"
+            title="ระบบซิงค์คลาวด์อัตโนมัติ Real-time">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>คลาวด์ออนไลน์</span>
           </div>
+
           <button type="button" onclick="triggerManualCloudSync()"
-            class="gov-btn bg-emerald-700/80 hover:bg-emerald-600 text-white text-xs px-2.5 py-1.5 border border-emerald-400/40 flex items-center gap-1 cursor-pointer transition"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold whitespace-nowrap cursor-pointer transition"
             title="ดึงข้อมูลล่าสุดจากคลาวด์">
-            <i class="fa-solid fa-arrows-rotate"></i>
-            <span class="hidden md:inline">ซิงค์คลาวด์</span>
+            <i class="fa-solid fa-arrows-rotate text-sky-200"></i>
+            <span>ซิงค์ข้อมูล</span>
           </button>
-          <button type="button" onclick="openAttendanceExportModal('all')"
-            class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+
+          <button type="button" id="headerExportExcelBtn" onclick="openAttendanceExportModal('all')"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm whitespace-nowrap cursor-pointer transition"
             title="ส่งออกไฟล์ Excel ใบลงชื่อเข้าประชุม / เซ็นชื่อผู้สมัคร">
             <i class="fa-solid fa-file-excel"></i>
-            <span>ใบเซ็นชื่อประชุม (Excel)</span>
+            <span>ใบเซ็นชื่อ (Excel)</span>
           </button>
+
           <button type="button" onclick="switchTab('reports')"
-            class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-md font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-sm whitespace-nowrap cursor-pointer transition"
             title="ดูรายการแจ้งเหตุ / ร้องเรียนการกระทำความผิด">
             <i class="fa-solid fa-triangle-exclamation"></i>
             <span>แจ้งเหตุ/ร้องเรียน</span>
             <span id="headerReportsPendingBadge" class="hidden bg-white text-rose-700 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">0</span>
           </button>
+
           <div id="adminUserBadge"
-            class="hidden md:flex items-center gap-1.5 px-3 py-1 bg-white/10 rounded-full border border-white/20 text-xs text-white">
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 rounded-full border border-amber-300/30 text-xs text-white whitespace-nowrap">
             <i class="fa-solid fa-user-shield text-amber-300"></i>
-            <span>ผู้ดูแลระบบ: <strong id="headerAdminUserDisplay" class="font-mono">admin</strong></span>
+            <strong id="headerAdminUserDisplay" class="font-semibold">admin</strong>
           </div>
-          <a href="manual.html" target="_blank" class="gov-btn gov-btn-navy text-xs sm:text-sm">
-            <i class="fa-solid fa-book-open mr-1.5 text-amber-300"></i> คู่มือระบบ
+
+          <a href="manual.html" id="headerManualLink" target="_blank"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold whitespace-nowrap transition">
+            <i class="fa-solid fa-book-open text-amber-300"></i>
+            <span>คู่มือ</span>
           </a>
-          <a href="index.html" class="gov-btn gov-btn-gray text-xs sm:text-sm">
-            <i class="fa-solid fa-house mr-1.5 text-slate-600"></i> ไปที่หน้าบ้าน
+
+          <a href="index.html"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-slate-800 hover:bg-slate-100 text-xs font-bold shadow-sm whitespace-nowrap transition">
+            <i class="fa-solid fa-house text-[#143366]"></i>
+            <span>หน้าบ้าน</span>
           </a>
+
           <button id="logoutBtn" onclick="handleAdminLogout()"
-            class="gov-btn bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm">
-            <i class="fa-solid fa-right-from-bracket mr-1.5"></i> ออกจากระบบ
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-700/90 hover:bg-rose-600 text-white border border-rose-400/30 text-xs font-bold shadow-sm whitespace-nowrap cursor-pointer transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>ออกจากระบบ</span>
           </button>
         </div>
       </div>
     </header>
 
     <!-- แผงสถิติภาพรวม (Summary Statistics Cards) -->
-    <div id="adminStatsSummary" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 w-full">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 lg:gap-5 text-xs sm:text-sm">
+    <div id="adminStatsSummary" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 w-full space-y-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs sm:text-sm">
         <div
-          class="bg-white border border-slate-300 rounded-lg p-3 sm:p-4 lg:p-5 shadow-sm flex items-center justify-between">
-          <div>
-            <div class="text-slate-500 font-medium text-xs sm:text-sm">พรรคสภานักเรียนทั้งหมด</div>
-            <div class="text-xl sm:text-2xl lg:text-3xl font-bold text-[#1a365d] mt-1"><span
-                id="statCouncilTotal">0</span> <span class="text-xs sm:text-sm font-normal text-slate-500">พรรค</span>
+          class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex items-center justify-between relative overflow-hidden">
+          <div class="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-blue-600 to-indigo-700"></div>
+          <div class="pl-1.5">
+            <div class="text-slate-500 font-semibold text-xs">พรรคสภานักเรียนทั้งหมด</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-[#102850] mt-1 tracking-tight"><span
+                id="statCouncilTotal">0</span> <span class="text-xs sm:text-sm font-medium text-slate-400">พรรค</span>
             </div>
           </div>
           <div
-            class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center text-base sm:text-lg lg:text-xl border border-blue-200">
+            class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100 text-blue-700 flex items-center justify-center text-lg sm:text-xl border border-blue-200/70 shrink-0 shadow-2xs">
             <i class="fa-solid fa-landmark"></i>
           </div>
         </div>
 
         <div
-          class="bg-white border border-slate-300 rounded-lg p-3 sm:p-4 lg:p-5 shadow-sm flex items-center justify-between">
-          <div>
-            <div class="text-slate-500 font-medium text-xs sm:text-sm flex items-center gap-1.5">
-              <span>ทีมประธานคณะสี (5 สี)</span>
-            </div>
-            <div class="text-xl sm:text-2xl lg:text-3xl font-bold text-amber-800 mt-1">
-              <span id="statColorTotal">0</span> <span class="text-xs sm:text-sm font-normal text-slate-500">ทีม</span>
+          class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex items-center justify-between relative overflow-hidden">
+          <div class="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-amber-400 to-amber-600"></div>
+          <div class="pl-1.5">
+            <div class="text-slate-500 font-semibold text-xs">ทีมประธานคณะสี (5 สี)</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1 tracking-tight">
+              <span id="statColorTotal">0</span> <span class="text-xs sm:text-sm font-medium text-slate-400">ทีม</span>
             </div>
           </div>
           <div
-            class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center text-base sm:text-lg lg:text-xl border border-amber-200 shrink-0">
+            class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-100 text-amber-700 flex items-center justify-center text-lg sm:text-xl border border-amber-200/70 shrink-0 shadow-2xs">
             <i class="fa-solid fa-flag"></i>
           </div>
         </div>
 
         <div
-          class="bg-white border border-slate-300 rounded-lg p-3 sm:p-4 lg:p-5 shadow-sm flex items-center justify-between">
-          <div>
-            <div class="text-slate-500 font-medium text-xs sm:text-sm">ผ่านการตรวจคุณสมบัติแล้ว</div>
-            <div class="text-xl sm:text-2xl lg:text-3xl font-bold text-emerald-700 mt-1"><span
+          class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex items-center justify-between relative overflow-hidden">
+          <div class="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-emerald-500 to-teal-600"></div>
+          <div class="pl-1.5">
+            <div class="text-slate-500 font-semibold text-xs">ผ่านการตรวจคุณสมบัติแล้ว</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1 tracking-tight"><span
                 id="statApprovedTotal">0</span> <span
-                class="text-xs sm:text-sm font-normal text-slate-500">รายการ</span></div>
+                class="text-xs sm:text-sm font-medium text-slate-400">รายการ</span></div>
           </div>
           <div
-            class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center text-base sm:text-lg lg:text-xl border border-emerald-200">
+            class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100 text-emerald-700 flex items-center justify-center text-lg sm:text-xl border border-emerald-200/70 shrink-0 shadow-2xs">
             <i class="fa-solid fa-circle-check"></i>
           </div>
         </div>
 
         <div
-          class="bg-white border border-slate-300 rounded-lg p-3 sm:p-4 lg:p-5 shadow-sm flex items-center justify-between">
-          <div>
-            <div class="text-slate-500 font-medium text-xs sm:text-sm">รอตรวจสอบ / ต้องแก้ไข</div>
-            <div class="text-xl sm:text-2xl lg:text-3xl font-bold text-amber-600 mt-1"><span
-                id="statPendingTotal">0</span> <span class="text-xs sm:text-sm font-normal text-slate-500">รายการ</span>
+          class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex items-center justify-between relative overflow-hidden">
+          <div class="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-orange-400 to-rose-500"></div>
+          <div class="pl-1.5">
+            <div class="text-slate-500 font-semibold text-xs">รอตรวจสอบ / ต้องแก้ไข</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-orange-600 mt-1 tracking-tight"><span
+                id="statPendingTotal">0</span> <span class="text-xs sm:text-sm font-medium text-slate-400">รายการ</span>
             </div>
           </div>
           <div
-            class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center text-base sm:text-lg lg:text-xl border border-orange-200">
+            class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-orange-50 to-rose-100 text-orange-600 flex items-center justify-center text-lg sm:text-xl border border-orange-200/70 shrink-0 shadow-2xs">
             <i class="fa-solid fa-clock"></i>
           </div>
         </div>
       </div>
 
       <!-- แผงสรุปยอดผู้สมัครแยกแต่ละคณะสี (5 สี) แบบเต็มแถว -->
-      <div class="bg-white border border-slate-300 rounded-lg p-3 sm:p-4 shadow-sm mt-3">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-2 mb-2.5 border-b border-slate-200 gap-1.5">
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-2.5 mb-3 border-b border-slate-100 gap-1.5">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-amber-100"></span>
             <span class="font-bold text-slate-800 text-xs sm:text-sm">ยอดผู้สมัครแยกตามคณะสี (5 สี)</span>
-            <span class="text-[11px] text-slate-500 hidden sm:inline">• คลิกที่การ์ดคณะสีเพื่อเปิดดูรายชื่อผู้สมัครในตารางได้ทันที</span>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">• สรุปจำนวนทีมแต่ละคณะสีแบบเรียลไทม์</span>
           </div>
-          <div class="text-xs font-semibold text-slate-600">
-            รวมผู้สมัครคณะสีทั้งหมด: <strong class="text-amber-800 text-sm font-bold" id="statColorTotalDetail">0</strong> ทีม
+          <div class="text-xs font-semibold text-slate-500 bg-slate-50 px-3 py-1 rounded-full border border-slate-200/80">
+            รวมคณะสีทั้งหมด: <strong class="text-amber-700 text-sm font-extrabold" id="statColorTotalDetail">0</strong> ทีม
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
           <!-- 1. อัญชัน -->
-          <div onclick="filterColorTable('anchan')" class="cursor-pointer group p-2.5 rounded-lg border border-blue-200 bg-blue-50/70 hover:bg-blue-100 hover:border-blue-400 transition flex items-center justify-between shadow-2xs">
-            <div class="flex items-center space-x-2">
-              <span class="w-3.5 h-3.5 rounded-full bg-blue-600 border border-white shadow-xs shrink-0"></span>
+          <div onclick="filterColorTable('anchan')" class="cursor-pointer group p-3 rounded-xl border border-blue-200/80 bg-gradient-to-br from-blue-50/80 to-white hover:border-blue-400 hover:shadow-sm transition-all flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3.5 h-3.5 rounded-full bg-blue-600 ring-2 ring-blue-200 shrink-0"></span>
               <div>
                 <div class="font-bold text-blue-950 text-xs sm:text-sm group-hover:text-blue-700">คณะสีอัญชัน</div>
-                <div class="text-[10px] text-blue-600 font-medium">สีน้ำเงิน</div>
+                <div class="text-[10.5px] text-blue-600 font-medium">สีน้ำเงิน</div>
               </div>
             </div>
             <div class="text-right">
-              <div class="text-base sm:text-lg font-extrabold text-blue-900"><span id="statDetail_anchan">0</span> <span class="text-[10px] font-normal text-slate-500">ทีม</span></div>
+              <div class="text-lg font-extrabold text-blue-900 leading-none"><span id="statDetail_anchan">0</span></div>
+              <div class="text-[10px] text-slate-400 mt-0.5">ทีม</div>
             </div>
           </div>
 
           <!-- 2. นนทรี -->
-          <div onclick="filterColorTable('nontri')" class="cursor-pointer group p-2.5 rounded-lg border border-amber-200 bg-amber-50/70 hover:bg-amber-100 hover:border-amber-400 transition flex items-center justify-between shadow-2xs">
-            <div class="flex items-center space-x-2">
-              <span class="w-3.5 h-3.5 rounded-full bg-amber-400 border border-white shadow-xs shrink-0"></span>
+          <div onclick="filterColorTable('nontri')" class="cursor-pointer group p-3 rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50/80 to-white hover:border-amber-400 hover:shadow-sm transition-all flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3.5 h-3.5 rounded-full bg-amber-400 ring-2 ring-amber-200 shrink-0"></span>
               <div>
                 <div class="font-bold text-amber-950 text-xs sm:text-sm group-hover:text-amber-700">คณะสีนนทรี</div>
-                <div class="text-[10px] text-amber-600 font-medium">สีเหลือง</div>
+                <div class="text-[10.5px] text-amber-600 font-medium">สีเหลือง</div>
               </div>
             </div>
             <div class="text-right">
-              <div class="text-base sm:text-lg font-extrabold text-amber-900"><span id="statDetail_nontri">0</span> <span class="text-[10px] font-normal text-slate-500">ทีม</span></div>
+              <div class="text-lg font-extrabold text-amber-900 leading-none"><span id="statDetail_nontri">0</span></div>
+              <div class="text-[10px] text-slate-400 mt-0.5">ทีม</div>
             </div>
           </div>
 
           <!-- 3. ปาริชาต -->
-          <div onclick="filterColorTable('parichat')" class="cursor-pointer group p-2.5 rounded-lg border border-rose-200 bg-rose-50/70 hover:bg-rose-100 hover:border-rose-400 transition flex items-center justify-between shadow-2xs">
-            <div class="flex items-center space-x-2">
-              <span class="w-3.5 h-3.5 rounded-full bg-rose-600 border border-white shadow-xs shrink-0"></span>
+          <div onclick="filterColorTable('parichat')" class="cursor-pointer group p-3 rounded-xl border border-rose-200/80 bg-gradient-to-br from-rose-50/80 to-white hover:border-rose-400 hover:shadow-sm transition-all flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3.5 h-3.5 rounded-full bg-rose-600 ring-2 ring-rose-200 shrink-0"></span>
               <div>
                 <div class="font-bold text-rose-950 text-xs sm:text-sm group-hover:text-rose-700">คณะปาริชาต</div>
-                <div class="text-[10px] text-rose-600 font-medium">สีแดง</div>
+                <div class="text-[10.5px] text-rose-600 font-medium">สีแดง</div>
               </div>
             </div>
             <div class="text-right">
-              <div class="text-base sm:text-lg font-extrabold text-rose-900"><span id="statDetail_parichat">0</span> <span class="text-[10px] font-normal text-slate-500">ทีม</span></div>
+              <div class="text-lg font-extrabold text-rose-900 leading-none"><span id="statDetail_parichat">0</span></div>
+              <div class="text-[10px] text-slate-400 mt-0.5">ทีม</div>
             </div>
           </div>
 
           <!-- 4. เอื้องช่อแสด -->
-          <div onclick="filterColorTable('euang')" class="cursor-pointer group p-2.5 rounded-lg border border-orange-200 bg-orange-50/70 hover:bg-orange-100 hover:border-orange-400 transition flex items-center justify-between shadow-2xs">
-            <div class="flex items-center space-x-2">
-              <span class="w-3.5 h-3.5 rounded-full bg-orange-500 border border-white shadow-xs shrink-0"></span>
+          <div onclick="filterColorTable('euang')" class="cursor-pointer group p-3 rounded-xl border border-orange-200/80 bg-gradient-to-br from-orange-50/80 to-white hover:border-orange-400 hover:shadow-sm transition-all flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3.5 h-3.5 rounded-full bg-orange-500 ring-2 ring-orange-200 shrink-0"></span>
               <div>
                 <div class="font-bold text-orange-950 text-xs sm:text-sm group-hover:text-orange-700">คณะสีเอื้องช่อแสด</div>
-                <div class="text-[10px] text-orange-600 font-medium">สีแสด</div>
+                <div class="text-[10.5px] text-orange-600 font-medium">สีแสด</div>
               </div>
             </div>
             <div class="text-right">
-              <div class="text-base sm:text-lg font-extrabold text-orange-900"><span id="statDetail_euang">0</span> <span class="text-[10px] font-normal text-slate-500">ทีม</span></div>
+              <div class="text-lg font-extrabold text-orange-900 leading-none"><span id="statDetail_euang">0</span></div>
+              <div class="text-[10px] text-slate-400 mt-0.5">ทีม</div>
             </div>
           </div>
 
           <!-- 5. อินทนิล -->
-          <div onclick="filterColorTable('inthanin')" class="cursor-pointer group p-2.5 rounded-lg border border-purple-200 bg-purple-50/70 hover:bg-purple-100 hover:border-purple-400 transition flex items-center justify-between col-span-2 sm:col-span-1 shadow-2xs">
-            <div class="flex items-center space-x-2">
-              <span class="w-3.5 h-3.5 rounded-full bg-purple-600 border border-white shadow-xs shrink-0"></span>
+          <div onclick="filterColorTable('inthanin')" class="cursor-pointer group p-3 rounded-xl border border-purple-200/80 bg-gradient-to-br from-purple-50/80 to-white hover:border-purple-400 hover:shadow-sm transition-all flex items-center justify-between col-span-2 sm:col-span-1">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3.5 h-3.5 rounded-full bg-purple-600 ring-2 ring-purple-200 shrink-0"></span>
               <div>
                 <div class="font-bold text-purple-950 text-xs sm:text-sm group-hover:text-purple-700">คณะสีอินทนิล</div>
-                <div class="text-[10px] text-purple-600 font-medium">สีม่วง</div>
+                <div class="text-[10.5px] text-purple-600 font-medium">สีม่วง</div>
               </div>
             </div>
             <div class="text-right">
-              <div class="text-base sm:text-lg font-extrabold text-purple-900"><span id="statDetail_inthanin">0</span> <span class="text-[10px] font-normal text-slate-500">ทีม</span></div>
+              <div class="text-lg font-extrabold text-purple-900 leading-none"><span id="statDetail_inthanin">0</span></div>
+              <div class="text-[10px] text-slate-400 mt-0.5">ทีม</div>
             </div>
           </div>
         </div>
@@ -581,43 +621,43 @@
     </div>
 
     <!-- หน้าแดชบอร์ดบริหารจัดการ -->
-    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full space-y-6">
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full space-y-6">
 
       <!-- แผงแท็บบริหารจัดการ -->
-      <div class="bg-white border border-slate-300 rounded shadow-sm overflow-hidden">
+      <div class="bg-white border border-slate-200/90 rounded-2xl shadow-md shadow-slate-200/60 overflow-hidden">
 
-        <!-- แท็บนำทางหลักของระบบหลังบ้าน -->
+        <!-- แท็บนำทางหลักของระบบหลังบ้าน (Modern Pill Segmented Bar) -->
         <div
-          class="flex flex-wrap items-center justify-between border-b border-slate-300 bg-slate-100 px-3 sm:px-4 pt-2 gap-2">
-          <div class="flex flex-wrap gap-1 w-full pb-1 sm:pb-0">
+          class="flex flex-wrap items-center justify-between border-b border-slate-200/80 bg-slate-100/80 px-3 sm:px-4 py-2.5 gap-2">
+          <div class="flex flex-wrap gap-1.5 w-full">
             <button onclick="switchTab('settings')" id="tabSettingsBtn"
-              class="gov-tab-active px-2.5 sm:px-3 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap">
+              class="gov-tab-active px-3 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap cursor-pointer">
               <i class="fa-solid fa-gear mr-1 text-amber-600"></i> <span>1. ตั้งค่าข้อมูลระบบ (CMS)</span>
             </button>
             <button onclick="switchTab('apply')" id="tabApplyBtn"
-              class="gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap">
+              class="gov-tab-inactive px-3 py-2 text-xs sm:text-sm whitespace-nowrap cursor-pointer">
               <i class="fa-regular fa-pen-to-square mr-1 text-emerald-600"></i> <span>2. หน้าสมัครออนไลน์</span>
             </button>
             <button onclick="switchTab('council')" id="tabCouncilBtn"
-              class="gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap">
+              class="gov-tab-inactive px-3 py-2 text-xs sm:text-sm whitespace-nowrap cursor-pointer">
               <i class="fa-solid fa-landmark mr-1 text-blue-700"></i> <span>3. สภานักเรียน</span>
             </button>
             <button onclick="switchTab('color')" id="tabColorBtn"
-              class="gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap">
+              class="gov-tab-inactive px-3 py-2 text-xs sm:text-sm whitespace-nowrap cursor-pointer">
               <i class="fa-solid fa-flag mr-1 text-amber-700"></i> <span>4. คณะสี (5 สี)</span>
             </button>
             <button onclick="switchTab('positions')" id="tabPositionsBtn"
-              class="gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap">
+              class="gov-tab-inactive px-3 py-2 text-xs sm:text-sm whitespace-nowrap cursor-pointer">
               <i class="fa-solid fa-users-gear mr-1 text-indigo-600"></i> <span>5. ชื่อตำแหน่ง</span>
             </button>
             <button onclick="switchTab('reports')" id="tabReportsBtn"
-              class="gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5">
+              class="gov-tab-inactive px-3 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
               <span>6. แจ้งเหตุ / ร้องเรียน</span>
               <span id="adminReportsPendingBadge" class="hidden bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
             </button>
             <button onclick="switchTab('behavior')" id="tabBehaviorBtn"
-              class="gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5">
+              class="gov-tab-inactive px-3 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-star-half-stroke text-emerald-600"></i>
               <span>7. ติดตามพฤติกรรม (3 ครั้ง)</span>
             </button>
@@ -2660,48 +2700,51 @@
 
         <!-- VIEW 7: ระบบติดตามและบันทึกคะแนนพฤติกรรมนักเรียน 3 ครั้งแบบเรียลไทม์ -->
         <div id="viewBehaviorTracking" class="hidden">
-          <div class="p-3.5 bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 border-b border-emerald-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
-            <div class="space-y-1">
-              <div class="font-bold text-emerald-950 text-sm flex flex-wrap items-center gap-2">
-                <span><i class="fa-solid fa-star-half-stroke text-emerald-700 mr-1.5"></i>ระบบกรอกและติดตามคะแนนพฤติกรรมนักเรียน 3 ครั้ง (เรียลไทม์)</span>
-                <span id="behaviorLiveSyncPill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10.5px] font-bold">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> ซิงค์เรียลไทม์อัตโนมัติ
+          <div class="p-4 sm:p-5 bg-gradient-to-r from-[#f0fdf4] via-emerald-50/70 to-sky-50/80 border-b border-emerald-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 text-xs">
+            <div class="space-y-1.5">
+              <div class="font-extrabold text-slate-900 text-sm sm:text-base flex flex-wrap items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white inline-flex items-center justify-center shadow-sm shrink-0">
+                  <i class="fa-solid fa-star-half-stroke"></i>
+                </span>
+                <span>ระบบกรอกและติดตามคะแนนพฤติกรรมนักเรียน 3 ครั้ง</span>
+                <span id="behaviorLiveSyncPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300/80 text-[11px] font-bold">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> เรียลไทม์อัตโนมัติ
                 </span>
               </div>
-              <p class="text-slate-600 text-[11.5px]">
-                ครูหัวหน้าระดับสามารถกด <strong>- / +</strong> หรือพิมพ์ตัวเลขเพิ่ม/ลดคะแนนแต่ละครั้งได้ทันที ข้อมูลบันทึกลงระบบคลาวด์โดยตรงและอัปเดตระหว่างครูทุกคนอัตโนมัติ
+              <p class="text-slate-600 text-xs leading-relaxed">
+                ครูหัวหน้าระดับสามารถกดปุ่ม <strong>- / +</strong> หรือพิมพ์ตัวเลขเพิ่ม/ลดคะแนน และเลือกหมายเหตุด่วนแต่ละครั้งได้ทันที ข้อมูลบันทึกขึ้นคลาวด์และซิงค์ระหว่างครูทุกคนอัตโนมัติ
               </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button type="button" onclick="loadBehaviorTrackingData(true)" class="gov-btn gov-btn-navy text-xs cursor-pointer">
-                <i class="fa-solid fa-rotate mr-1"></i> ดึงข้อมูลล่าสุด
+                <i class="fa-solid fa-rotate mr-1.5"></i> ดึงข้อมูลล่าสุด
               </button>
-              <button type="button" onclick="exportBehaviorExcel()" class="gov-btn bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs cursor-pointer shadow-xs">
-                <i class="fa-solid fa-file-excel mr-1"></i> ส่งออก Excel (3 ครั้ง)
+              <button type="button" onclick="exportBehaviorExcel()" class="gov-btn gov-btn-green text-xs cursor-pointer">
+                <i class="fa-solid fa-file-excel mr-1.5"></i> ส่งออก Excel (3 ครั้ง)
               </button>
             </div>
           </div>
 
-          <div class="p-3 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="p-4 bg-white border-b border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">กรองพรรค / ทีม</label>
-              <select id="behaviorPartyFilter" onchange="renderBehaviorTracking()" class="gov-select w-full font-semibold">
+              <label class="block font-bold text-slate-700 mb-1.5"><i class="fa-solid fa-filter text-blue-600 mr-1"></i>กรองพรรค / ทีม</label>
+              <select id="behaviorPartyFilter" onchange="renderBehaviorTracking()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-semibold text-slate-800 focus:bg-white focus:border-[#143366] focus:ring-2 focus:ring-blue-900/10 outline-none transition">
                 <option value="all_council">เฉพาะสภานักเรียน (ทุกพรรค)</option>
                 <option value="all">ทั้งหมด (สภานักเรียน + ประธานคณะสี)</option>
                 <option value="all_color">เฉพาะประธานคณะสี</option>
               </select>
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">ค้นหานักเรียน / ห้อง / เลขประจำตัว</label>
-              <input type="text" id="behaviorSearchInput" oninput="renderBehaviorTracking()" placeholder="พิมพ์ชื่อนักเรียน, ห้อง, เลขประจำตัว..." class="gov-input w-full bg-white">
+              <label class="block font-bold text-slate-700 mb-1.5"><i class="fa-solid fa-magnifying-glass text-slate-500 mr-1"></i>ค้นหานักเรียน / ห้อง / เลขประจำตัว</label>
+              <input type="text" id="behaviorSearchInput" oninput="renderBehaviorTracking()" placeholder="พิมพ์ชื่อนักเรียน, ห้อง, เลขประจำตัว..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:bg-white focus:border-[#143366] focus:ring-2 focus:ring-blue-900/10 outline-none transition">
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">ชื่อผู้บันทึก (ครูหัวหน้าระดับ)</label>
-              <input type="text" id="behaviorRecorderName" value="ครูหัวหน้าระดับ" class="gov-input w-full bg-white font-semibold text-[#0f2942]" placeholder="เช่น ครูหัวหน้าระดับ ม.4">
+              <label class="block font-bold text-slate-700 mb-1.5"><i class="fa-solid fa-user-pen text-emerald-600 mr-1"></i>ชื่อผู้บันทึก (ครูหัวหน้าระดับ)</label>
+              <input type="text" id="behaviorRecorderName" value="ครูหัวหน้าระดับ" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-semibold text-[#0f2942] focus:bg-white focus:border-[#143366] focus:ring-2 focus:ring-blue-900/10 outline-none transition" placeholder="เช่น ครูหัวหน้าระดับ ม.4">
             </div>
           </div>
 
-          <div id="behaviorPartiesContainer" class="p-3 sm:p-4 space-y-5 bg-slate-100/60">
+          <div id="behaviorPartiesContainer" class="p-4 sm:p-5 space-y-5 bg-[#f4f7fb]">
             <div class="p-8 text-center text-slate-500 text-xs">กำลังโหลดข้อมูลรายชื่อนักเรียนและคะแนนพฤติกรรม...</div>
           </div>
         </div>
@@ -8936,15 +8979,21 @@
           userDisplay.textContent = role === 'teacher' ? `${WDSDB.getAdminUser()} (ครูหัวหน้าระดับ)` : WDSDB.getAdminUser();
         }
 
-        // ซ่อนแท็บแอดมินทั้งหมด (1-5) หากเข้าสู่ระบบด้วยบัญชีครูหัวหน้าระดับ ให้เห็นเฉพาะแท็บ 6 (แจ้งเหตุ/ร้องเรียน) และแท็บ 7 (ติดตามพฤติกรรม 3 ครั้ง)
+        // ซ่อนแท็บแอดมินทั้งหมด (1-5) และปุ่มตั้งค่า CMS หากเข้าสู่ระบบด้วยบัญชีครูหัวหน้าระดับ ให้เห็นเฉพาะแท็บ 6 และแท็บ 7
         const role = (typeof WDSDB.getAdminRole === 'function') ? WDSDB.getAdminRole() : 'admin';
-        ['tabSettingsBtn', 'tabApplyBtn', 'tabPositionsBtn', 'tabCouncilBtn', 'tabColorBtn'].forEach(btnId => {
+        ['tabSettingsBtn', 'tabApplyBtn', 'tabPositionsBtn', 'tabCouncilBtn', 'tabColorBtn', 'adminCmsHintBar', 'headerExportExcelBtn', 'headerManualLink'].forEach(btnId => {
           const el = document.getElementById(btnId);
           if (el) {
             if (role === 'teacher') el.classList.add('hidden');
             else el.classList.remove('hidden');
           }
         });
+        const hdrTitle = document.getElementById('adminHeaderTitle');
+        if (hdrTitle) {
+          hdrTitle.textContent = role === 'teacher'
+            ? 'ระบบติดตามคะแนนพฤติกรรมและรับเรื่องร้องเรียน'
+            : 'ระบบบริหารจัดการหลังบ้าน (CMS)';
+        }
 
         try {
           initHeroBannerDragInteraction();
@@ -9316,15 +9365,15 @@
         }).join('');
 
         return `
-          <div class="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden">
-            <div class="bg-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-[#0e2245] via-[#153466] to-[#1a3e78] text-white px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#d4a843]/70">
               <div>
-                <div class="font-bold text-sm">${escapeHTML(g.title)}</div>
-                <div class="text-[11px] text-slate-300">${escapeHTML(g.subtitle)}</div>
+                <div class="font-extrabold text-sm sm:text-base tracking-tight">${escapeHTML(g.title)}</div>
+                <div class="text-[11.5px] text-sky-100/85 mt-0.5">${escapeHTML(g.subtitle)}</div>
               </div>
               <div class="flex items-center gap-2 text-xs">
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-bold">
-                  ผ่านเกณฑ์ (≥ ${minBeh}): ${passCnt}/${g.students.length} คน
+                <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-bold">
+                  <i class="fa-solid fa-circle-check mr-1"></i>ผ่านเกณฑ์ (≥ ${minBeh}): ${passCnt}/${g.students.length} คน
                 </span>
               </div>
             </div>
