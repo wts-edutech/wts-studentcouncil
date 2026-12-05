@@ -8979,9 +8979,9 @@
           userDisplay.textContent = role === 'teacher' ? `${WDSDB.getAdminUser()} (ครูหัวหน้าระดับ)` : WDSDB.getAdminUser();
         }
 
-        // ซ่อนแท็บแอดมินทั้งหมด (1-5) และปุ่มตั้งค่า CMS หากเข้าสู่ระบบด้วยบัญชีครูหัวหน้าระดับ ให้เห็นเฉพาะแท็บ 6 และแท็บ 7
+        // ซ่อนแท็บแอดมินทั้งหมด (1-5), แผงสถิติภาพรวม และปุ่มตั้งค่า CMS หากเข้าสู่ระบบด้วยบัญชีครูหัวหน้าระดับ ให้เห็นเฉพาะแท็บ 6 และแท็บ 7
         const role = (typeof WDSDB.getAdminRole === 'function') ? WDSDB.getAdminRole() : 'admin';
-        ['tabSettingsBtn', 'tabApplyBtn', 'tabPositionsBtn', 'tabCouncilBtn', 'tabColorBtn', 'adminCmsHintBar', 'headerExportExcelBtn', 'headerManualLink'].forEach(btnId => {
+        ['tabSettingsBtn', 'tabApplyBtn', 'tabPositionsBtn', 'tabCouncilBtn', 'tabColorBtn', 'adminCmsHintBar', 'adminStatsSummary', 'headerExportExcelBtn', 'headerManualLink'].forEach(btnId => {
           const el = document.getElementById(btnId);
           if (el) {
             if (role === 'teacher') el.classList.add('hidden');
