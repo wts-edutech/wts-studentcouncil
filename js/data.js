@@ -968,6 +968,8 @@ const DEFAULT_SITE_CONFIG = {
   configVersion: '2570.95',
   adminUsername: 'admin',
   adminPassword: 'admin1234',
+  teacherUsername: 'teacher',
+  teacherPassword: 'wts2570',
   schoolName: 'โรงเรียนวชิรธรรมสาธิต',
   schoolNameEn: 'WACHIRATHAMSATIT SCHOOL',
   schoolLogo: DEFAULT_SCHOOL_LOGO,
@@ -2528,8 +2530,18 @@ const WDSDB = {
 
   getAdminUser() {
     try {
+      const role = this.getAdminRole();
       const cfg = this.getConfig();
+      if (role === 'teacher') return cfg.teacherUsername || 'teacher';
       return cfg.adminUsername || 'admin';
+    } catch (e) {
+      return 'admin';
+    }
+  },
+
+  getAdminRole() {
+    try {
+      return sessionStorage.getItem('wds_admin_role') || localStorage.getItem('wds_admin_role') || 'admin';
     } catch (e) {
       return 'admin';
     }
@@ -2541,29 +2553,51 @@ const WDSDB = {
     
     let validUser = 'admin';
     let validPass = 'admin1234';
+    let teacherUser = 'teacher';
+    let teacherPass = 'wts2570';
     try {
       const cfg = this.getConfig();
       if (cfg.adminUsername) validUser = String(cfg.adminUsername).trim();
       if (cfg.adminPassword) validPass = String(cfg.adminPassword).trim();
+      if (cfg.teacherUsername) teacherUser = String(cfg.teacherUsername).trim();
+      if (cfg.teacherPassword) teacherPass = String(cfg.teacherPassword).trim();
     } catch (e) {}
 
-    const isUserMatch = inputU.toLowerCase() === validUser.toLowerCase();
-    const isPassMatch = inputP === validPass;
+    let matchedRole = null;
+    if (inputU.toLowerCase() === validUser.toLowerCase() && inputP === validPass) {
+      matchedRole = 'admin';
+    } else if (teacherUser && teacherPass && inputU.toLowerCase() === teacherUser.toLowerCase() && inputP === teacherPass) {
+      matchedRole = 'teacher';
+    }
 
-    if (isUserMatch && isPassMatch) {
-      try { sessionStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, 'true'); } catch (e) {}
+    if (matchedRole) {
       try {
-        if (rememberMe) localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, 'true');
-        else localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+        sessionStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, 'true');
+        sessionStorage.setItem('wds_admin_role', matchedRole);
       } catch (e) {}
-      return { success: true };
+      try {
+        if (remember) {
+          localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, 'true');
+          localStorage.setItem('wds_admin_role', matchedRole);
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+          localStorage.removeItem('wds_admin_role');
+        }
+      } catch (e) {}
+      return { success: true, role: matchedRole };
     }
     return { success: false, message: 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบและลองใหม่อีกครั้ง' };
   },
 
   logoutAdmin() {
-    try { sessionStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH); } catch (e) {}
-    try { localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH); } catch (e) {}
+    try {
+      sessionStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+      sessionStorage.removeItem('wds_admin_role');
+    } catch (e) {}
+    try {
+      localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+      localStorage.removeItem('wds_admin_role');
+    } catch (e) {}
   },
 
   updateAdminCredentials(currentPassword, newUsername, newPassword) {

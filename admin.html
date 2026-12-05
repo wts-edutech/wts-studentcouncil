@@ -563,6 +563,11 @@
               <span>6. แจ้งเหตุ / ร้องเรียน</span>
               <span id="adminReportsPendingBadge" class="hidden bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
             </button>
+            <button onclick="switchTab('behavior')" id="tabBehaviorBtn"
+              class="gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5">
+              <i class="fa-solid fa-star-half-stroke text-emerald-600"></i>
+              <span>7. ติดตามพฤติกรรม (3 ครั้ง)</span>
+            </button>
           </div>
 
           <div class="pb-1.5 hidden flex flex-wrap items-center gap-2" id="toolbarExportGroup">
@@ -676,6 +681,28 @@
                       class="gov-btn bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3.5 py-1.5 shadow cursor-pointer">
                       <i class="fa-solid fa-key mr-1.5"></i> บันทึกเปลี่ยนรหัสผ่านทันที
                     </button>
+                  </div>
+
+                  <!-- บัญชีครูหัวหน้าระดับสำหรับกรอกคะแนนพฤติกรรม 3 ครั้ง -->
+                  <div class="pt-3 border-t border-slate-700/80 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-emerald-300"><i class="fa-solid fa-chalkboard-user mr-1.5"></i>บัญชีสำหรับครูหัวหน้าระดับ (เข้ากรอกคะแนนพฤติกรรม 3 ครั้งเท่านั้น)</span>
+                      <span class="text-[11px] text-slate-400">บันทึกอัปเดตพร้อมปุ่ม "บันทึกข้อมูลเว็บไซต์"</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      <div>
+                        <label class="block font-semibold text-slate-200 mb-1">ชื่อผู้ใช้ครูหัวหน้าระดับ</label>
+                        <input type="text" id="cfg_teacherUsername" autocomplete="off"
+                          class="gov-input w-full bg-slate-800 border-slate-600 text-white focus:bg-slate-700 font-mono text-sm"
+                          placeholder="เช่น teacher">
+                      </div>
+                      <div>
+                        <label class="block font-semibold text-slate-200 mb-1">รหัสผ่านครูหัวหน้าระดับ</label>
+                        <input type="text" id="cfg_teacherPassword" autocomplete="off"
+                          class="gov-input w-full bg-slate-800 border-slate-600 text-white focus:bg-slate-700 font-mono text-sm"
+                          placeholder="เช่น wts2570">
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -2578,6 +2605,54 @@
           </div>
         </div>
 
+        <!-- VIEW 7: ระบบติดตามและบันทึกคะแนนพฤติกรรมนักเรียน 3 ครั้งแบบเรียลไทม์ -->
+        <div id="viewBehaviorTracking" class="hidden">
+          <div class="p-3.5 bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 border-b border-emerald-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+            <div class="space-y-1">
+              <div class="font-bold text-emerald-950 text-sm flex flex-wrap items-center gap-2">
+                <span><i class="fa-solid fa-star-half-stroke text-emerald-700 mr-1.5"></i>ระบบกรอกและติดตามคะแนนพฤติกรรมนักเรียน 3 ครั้ง (เรียลไทม์)</span>
+                <span id="behaviorLiveSyncPill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10.5px] font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> ซิงค์เรียลไทม์อัตโนมัติ
+                </span>
+              </div>
+              <p class="text-slate-600 text-[11.5px]">
+                ครูหัวหน้าระดับสามารถกด <strong>- / +</strong> หรือพิมพ์ตัวเลขเพิ่ม/ลดคะแนนแต่ละครั้งได้ทันที ข้อมูลบันทึกลงระบบคลาวด์โดยตรงและอัปเดตระหว่างครูทุกคนอัตโนมัติ
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="loadBehaviorTrackingData(true)" class="gov-btn gov-btn-navy text-xs cursor-pointer">
+                <i class="fa-solid fa-rotate mr-1"></i> ดึงข้อมูลล่าสุด
+              </button>
+              <button type="button" onclick="exportBehaviorExcel()" class="gov-btn bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs cursor-pointer shadow-xs">
+                <i class="fa-solid fa-file-excel mr-1"></i> ส่งออก Excel (3 ครั้ง)
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">กรองพรรค / ทีม</label>
+              <select id="behaviorPartyFilter" onchange="renderBehaviorTracking()" class="gov-select w-full font-semibold">
+                <option value="all_council">เฉพาะสภานักเรียน (ทุกพรรค)</option>
+                <option value="all">ทั้งหมด (สภานักเรียน + ประธานคณะสี)</option>
+                <option value="all_color">เฉพาะประธานคณะสี</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">ค้นหานักเรียน / ห้อง / เลขประจำตัว</label>
+              <input type="text" id="behaviorSearchInput" oninput="renderBehaviorTracking()" placeholder="พิมพ์ชื่อนักเรียน, ห้อง, เลขประจำตัว..." class="gov-input w-full bg-white">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">ชื่อผู้บันทึก (ครูหัวหน้าระดับ)</label>
+              <input type="text" id="behaviorRecorderName" value="ครูหัวหน้าระดับ" class="gov-input w-full bg-white font-semibold text-[#0f2942]" placeholder="เช่น ครูหัวหน้าระดับ ม.4">
+            </div>
+          </div>
+
+          <div id="behaviorPartiesContainer" class="p-3 sm:p-4 space-y-5 bg-slate-100/60">
+            <div class="p-8 text-center text-slate-500 text-xs">กำลังโหลดข้อมูลรายชื่อนักเรียนและคะแนนพฤติกรรม...</div>
+          </div>
+        </div>
+
       </div>
 
     </main>
@@ -3031,19 +3106,22 @@
       const aBtn = document.getElementById('tabApplyBtn');
       const pBtn = document.getElementById('tabPositionsBtn');
       const rBtn = document.getElementById('tabReportsBtn');
+      const bBtn = document.getElementById('tabBehaviorBtn');
       const viewReg = document.getElementById('viewRegistries');
       const viewSet = document.getElementById('viewSettings');
       const viewApply = document.getElementById('viewApplyManager');
       const viewPos = document.getElementById('viewPositions');
       const viewRep = document.getElementById('viewReports');
+      const viewBeh = document.getElementById('viewBehaviorTracking');
       const exportGrp = document.getElementById('toolbarExportGroup');
 
-      if (cBtn) cBtn.className = 'gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap';
-      if (kBtn) kBtn.className = 'gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap';
-      if (sBtn) sBtn.className = 'gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap';
-      if (aBtn) aBtn.className = 'gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap';
-      if (pBtn) pBtn.className = 'gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap';
-      if (rBtn) rBtn.className = 'gov-tab-inactive px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5';
+      if (cBtn) cBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap';
+      if (kBtn) kBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap';
+      if (sBtn) sBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap';
+      if (aBtn) aBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap';
+      if (pBtn) pBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap';
+      if (rBtn) rBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5';
+      if (bBtn) bBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5';
 
       updateStatsDashboard();
 
@@ -3059,6 +3137,7 @@
       }
 
       if (viewRep) viewRep.classList.add('hidden');
+      if (viewBeh) viewBeh.classList.add('hidden');
 
       if (tab === 'settings') {
         if (sBtn) sBtn.className = 'gov-tab-active px-3 sm:px-4 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap';
@@ -3089,7 +3168,7 @@
           loadPositionsIntoForm();
         }
       } else if (tab === 'reports') {
-        if (rBtn) rBtn.className = 'gov-tab-active px-3 sm:px-4 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap flex items-center gap-1.5';
+        if (rBtn) rBtn.className = 'gov-tab-active px-2.5 sm:px-3 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap flex items-center gap-1.5';
         if (viewReg) viewReg.classList.add('hidden');
         if (viewSet) viewSet.classList.add('hidden');
         if (viewApply) viewApply.classList.add('hidden');
@@ -3097,6 +3176,15 @@
         if (viewRep) viewRep.classList.remove('hidden');
         if (exportGrp) exportGrp.classList.add('hidden');
         loadAdminReports(false);
+      } else if (tab === 'behavior') {
+        if (bBtn) bBtn.className = 'gov-tab-active px-2.5 sm:px-3 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap flex items-center gap-1.5';
+        if (viewReg) viewReg.classList.add('hidden');
+        if (viewSet) viewSet.classList.add('hidden');
+        if (viewApply) viewApply.classList.add('hidden');
+        if (viewPos) viewPos.classList.add('hidden');
+        if (viewBeh) viewBeh.classList.remove('hidden');
+        if (exportGrp) exportGrp.classList.add('hidden');
+        loadBehaviorTrackingData(false);
       } else if (tab === 'council') {
         if (cBtn) cBtn.className = 'gov-tab-active px-3 sm:px-4 py-2 text-xs sm:text-sm text-[#1a365d] whitespace-nowrap';
         if (viewReg) viewReg.classList.remove('hidden');
@@ -3125,6 +3213,10 @@
       document.getElementById('cfg_adminNewPassword').value = '';
       document.getElementById('cfg_adminConfirmPassword').value = '';
       document.getElementById('cfg_adminCurrentPassword').value = '';
+      const tUserEl = document.getElementById('cfg_teacherUsername');
+      const tPassEl = document.getElementById('cfg_teacherPassword');
+      if (tUserEl) tUserEl.value = cfg.teacherUsername || 'teacher';
+      if (tPassEl) tPassEl.value = cfg.teacherPassword || 'wts2570';
 
       document.getElementById('cfg_schoolName').value = cfg.schoolName || '';
       document.getElementById('cfg_schoolNameEn').value = cfg.schoolNameEn || 'WACHIRATHAMSATIT SCHOOL';
@@ -5835,6 +5927,8 @@
         const newConfig = {
           adminUsername: finalAdminUser,
           adminPassword: finalAdminPass,
+          teacherUsername: getTrimmed('cfg_teacherUsername') || 'teacher',
+          teacherPassword: getTrimmed('cfg_teacherPassword') || 'wts2570',
           schoolName: schoolNameVal,
           schoolNameEn: getTrimmed('cfg_schoolNameEn'),
           schoolLogo: getVal('settingLogoData'),
@@ -8780,7 +8874,20 @@
           userBadge.classList.remove('hidden');
           userBadge.style.display = 'inline-flex';
         }
-        if (userDisplay) userDisplay.textContent = WDSDB.getAdminUser();
+        if (userDisplay) {
+          const role = (typeof WDSDB.getAdminRole === 'function') ? WDSDB.getAdminRole() : 'admin';
+          userDisplay.textContent = role === 'teacher' ? `${WDSDB.getAdminUser()} (ครูหัวหน้าระดับ)` : WDSDB.getAdminUser();
+        }
+
+        // ซ่อนแท็บตั้งค่า CMS หากเข้าสู่ระบบด้วยบัญชีครูหัวหน้าระดับ
+        const role = (typeof WDSDB.getAdminRole === 'function') ? WDSDB.getAdminRole() : 'admin';
+        ['tabSettingsBtn', 'tabApplyBtn', 'tabPositionsBtn'].forEach(btnId => {
+          const el = document.getElementById(btnId);
+          if (el) {
+            if (role === 'teacher') el.classList.add('hidden');
+            else el.classList.remove('hidden');
+          }
+        });
 
         try {
           initHeroBannerDragInteraction();
@@ -8789,7 +8896,10 @@
         }
         try {
           const urlParams = new URLSearchParams(window.location.search);
-          const tabParam = urlParams.get('tab') || 'settings';
+          let tabParam = urlParams.get('tab') || (role === 'teacher' ? 'behavior' : 'settings');
+          if (role === 'teacher' && ['settings', 'apply', 'positions'].includes(tabParam)) {
+            tabParam = 'behavior';
+          }
           switchTab(tabParam);
         } catch (e) {
           console.warn('switchTab:', e);
@@ -8875,10 +8985,396 @@
           WDSDB.syncApplicationsFromCloud().then(() => {
             if (typeof updateStatsDashboard === 'function') updateStatsDashboard();
             if (typeof renderTable === 'function' && (activeTab === 'council' || activeTab === 'color')) renderTable();
+            if (activeTab === 'behavior' && typeof renderBehaviorTracking === 'function') renderBehaviorTracking();
           }).catch(() => { });
         }
       }, 60000);
+
+      // ซิงค์คะแนนพฤติกรรม 3 ครั้งแบบเรียลไทม์ทุก 15 วินาทีเมื่อเปิดแท็บติดตามพฤติกรรมอยู่
+      setInterval(() => {
+        if (document.hidden || activeTab !== 'behavior') return;
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.closest && activeEl.closest('#behaviorPartiesContainer') && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
+          return; // ไม่ทับช่องที่ครูกำลังพิมพ์อยู่
+        }
+        loadBehaviorTrackingData(false);
+      }, 15000);
     });
+
+    // ===== ระบบกรอกและติดตามคะแนนพฤติกรรมนักเรียน 3 ครั้ง (Real-time) =====
+    let behaviorRecordsMap = {};
+    let _behaviorFilterPopulated = false;
+
+    async function loadBehaviorTrackingData(showToastMsg = false) {
+      try {
+        const res = await fetch(`/api/storage?type=behavior&_cb=${Date.now()}`, { cache: 'no-store' });
+        const j = await res.json().catch(() => ({}));
+        if (res.ok && j.ok) {
+          behaviorRecordsMap = (j.data && typeof j.data === 'object' && !Array.isArray(j.data)) ? j.data : {};
+          populateBehaviorFilterOptions();
+          if (activeTab === 'behavior') renderBehaviorTracking();
+          if (showToastMsg) showToast('✅ อัปเดตคะแนนพฤติกรรมล่าสุดเรียลไทม์แล้ว', 'success');
+        }
+      } catch (err) {
+        console.warn('loadBehaviorTrackingData error:', err);
+        if (showToastMsg) showToast('ไม่สามารถดึงข้อมูลคะแนนพฤติกรรมได้', 'error');
+      }
+    }
+
+    function populateBehaviorFilterOptions() {
+      const sel = document.getElementById('behaviorPartyFilter');
+      if (!sel) return;
+      const curVal = sel.value || 'all_council';
+      const councils = (typeof WDSDB !== 'undefined' && WDSDB.getCouncilList) ? WDSDB.getCouncilList() : [];
+      const colors = (typeof WDSDB !== 'undefined' && WDSDB.getColorList) ? WDSDB.getColorList() : [];
+
+      let html = `
+        <option value="all_council">เฉพาะสภานักเรียน (ทุกพรรค ${councils.length} พรรค)</option>
+        <option value="all">ทั้งหมด (สภานักเรียน + ประธานคณะสี)</option>
+        <option value="all_color">เฉพาะประธานคณะสี (${colors.length} ทีม)</option>
+      `;
+      if (councils.length > 0) {
+        html += '<optgroup label="เลือกดูรายพรรค (สภานักเรียน)">';
+        councils.forEach((p, idx) => {
+          html += `<option value="${escapeHTML(p.id)}">พรรคที่ ${idx + 1}: ${escapeHTML(p.partyName || '-')}${p.candidateNumber ? ' (เบอร์ ' + escapeHTML(p.candidateNumber) + ')' : ''}</option>`;
+        });
+        html += '</optgroup>';
+      }
+      sel.innerHTML = html;
+      if ([...sel.options].some(o => o.value === curVal)) sel.value = curVal;
+      _behaviorFilterPopulated = true;
+    }
+
+    function buildBehaviorPartyGroups() {
+      const filterVal = document.getElementById('behaviorPartyFilter')?.value || 'all_council';
+      const q = (document.getElementById('behaviorSearchInput')?.value || '').toLowerCase().trim();
+      const cPositions = (typeof WDSDB !== 'undefined' && WDSDB.getCouncilPositions) ? WDSDB.getCouncilPositions() : COUNCIL_POSITIONS;
+      const councils = (typeof WDSDB !== 'undefined' && WDSDB.getCouncilList) ? WDSDB.getCouncilList() : [];
+      const colors = (typeof WDSDB !== 'undefined' && WDSDB.getColorList) ? WDSDB.getColorList() : [];
+
+      const groups = [];
+      const includeCouncil = filterVal === 'all' || filterVal === 'all_council' || councils.some(c => c.id === filterVal);
+      const includeColor = filterVal === 'all' || filterVal === 'all_color';
+
+      if (includeCouncil) {
+        councils.forEach((party, pIdx) => {
+          if (filterVal !== 'all' && filterVal !== 'all_council' && party.id !== filterVal) return;
+          const membersMap = party.members || {};
+          const students = [];
+          const used = new Set();
+          cPositions.forEach((pos) => {
+            used.add(pos.key);
+            const m = membersMap[pos.key];
+            if (m && m.fullname) {
+              students.push({
+                studentKey: `${party.id}::${pos.key}`,
+                role: m.role || pos.title || pos.shortTitle || '',
+                fullname: m.fullname || '',
+                room: m.room ? `ม.4/${String(m.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
+                studentId: String(m.studentId || ''),
+                baseScore: (m.behaviorScore !== undefined && m.behaviorScore !== '' && !isNaN(Number(m.behaviorScore))) ? Number(m.behaviorScore) : 100
+              });
+            }
+          });
+          Object.entries(membersMap).forEach(([k, m]) => {
+            if (!used.has(k) && m && m.fullname) {
+              students.push({
+                studentKey: `${party.id}::${k}`,
+                role: m.role || k,
+                fullname: m.fullname || '',
+                room: m.room ? `ม.4/${String(m.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
+                studentId: String(m.studentId || ''),
+                baseScore: (m.behaviorScore !== undefined && m.behaviorScore !== '' && !isNaN(Number(m.behaviorScore))) ? Number(m.behaviorScore) : 100
+              });
+            }
+          });
+          const filtered = q
+            ? students.filter(s => `${party.partyName} ${s.fullname} ${s.room} ${s.studentId} ${s.role}`.toLowerCase().includes(q))
+            : students;
+          if (filtered.length > 0) {
+            groups.push({
+              title: `พรรคที่ ${pIdx + 1}: ${party.partyName || '-'}${party.candidateNumber ? ' (เบอร์ ' + party.candidateNumber + ')' : ''}`,
+              subtitle: `สภานักเรียน • ครูที่ปรึกษา: ${party.advisorName || '-'}`,
+              badgeClass: 'bg-blue-100 text-blue-900 border-blue-300',
+              students: filtered
+            });
+          }
+        });
+      }
+
+      if (includeColor) {
+        const colorStudents = [];
+        colors.forEach((team) => {
+          const ldr = team.leader || {};
+          if (ldr.fullname) {
+            colorStudents.push({
+              studentKey: `${team.id}::leader`,
+              role: `${team.colorName || 'คณะสี'} (${team.partyName || '-'})`,
+              fullname: ldr.fullname || '',
+              room: ldr.room ? `ม.4/${String(ldr.room).replace(/^ม\.?4\/?/, '')}` : 'ม.4',
+              studentId: String(ldr.studentId || ''),
+              baseScore: (ldr.behaviorScore !== undefined && ldr.behaviorScore !== '' && !isNaN(Number(ldr.behaviorScore))) ? Number(ldr.behaviorScore) : 100
+            });
+          }
+        });
+        const filtered = q
+          ? colorStudents.filter(s => `${s.fullname} ${s.room} ${s.studentId} ${s.role}`.toLowerCase().includes(q))
+          : colorStudents;
+        if (filtered.length > 0) {
+          groups.push({
+            title: `ผู้ลงสมัครประธานคณะสี (5 คณะสี)`,
+            subtitle: `รวม ${filtered.length} ทีม`,
+            badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
+            students: filtered
+          });
+        }
+      }
+      return groups;
+    }
+
+    function renderBehaviorTracking() {
+      const container = document.getElementById('behaviorPartiesContainer');
+      if (!container) return;
+      if (!_behaviorFilterPopulated) populateBehaviorFilterOptions();
+
+      const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+      const minBeh = Number(cfg.minBehaviorScore || 70);
+      const groups = buildBehaviorPartyGroups();
+
+      if (groups.length === 0) {
+        container.innerHTML = '<div class="bg-white border border-slate-300 rounded-lg p-8 text-center text-slate-500 text-xs">ไม่พบรายชื่อนักเรียนตามเงื่อนไขที่เลือก</div>';
+        return;
+      }
+
+      const renderRoundCell = (s, roundKey, roundLabel) => {
+        const rec = behaviorRecordsMap[s.studentKey] || {};
+        const r = rec[roundKey] || {};
+        const delta = Number(r.delta || 0);
+        const note = r.note || '';
+        const meta = r.updatedAt ? `${r.updatedBy || 'ครู'} • ${r.updatedAt}` : '';
+        const sk = escapeHTML(s.studentKey);
+        return `
+          <td class="p-1.5 align-top bg-white min-w-[148px]">
+            <div class="flex items-center justify-center gap-1 mb-1">
+              <button type="button" onclick="adjustBehaviorDelta('${sk}', '${roundKey}', -5)" title="หัก 5 คะแนน"
+                class="px-1.5 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-[10px] cursor-pointer">-5</button>
+              <button type="button" onclick="adjustBehaviorDelta('${sk}', '${roundKey}', -1)" title="หัก 1 คะแนน"
+                class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] cursor-pointer">-1</button>
+              <input type="number" step="any" id="beh_val_${sk}_${roundKey}" value="${delta}"
+                onchange="saveBehaviorRound('${sk}', '${roundKey}', this.value, document.getElementById('beh_note_${sk}_${roundKey}').value)"
+                class="w-12 text-center font-bold text-xs py-0.5 border border-slate-300 rounded ${delta < 0 ? 'text-rose-700 bg-rose-50' : (delta > 0 ? 'text-emerald-700 bg-emerald-50' : 'text-slate-700')}">
+              <button type="button" onclick="adjustBehaviorDelta('${sk}', '${roundKey}', 1)" title="เพิ่ม 1 คะแนน"
+                class="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[10px] cursor-pointer">+1</button>
+              <button type="button" onclick="adjustBehaviorDelta('${sk}', '${roundKey}', 5)" title="เพิ่ม 5 คะแนน"
+                class="px-1.5 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[10px] cursor-pointer">+5</button>
+            </div>
+            <input type="text" id="beh_note_${sk}_${roundKey}" value="${escapeHTML(note)}"
+              onchange="saveBehaviorRound('${sk}', '${roundKey}', document.getElementById('beh_val_${sk}_${roundKey}').value, this.value)"
+              placeholder="หมายเหตุ${roundLabel}..."
+              class="w-full text-[10.5px] px-1.5 py-0.5 border border-slate-200 rounded bg-slate-50 focus:bg-white">
+            ${meta ? `<div class="text-[9.5px] text-slate-400 mt-0.5 truncate" title="${escapeHTML(meta)}">${escapeHTML(meta)}</div>` : ''}
+          </td>
+        `;
+      };
+
+      container.innerHTML = groups.map((g) => {
+        let passCnt = 0;
+        const rowsHtml = g.students.map((s, idx) => {
+          const rec = behaviorRecordsMap[s.studentKey] || {};
+          const d1 = Number(rec.round1?.delta || 0);
+          const d2 = Number(rec.round2?.delta || 0);
+          const d3 = Number(rec.round3?.delta || 0);
+          const netScore = s.baseScore + d1 + d2 + d3;
+          const isPass = netScore >= minBeh;
+          if (isPass) passCnt++;
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="text-center font-bold">${idx + 1}</td>
+              <td class="text-[11px] font-medium text-slate-700">${escapeHTML(s.role)}</td>
+              <td>
+                <div class="font-bold text-slate-900 text-xs">${escapeHTML(s.fullname)}</div>
+                <div class="text-[10.5px] text-slate-500 font-mono">${escapeHTML(s.room)} • รหัส ${escapeHTML(s.studentId || '-')}</div>
+              </td>
+              <td class="text-center font-bold text-slate-700">${s.baseScore}</td>
+              ${renderRoundCell(s, 'round1', 'ครั้ง 1')}
+              ${renderRoundCell(s, 'round2', 'ครั้ง 2')}
+              ${renderRoundCell(s, 'round3', 'ครั้ง 3')}
+              <td class="text-center">
+                <div id="beh_net_${escapeHTML(s.studentKey)}" class="text-sm font-extrabold ${isPass ? 'text-emerald-700' : 'text-rose-600'}">${netScore}</div>
+                <div class="text-[10px] font-bold ${isPass ? 'text-emerald-700' : 'text-rose-600'}">${isPass ? 'ผ่านเกณฑ์' : 'ต่ำกว่าเกณฑ์'}</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden">
+            <div class="bg-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-sm">${escapeHTML(g.title)}</div>
+                <div class="text-[11px] text-slate-300">${escapeHTML(g.subtitle)}</div>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-bold">
+                  ผ่านเกณฑ์ (≥ ${minBeh}): ${passCnt}/${g.students.length} คน
+                </span>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="gov-sys-table text-xs w-full">
+                <thead>
+                  <tr>
+                    <th class="w-8 text-center">ที่</th>
+                    <th class="min-w-[120px]">ตำแหน่ง / ทีม</th>
+                    <th class="min-w-[165px]">ชื่อ - นามสกุล / ห้อง</th>
+                    <th class="w-16 text-center">ตั้งต้น</th>
+                    <th class="text-center bg-blue-50 text-blue-950">ติดตามครั้งที่ 1</th>
+                    <th class="text-center bg-amber-50 text-amber-950">ติดตามครั้งที่ 2</th>
+                    <th class="text-center bg-purple-50 text-purple-950">ติดตามครั้งที่ 3</th>
+                    <th class="w-24 text-center">คะแนนสุทธิ</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function adjustBehaviorDelta(studentKey, roundKey, step) {
+      const valEl = document.getElementById(`beh_val_${studentKey}_${roundKey}`);
+      const noteEl = document.getElementById(`beh_note_${studentKey}_${roundKey}`);
+      const current = valEl ? Number(valEl.value || 0) : Number(behaviorRecordsMap[studentKey]?.[roundKey]?.delta || 0);
+      const nextVal = (Number.isNaN(current) ? 0 : current) + step;
+      if (valEl) valEl.value = nextVal;
+      await saveBehaviorRound(studentKey, roundKey, nextVal, noteEl ? noteEl.value : '');
+    }
+
+    async function saveBehaviorRound(studentKey, roundKey, rawDelta, rawNote) {
+      const delta = Number(rawDelta || 0);
+      if (Number.isNaN(delta)) {
+        showToast('กรุณากรอกคะแนนเป็นตัวเลข', 'error');
+        return;
+      }
+      const note = String(rawNote || '').trim();
+      const recorder = (document.getElementById('behaviorRecorderName')?.value || '').trim() || WDSDB.getAdminUser() || 'ครูหัวหน้าระดับ';
+
+      try {
+        const res = await fetch('/api/storage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'updateBehaviorRound',
+            studentKey,
+            round: roundKey,
+            delta,
+            note,
+            updatedBy: recorder
+          })
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok) {
+          showToast('บันทึกคะแนนไม่สำเร็จ: ' + (j.error || 'กรุณาลองใหม่'), 'error');
+          return;
+        }
+        if (j.data && typeof j.data === 'object') {
+          behaviorRecordsMap = j.data;
+        } else if (j.record) {
+          behaviorRecordsMap[studentKey] = j.record;
+        }
+        renderBehaviorTracking();
+        showToast(`✅ บันทึกคะแนน (${delta >= 0 ? '+' + delta : delta}) เรียบร้อยแล้ว`, 'success');
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาดในการบันทึก: ' + (err.message || err), 'error');
+      }
+    }
+
+    async function exportBehaviorExcel() {
+      const ExcelJS = await loadExcelJsOnDemand();
+      const groups = buildBehaviorPartyGroups();
+      if (!ExcelJS || groups.length === 0) {
+        showToast('ไม่พบข้อมูลสำหรับส่งออก', 'warning');
+        return;
+      }
+      const cfg = WDSDB.getConfig();
+      const minBeh = Number(cfg.minBehaviorScore || 70);
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('ติดตามพฤติกรรม_3ครั้ง');
+      ws.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+      ws.columns = [
+        { width: 6 }, { width: 20 }, { width: 12 }, { width: 26 }, { width: 9 }, { width: 10 },
+        { width: 10 }, { width: 18 }, { width: 10 }, { width: 18 }, { width: 10 }, { width: 18 }, { width: 12 }, { width: 13 }
+      ];
+      const thinBorder = {
+        top: { style: 'thin', color: { argb: 'FF000000' } },
+        left: { style: 'thin', color: { argb: 'FF000000' } },
+        bottom: { style: 'thin', color: { argb: 'FF000000' } },
+        right: { style: 'thin', color: { argb: 'FF000000' } }
+      };
+
+      const r1 = ws.addRow([`${cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต'} — รายงานติดตามคะแนนพฤติกรรมผู้สมัคร 3 ครั้ง (ปีการศึกษา ${cfg.academicYear || '2570'})`]);
+      ws.mergeCells(r1.number, 1, r1.number, 14);
+      r1.height = 24;
+      r1.getCell(1).font = { name: 'TH SarabunPSK', size: 18, bold: true };
+      r1.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+      const hdr = ws.addRow([
+        'ที่', 'ตำแหน่ง', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ห้อง', 'ตั้งต้น',
+        'ครั้งที่ 1', 'หมายเหตุ 1', 'ครั้งที่ 2', 'หมายเหตุ 2', 'ครั้งที่ 3', 'หมายเหตุ 3', 'คะแนนสุทธิ', 'ผลเกณฑ์'
+      ]);
+      hdr.height = 26;
+      hdr.eachCell((cell) => {
+        cell.font = { name: 'TH SarabunPSK', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF16325C' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = thinBorder;
+      });
+
+      let seq = 1;
+      groups.forEach((g) => {
+        const bRow = ws.addRow([`${g.title} (${g.subtitle})`]);
+        ws.mergeCells(bRow.number, 1, bRow.number, 14);
+        bRow.height = 22;
+        for (let c = 1; c <= 14; c++) {
+          bRow.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6F3ED' } };
+          bRow.getCell(c).border = thinBorder;
+        }
+        bRow.getCell(1).font = { name: 'TH SarabunPSK', size: 14, bold: true };
+
+        g.students.forEach((s) => {
+          const rec = behaviorRecordsMap[s.studentKey] || {};
+          const d1 = Number(rec.round1?.delta || 0);
+          const d2 = Number(rec.round2?.delta || 0);
+          const d3 = Number(rec.round3?.delta || 0);
+          const net = s.baseScore + d1 + d2 + d3;
+          const row = ws.addRow([
+            seq++, s.role, s.studentId, s.fullname, s.room, s.baseScore,
+            d1, rec.round1?.note || '', d2, rec.round2?.note || '', d3, rec.round3?.note || '',
+            net, net >= minBeh ? 'ผ่านเกณฑ์' : 'ต่ำกว่าเกณฑ์'
+          ]);
+          row.height = 24;
+          row.eachCell({ includeEmpty: true }, (cell, colNum) => {
+            if (colNum > 14) return;
+            cell.font = { name: 'TH SarabunPSK', size: 14, bold: colNum === 13 };
+            cell.border = thinBorder;
+            cell.alignment = { horizontal: [1, 3, 5, 6, 7, 9, 11, 13, 14].includes(colNum) ? 'center' : 'left', vertical: 'middle' };
+          });
+        });
+      });
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ติดตามคะแนนพฤติกรรม_3ครั้ง_${cfg.academicYear || '2570'}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      showToast('✅ ดาวน์โหลด Excel สรุปคะแนนพฤติกรรม 3 ครั้งสำเร็จ!', 'success');
+    }
 
     // ===== ระบบจัดการแจ้งเหตุ / ร้องเรียนการกระทำความผิด =====
     let adminReportsList = [];

@@ -323,6 +323,44 @@ export async function POST(request) {
       return Response.json({ ok: true, count: arr.length }, { headers: NO_STORE_HEADERS });
     }
 
+    if (action === 'updateBehaviorRound') {
+      const studentKey = String(body?.studentKey || '').trim();
+      const round = String(body?.round || '').trim();
+      if (!studentKey || !['round1', 'round2', 'round3'].includes(round)) {
+        return Response.json({ ok: false, error: 'ข้อมูลรหัสนักเรียนหรือรอบติดตามไม่ถูกต้อง' }, { status: 400 });
+      }
+      const deltaNum = Number(body?.delta || 0);
+      if (Number.isNaN(deltaNum)) {
+        return Response.json({ ok: false, error: 'ค่าคะแนนต้องเป็นตัวเลข' }, { status: 400 });
+      }
+      const noteStr = String(body?.note || '').trim();
+      const updatedBy = String(body?.updatedBy || 'ครูหัวหน้าระดับ').trim();
+      const updatedAt = new Date().toLocaleDateString('th-TH', {
+        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      }) + ' น.';
+
+      const currentState = (await readJsonState('behavior')) || {};
+      const state = (currentState && typeof currentState === 'object' && !Array.isArray(currentState))
+        ? { ...currentState }
+        : {};
+      const prevRec = (state[studentKey] && typeof state[studentKey] === 'object') ? { ...state[studentKey] } : {};
+      prevRec[round] = {
+        delta: deltaNum,
+        note: noteStr,
+        updatedBy,
+        updatedAt
+      };
+      prevRec.lastUpdatedAt = updatedAt;
+      prevRec.lastUpdatedBy = updatedBy;
+      state[studentKey] = prevRec;
+
+      const { cleanupPromise } = await writeJsonState('behavior', state);
+      waitUntil(cleanupPromise);
+      metric('storage.mutation', 1, { action: 'updateBehaviorRound', type: 'behavior', outcome: 'success' });
+
+      return Response.json({ ok: true, studentKey, record: prevRec, data: state }, { headers: NO_STORE_HEADERS });
+    }
+
     return Response.json({ ok: false, error: `Unsupported action: ${action}` }, { status: 400 });
   } catch (error) {
     console.error('POST /api/storage error:', error);
