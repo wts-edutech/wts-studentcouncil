@@ -10238,7 +10238,10 @@
           <td class="text-center font-bold">${idx + 1}</td>
           <td class="text-center font-mono font-bold text-slate-700">${escapeHTML(r.id)}</td>
           <td class="font-semibold text-rose-800">${escapeHTML(r.category)}</td>
-          <td>${escapeHTML(r.targetParty)}</td>
+          <td>
+            <div class="font-semibold text-slate-800">${escapeHTML(r.targetParty)}</div>
+            ${r.targetPerson ? `<div class="text-[11px] font-bold text-rose-700 mt-0.5"><i class="fa-solid fa-user mr-1"></i>${escapeHTML(r.targetPerson)}</div>` : ''}
+          </td>
           <td class="text-[11px] text-slate-600">${escapeHTML([r.incidentDate, r.incidentLocation].filter(Boolean).join(' • ') || '-')}</td>
           <td class="text-[11px]">${r.isAnonymous ? '<span class="text-slate-500 italic">ไม่ประสงค์ออกนาม</span>' : `${escapeHTML(r.reporterName)}${r.reporterClass ? ' (' + escapeHTML(r.reporterClass) + ')' : ''}`}</td>
           <td class="text-center">${statusBadgeMap[r.status] || statusBadgeMap.pending}</td>
@@ -10278,7 +10281,8 @@
               <span class="text-slate-600">แจ้งเมื่อ: ${escapeHTML(r.submittedAt || '-')}</span>
             </div>
             <div><strong>ประเภทความผิด:</strong> <span class="text-rose-800 font-bold">${escapeHTML(r.category)}</span></div>
-            <div><strong>ผู้ถูกร้องเรียน / พรรค:</strong> ${escapeHTML(r.targetParty)}</div>
+            <div><strong>พรรค / คณะสี:</strong> ${escapeHTML(r.targetParty)}</div>
+            ${r.targetPerson ? `<div><strong>ชื่อผู้ถูกร้องเรียน:</strong> <span class="text-rose-800 font-bold">${escapeHTML(r.targetPerson)}</span></div>` : ''}
             <div><strong>วัน-เวลา / สถานที่:</strong> ${escapeHTML([r.incidentDate, r.incidentLocation].filter(Boolean).join(' • ') || '-')}</div>
             <div><strong>ผู้แจ้ง:</strong> ${r.isAnonymous ? 'ไม่ประสงค์ออกนาม' : `${escapeHTML(r.reporterName)} ${r.reporterClass ? '(' + escapeHTML(r.reporterClass) + ')' : ''} ${r.reporterPhone ? 'โทร. ' + escapeHTML(r.reporterPhone) : ''}`}</div>
           </div>
@@ -10368,7 +10372,8 @@
           `🏫 ${cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต'} (ปีการศึกษา ${cfg.academicYear || '2570'})`,
           `📌 รหัสเรื่อง: ${r.id}`,
           `⚠️ ประเภทความผิด: ${r.category || '-'}`,
-          `👥 ผู้ถูกร้องเรียน / พรรค: ${r.targetParty || '-'}`,
+          `👥 พรรค / คณะสี: ${r.targetParty || '-'}`,
+          r.targetPerson ? `🎯 ชื่อผู้ถูกร้องเรียน: ${r.targetPerson}` : null,
           (r.incidentDate || r.incidentLocation) ? `📍 วัน-เวลา / สถานที่: ${[r.incidentDate, r.incidentLocation].filter(Boolean).join(' • ')}` : null,
           `👤 ผู้แจ้ง: ${reporterStr}`,
           `📝 รายละเอียด: ${r.description || '-'}`,

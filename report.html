@@ -132,7 +132,22 @@
               <select id="repTargetSelect" onchange="toggleCustomTargetInput()" required class="gov-select w-full">
                 <option value="">-- กำลังโหลดรายชื่อพรรคและคณะสี... --</option>
               </select>
-              <input type="text" id="repTargetCustom" class="gov-input w-full mt-2 hidden" placeholder="ระบุชื่อพรรค คณะสี หรือชื่อบุคคลที่ต้องการร้องเรียน...">
+              <input type="text" id="repTargetCustom" class="gov-input w-full mt-2 hidden" placeholder="ระบุชื่อพรรค คณะสี หรือกลุ่มที่ต้องการร้องเรียน...">
+            </div>
+          </div>
+
+          <div class="bg-rose-50/50 border border-rose-200/80 rounded-xl p-3.5 space-y-2">
+            <label class="block font-bold text-slate-800">2.1 ชื่อผู้ถูกร้องเรียน (ระบุชื่อบุคคลที่ต้องการร้องเรียน) <span class="text-red-600">*</span></label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div id="repTargetMemberSelectWrap" class="hidden">
+                <select id="repTargetMemberSelect" onchange="onSelectTargetMemberOption()" class="gov-select w-full bg-white">
+                  <option value="">-- เลือกสมาชิกในพรรค (หรือพิมพ์ชื่อเองด้านขวา) --</option>
+                </select>
+              </div>
+              <div id="repTargetPersonInputWrap" class="sm:col-span-2">
+                <input type="text" id="repTargetPersonName" required class="gov-input w-full bg-white"
+                  placeholder="ระบุชื่อ-นามสกุล / ชื่อเล่น / ชั้น-ห้อง ของผู้ถูกร้องเรียน เช่น นายสมชาย ใจดี ม.4/1">
+              </div>
             </div>
           </div>
 
@@ -244,9 +259,15 @@
       }
     }
 
+    let _reportPartyMembersMap = {};
+
     function toggleCustomTargetInput() {
       const sel = document.getElementById('repTargetSelect');
       const custom = document.getElementById('repTargetCustom');
+      const memWrap = document.getElementById('repTargetMemberSelectWrap');
+      const memSel = document.getElementById('repTargetMemberSelect');
+      const inpWrap = document.getElementById('repTargetPersonInputWrap');
+      const personInp = document.getElementById('repTargetPersonName');
       if (!sel || !custom) return;
       if (sel.value === '__OTHER__') {
         custom.classList.remove('hidden');
@@ -254,6 +275,31 @@
       } else {
         custom.classList.add('hidden');
         custom.required = false;
+      }
+
+      const members = _reportPartyMembersMap[sel.value] || [];
+      if (memWrap && memSel && inpWrap) {
+        if (members.length > 0) {
+          memSel.innerHTML = '<option value="">-- เลือกสมาชิกในพรรค / ทีม (หรือพิมพ์เอง) --</option>' +
+            members.map(m => `<option value="${escapeHTML(m.value)}">${escapeHTML(m.label)}</option>`).join('');
+          memWrap.classList.remove('hidden');
+          inpWrap.classList.remove('sm:col-span-2');
+          if (members.length === 1 && personInp && !personInp.value.trim()) {
+            memSel.value = members[0].value;
+            personInp.value = members[0].value;
+          }
+        } else {
+          memWrap.classList.add('hidden');
+          inpWrap.classList.add('sm:col-span-2');
+        }
+      }
+    }
+
+    function onSelectTargetMemberOption() {
+      const memSel = document.getElementById('repTargetMemberSelect');
+      const personInp = document.getElementById('repTargetPersonName');
+      if (memSel && personInp && memSel.value) {
+        personInp.value = memSel.value;
       }
     }
 
@@ -279,6 +325,7 @@
 
       const councils = (typeof WDSDB !== 'undefined' && WDSDB.getCouncilList) ? WDSDB.getCouncilList() : [];
       const colors = (typeof WDSDB !== 'undefined' && WDSDB.getColorList) ? WDSDB.getColorList() : [];
+      _reportPartyMembersMap = {};
 
       let optsHtml = '<option value="">-- เลือกพรรค / คณะสี / ผู้ถูกร้องเรียน --</option>';
       if (councils.length > 0) {
@@ -286,6 +333,16 @@
         councils.forEach(c => {
           const label = `สภานักเรียน: พรรค ${c.partyName || '-'}${c.candidateNumber ? ' (เบอร์ ' + c.candidateNumber + ')' : ''}`;
           optsHtml += `<option value="${escapeHTML(label)}">${escapeHTML(label)}</option>`;
+          const mList = [];
+          Object.values(c.members || {}).forEach(m => {
+            if (m && m.fullname) {
+              const rm = m.room ? `ม.4/${String(m.room).replace(/^ม\.?4\/?/, '')}` : '';
+              const val = rm ? `${m.fullname} (${rm})` : m.fullname;
+              const lbl = `${m.fullname}${m.role ? ' — ' + m.role : ''}${rm ? ' (' + rm + ')' : ''}`;
+              mList.push({ value: val, label: lbl });
+            }
+          });
+          _reportPartyMembersMap[label] = mList;
         });
         optsHtml += '</optgroup>';
       }
@@ -294,6 +351,11 @@
         colors.forEach(k => {
           const label = `${k.colorName || 'คณะสี'}: ${k.partyName || '-'} (${k.leader?.fullname || '-'})`;
           optsHtml += `<option value="${escapeHTML(label)}">${escapeHTML(label)}</option>`;
+          if (k.leader && k.leader.fullname) {
+            const rm = k.leader.room ? `ม.4/${String(k.leader.room).replace(/^ม\.?4\/?/, '')}` : '';
+            const val = rm ? `${k.leader.fullname} (${rm})` : k.leader.fullname;
+            _reportPartyMembersMap[label] = [{ value: val, label: `${k.leader.fullname} — ประธานคณะสี${rm ? ' (' + rm + ')' : ''}` }];
+          }
         });
         optsHtml += '</optgroup>';
       }
@@ -404,6 +466,7 @@
             academicYear: cfg.academicYear || '2570',
             category: document.getElementById('repCategory').value,
             targetParty,
+            targetPerson: (document.getElementById('repTargetPersonName')?.value || '').trim(),
             incidentDate: formattedIncidentDate,
             incidentLocation: document.getElementById('repIncidentLocation').value.trim(),
             description: document.getElementById('repDescription').value.trim(),
@@ -494,7 +557,8 @@
               <span class="px-3 py-1 rounded-full text-xs font-bold border ${st.cls}">${st.label}</span>
             </div>
             <div><strong>ประเภทความผิด:</strong> ${escapeHTML(r.category)}</div>
-            <div><strong>ผู้ถูกร้องเรียน:</strong> ${escapeHTML(r.targetParty)}</div>
+            <div><strong>พรรค / คณะสี:</strong> ${escapeHTML(r.targetParty)}</div>
+            ${r.targetPerson ? `<div><strong>ชื่อผู้ถูกร้องเรียน:</strong> ${escapeHTML(r.targetPerson)}</div>` : ''}
             <div><strong>วันที่แจ้งเรื่อง:</strong> ${escapeHTML(r.submittedAt)}</div>
             ${r.reviewedAt ? `<div><strong>อัปเดตล่าสุด:</strong> ${escapeHTML(r.reviewedAt)}</div>` : ''}
             ${r.adminNotes ? `<div class="p-3 bg-white border border-slate-200 rounded-lg"><strong>บันทึก / ผลการพิจารณาจาก กกต.โรงเรียน:</strong><div class="mt-1 text-slate-700">${escapeHTML(r.adminNotes)}</div></div>` : '<div class="text-xs text-slate-500 italic">ยังไม่มีบันทึกผลการพิจารณาเพิ่มเติม</div>'}
