@@ -2712,7 +2712,11 @@
                 <option value="dismissed">ยุติเรื่อง / ไม่พบมูลความผิด</option>
               </select>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openReportsLineShareModal()"
+                class="gov-btn bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-bold text-xs cursor-pointer shadow-sm">
+                <i class="fa-brands fa-line mr-1.5 text-sm"></i> แจ้งเตือนทาง LINE
+              </button>
               <button type="button" onclick="loadAdminReports(true)" class="gov-btn gov-btn-navy text-xs cursor-pointer">
                 <i class="fa-solid fa-rotate mr-1"></i> ดึงข้อมูลร้องเรียนล่าสุด
               </button>
@@ -10239,9 +10243,14 @@
           <td class="text-[11px]">${r.isAnonymous ? '<span class="text-slate-500 italic">ไม่ประสงค์ออกนาม</span>' : `${escapeHTML(r.reporterName)}${r.reporterClass ? ' (' + escapeHTML(r.reporterClass) + ')' : ''}`}</td>
           <td class="text-center">${statusBadgeMap[r.status] || statusBadgeMap.pending}</td>
           <td class="text-center text-[11px] text-slate-500">${escapeHTML(r.submittedAt || '-')}</td>
-          <td class="text-center space-x-1">
-            <button type="button" onclick="openReportDetailModal('${escapeHTML(r.id)}')" class="gov-btn gov-btn-navy text-[11px] cursor-pointer">ดู / จัดการ</button>
-            <button type="button" onclick="deleteAdminReport('${escapeHTML(r.id)}')" class="text-red-700 hover:text-red-900 px-1 cursor-pointer" title="ลบเรื่องนี้"><i class="fa-solid fa-trash"></i></button>
+          <td class="text-center">
+            <div class="inline-flex items-center justify-center gap-1">
+              <button type="button" onclick="openReportDetailModal('${escapeHTML(r.id)}')" class="gov-btn gov-btn-navy text-[11px] cursor-pointer">ดู / จัดการ</button>
+              <button type="button" onclick="openReportsLineShareModal('${escapeHTML(r.id)}')" class="px-2 py-1.5 rounded-lg bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-bold cursor-pointer shadow-2xs transition" title="แชร์เรื่องนี้เข้า LINE">
+                <i class="fa-brands fa-line"></i>
+              </button>
+              <button type="button" onclick="deleteAdminReport('${escapeHTML(r.id)}')" class="text-red-700 hover:text-red-900 px-1 cursor-pointer" title="ลบเรื่องนี้"><i class="fa-solid fa-trash"></i></button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -10306,13 +10315,144 @@
             <textarea id="adminReportModalNotes" rows="3" class="gov-input w-full" placeholder="ระบุผลการสอบสวนหรือการดำเนินการ...">${escapeHTML(r.adminNotes || '')}</textarea>
           </div>
 
-          <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
-            <button type="button" onclick="closeReviewModal()" class="gov-btn gov-btn-gray">ปิด</button>
-            <button type="submit" class="gov-btn gov-btn-navy font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกสถานะเรื่องร้องเรียน</button>
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-200">
+            <button type="button" onclick="openReportsLineShareModal('${escapeHTML(r.id)}')" class="gov-btn bg-[#06C755] hover:bg-[#05b34c] text-white font-bold cursor-pointer">
+              <i class="fa-brands fa-line mr-1.5 text-sm"></i> แจ้งเตือนเรื่องนี้ทาง LINE
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeReviewModal()" class="gov-btn gov-btn-gray">ปิด</button>
+              <button type="submit" class="gov-btn gov-btn-navy font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกสถานะเรื่องร้องเรียน</button>
+            </div>
           </div>
         </form>
       `;
       modal.classList.remove('hidden');
+    }
+
+    function openReportsLineShareModal(singleReportId = null) {
+      const modal = document.getElementById('reviewModal');
+      const content = document.getElementById('reviewModalContent');
+      if (!modal || !content) return;
+
+      const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+      const statusTextMap = {
+        pending: 'รอรับเรื่อง / รอตรวจสอบ',
+        investigating: 'กำลังตรวจสอบข้อเท็จจริง',
+        resolved: 'ดำเนินการเรียบร้อยแล้ว',
+        dismissed: 'ยุติเรื่อง'
+      };
+
+      const filter = document.getElementById('adminReportStatusFilter')?.value || 'all';
+      let targetList = [];
+      if (singleReportId) {
+        const found = adminReportsList.find(x => x && x.id === singleReportId);
+        if (found) targetList = [found];
+      } else {
+        targetList = filter === 'all' ? adminReportsList : adminReportsList.filter(r => r && r.status === filter);
+      }
+
+      if (targetList.length === 0) {
+        showToast('ยังไม่มีรายการแจ้งเหตุ / ร้องเรียนสำหรับส่งเข้า LINE', 'warning');
+        return;
+      }
+
+      const todayStr = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+      let msg = '';
+      if (targetList.length === 1) {
+        const r = targetList[0];
+        const reporterStr = r.isAnonymous
+          ? 'ไม่ประสงค์ออกนาม'
+          : `${r.reporterName || '-'}${r.reporterClass ? ` (${r.reporterClass})` : ''}`;
+        msg = [
+          `🚨 [แจ้งเตือน] รายงานการแจ้งเหตุ / ร้องเรียนการกระทำความผิด`,
+          `🏫 ${cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต'} (ปีการศึกษา ${cfg.academicYear || '2570'})`,
+          `📌 รหัสเรื่อง: ${r.id}`,
+          `⚠️ ประเภทความผิด: ${r.category || '-'}`,
+          `👥 ผู้ถูกร้องเรียน / พรรค: ${r.targetParty || '-'}`,
+          (r.incidentDate || r.incidentLocation) ? `📍 วัน-เวลา / สถานที่: ${[r.incidentDate, r.incidentLocation].filter(Boolean).join(' • ')}` : null,
+          `👤 ผู้แจ้ง: ${reporterStr}`,
+          `📝 รายละเอียด: ${r.description || '-'}`,
+          `📊 สถานะปัจจุบัน: ${statusTextMap[r.status] || statusTextMap.pending}`,
+          r.adminNotes ? `💬 ข้อสั่งการ / ผลตรวจสอบ: ${r.adminNotes}` : null,
+          Array.isArray(r.evidenceImages) && r.evidenceImages.length > 0 ? `🖼️ มีภาพหลักฐานแนบ ${r.evidenceImages.length} รูป (ดูในระบบหลังบ้าน)` : null,
+          `🔗 ตรวจสอบและจัดการเรื่อง: https://wts-studentcouncil.com/admin.html?tab=reports`
+        ].filter(Boolean).join('\n');
+      } else {
+        const pendingCnt = targetList.filter(r => r.status === 'pending' || r.status === 'investigating').length;
+        const lines = targetList.map((r, idx) =>
+          `${idx + 1}. [${r.id}] ${r.category || '-'}\n   • ผู้ถูกร้องเรียน: ${r.targetParty || '-'}\n   • สถานะ: ${statusTextMap[r.status] || statusTextMap.pending}${r.incidentLocation ? ` | สถานที่: ${r.incidentLocation}` : ''}`
+        );
+        msg = [
+          `🚨 [สรุปแจ้งเตือน] รายการแจ้งเหตุ / ร้องเรียนการกระทำความผิด`,
+          `🏫 ${cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต'} (ปีการศึกษา ${cfg.academicYear || '2570'})`,
+          `📅 วันที่: ${todayStr}`,
+          `📊 ทั้งหมด: ${targetList.length} เรื่อง (รอดำเนินการ/กำลังตรวจ: ${pendingCnt} เรื่อง)`,
+          ``,
+          ...lines,
+          ``,
+          `🔗 เปิดดูรายละเอียดและหลักฐาน: https://wts-studentcouncil.com/admin.html?tab=reports`
+        ].join('\n');
+      }
+
+      content.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-[#06C755] to-emerald-700 text-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                <i class="fa-brands fa-line text-2xl"></i>
+              </div>
+              <div>
+                <div class="font-extrabold text-sm sm:text-base">ระบบแจ้งเตือนเรื่องร้องเรียนทาง LINE</div>
+                <div class="text-xs text-emerald-50">${singleReportId ? `รหัสเรื่อง: ${escapeHTML(singleReportId)}` : `สรุปรายการทั้งหมด ${targetList.length} เรื่อง`} — แก้ไขข้อความแล้วแชร์เข้ากลุ่มได้ทันที</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-emerald-900"><i class="fa-brands fa-line text-[#06C755] mr-1"></i>ตัวอย่างข้อความที่จะส่งเข้า LINE (แก้ไขได้โดยตรง)</label>
+            <textarea id="reportLineMessagePreview" rows="12" class="w-full p-3.5 text-xs leading-relaxed text-slate-800 bg-[#f7fdf9] border border-emerald-200 rounded-xl outline-none focus:border-emerald-500">${escapeHTML(msg)}</textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+            <button type="button" onclick="closeReviewModal()" class="gov-btn gov-btn-gray">ปิด</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnCopyReportLineMsg" onclick="copyReportLineMessage()"
+                class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1.5 border border-slate-300 cursor-pointer transition">
+                <i class="fa-regular fa-copy"></i> <span>คัดลอกข้อความ</span>
+              </button>
+              <button type="button" onclick="shareReportLineMessage()"
+                class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition">
+                <i class="fa-brands fa-line text-base"></i> <span>ส่งแชร์เข้า LINE ทันที</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    async function copyReportLineMessage() {
+      const msg = document.getElementById('reportLineMessagePreview')?.value || '';
+      if (!msg.trim()) return;
+      try {
+        await navigator.clipboard.writeText(msg);
+        const btn = document.getElementById('btnCopyReportLineMsg');
+        if (btn) {
+          btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> <span class="text-emerald-700">คัดลอกแล้ว!</span>';
+          setTimeout(() => {
+            btn.innerHTML = '<i class="fa-regular fa-copy"></i> <span>คัดลอกข้อความ</span>';
+          }, 2200);
+        }
+        showToast('✅ คัดลอกข้อความแจ้งเตือน LINE เรียบร้อยแล้ว', 'success');
+      } catch (e) {
+        showToast('กรุณากด Ctrl+C ในกล่องข้อความ', 'warning');
+      }
+    }
+
+    function shareReportLineMessage() {
+      const msg = document.getElementById('reportLineMessagePreview')?.value || '';
+      if (!msg.trim()) return;
+      window.open(`https://line.me/R/share?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
 
     async function saveAdminReportUpdate(e, id) {
