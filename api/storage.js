@@ -9,6 +9,11 @@ import {
   normalizePersonPhotoObject,
   normalizeReportEvidenceInBlob
 } from '../lib/blobStore.js';
+import {
+  notifyNewReportToLine,
+  notifyBehaviorUpdateToLine,
+  sendLineTextMessage
+} from '../lib/lineNotify.js';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate'
@@ -279,6 +284,7 @@ export async function POST(request) {
       arr.unshift(cleanReport);
       const { cleanupPromise } = await writeJsonState('reports', arr);
       waitUntil(cleanupPromise);
+      waitUntil(notifyNewReportToLine(cleanReport));
       metric('storage.mutation', 1, { action: 'submitReport', type: 'reports', outcome: 'success' });
 
       return Response.json({ ok: true, report: cleanReport, count: arr.length }, { headers: NO_STORE_HEADERS });
@@ -358,9 +364,35 @@ export async function POST(request) {
 
       const { cleanupPromise } = await writeJsonState('behavior', state);
       waitUntil(cleanupPromise);
+      waitUntil(notifyBehaviorUpdateToLine({
+        studentName: String(body?.studentName || '').trim(),
+        studentRoom: String(body?.studentRoom || '').trim(),
+        partyName: String(body?.partyName || '').trim(),
+        round,
+        score: scoreVal,
+        note: noteStr,
+        updatedBy
+      }));
       metric('storage.mutation', 1, { action: 'updateBehaviorRound', type: 'behavior', outcome: 'success' });
 
       return Response.json({ ok: true, studentKey, record: prevRec, data: state }, { headers: NO_STORE_HEADERS });
+    }
+
+    if (action === 'testLineNotify') {
+      const tokenOverride = String(body?.token || '').trim();
+      const targetOverride = String(body?.targetId || '').trim();
+      const nowStr = new Date().toLocaleDateString('th-TH', {
+        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      }) + ' น.';
+      const testText = `✅ ทดสอบการแจ้งเตือน LINE สำเร็จ!\nระบบเลือกตั้งประธานสภานักเรียนและประธานคณะสี โรงเรียนวชิรธรรมสาธิต\nเชื่อมต่อ LINE Messaging API เรียบร้อยแล้ว (${nowStr})`;
+      const result = await sendLineTextMessage(
+        testText,
+        tokenOverride || targetOverride ? { token: tokenOverride, targetRaw: targetOverride } : null
+      );
+      if (!result.ok) {
+        return Response.json({ ok: false, error: result.error || 'ส่งข้อความทดสอบไม่สำเร็จ' }, { status: 400, headers: NO_STORE_HEADERS });
+      }
+      return Response.json({ ok: true, result }, { headers: NO_STORE_HEADERS });
     }
 
     return Response.json({ ok: false, error: `Unsupported action: ${action}` }, { status: 400 });

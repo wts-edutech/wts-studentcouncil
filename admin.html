@@ -784,6 +784,66 @@
                   </div>
                 </div>
 
+                <!-- กล่องตั้งค่าแจ้งเตือนผ่าน LINE (LINE Messaging API) -->
+                <div class="border border-emerald-300 rounded-xl p-4 sm:p-5 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 space-y-3.5 shadow-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-2.5">
+                    <h4 class="font-extrabold text-emerald-950 flex items-center text-sm sm:text-base">
+                      <i class="fa-brands fa-line mr-2 text-[#06C755] text-xl"></i> ระบบแจ้งเตือนอัตโนมัติผ่าน LINE (Messaging API)
+                    </h4>
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-white px-3 py-1 rounded-full border border-emerald-300 text-xs font-bold text-emerald-900 shadow-2xs">
+                      <input type="checkbox" id="cfg_lineEnabled" class="w-4 h-4 accent-[#06C755] cursor-pointer">
+                      <span>เปิดใช้งานแจ้งเตือน LINE</span>
+                    </label>
+                  </div>
+
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    แจ้งเตือนเข้ากลุ่ม LINE กกต.โรงเรียน / ครูหัวหน้าระดับทันที เมื่อมีนักเรียนส่งเรื่องร้องเรียนใหม่ หรือเมื่อครูบันทึกคะแนนพฤติกรรม 3 ครั้ง (ใช้ <strong>LINE Official Account / Messaging API</strong> แทน LINE Notify ที่ปิดบริการแล้ว)
+                  </p>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">Channel Access Token (Long-lived)</label>
+                      <input type="password" id="cfg_lineChannelAccessToken" autocomplete="off"
+                        class="gov-input w-full bg-white font-mono text-xs"
+                        placeholder="วาง Channel Access Token จาก LINE Developers">
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">Target ID (Group ID / User ID หรือพิมพ์ BROADCAST)</label>
+                      <input type="text" id="cfg_lineTargetId" autocomplete="off"
+                        class="gov-input w-full bg-white font-mono text-xs"
+                        placeholder="เช่น C1234567890abcdef... (คั่นด้วย , ได้หลายกลุ่ม)">
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-700 font-semibold">
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="cfg_lineNotifyOnReport" checked class="w-4 h-4 accent-[#06C755] cursor-pointer">
+                        <span>แจ้งเมื่อมีแจ้งเหตุ / ร้องเรียนใหม่</span>
+                      </label>
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="cfg_lineNotifyOnBehavior" checked class="w-4 h-4 accent-[#06C755] cursor-pointer">
+                        <span>แจ้งเมื่ออัปเดตคะแนนพฤติกรรม 3 ครั้ง</span>
+                      </label>
+                    </div>
+                    <button type="button" id="btnTestLineNotify" onclick="testLineNotification()"
+                      class="gov-btn bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-xs shadow-sm cursor-pointer">
+                      <i class="fa-solid fa-paper-plane mr-1.5"></i> ทดสอบส่งข้อความเข้า LINE
+                    </button>
+                  </div>
+
+                  <div class="bg-white/90 border border-emerald-200 rounded-lg p-3 text-[11.5px] text-slate-600 space-y-1">
+                    <div class="font-bold text-emerald-900"><i class="fa-solid fa-circle-info mr-1"></i> วิธีดึงรหัสกลุ่ม LINE (Group ID) แบบง่ายใน 30 วินาที:</div>
+                    <div>1. เข้า <strong>LINE Developers Console</strong> → เลือก Messaging API Channel → คัดลอก <strong>Channel Access Token</strong> มาวางด้านบนแล้วกด <strong>บันทึกข้อมูลเว็บไซต์</strong></div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span>2. นำ Webhook URL นี้ไปวางใน LINE Developers:</span>
+                      <code class="px-2 py-0.5 bg-slate-100 border border-slate-300 rounded font-mono text-[11px] text-slate-800 select-all">https://wts-studentcouncil.com/api/line-webhook</code>
+                      <span>แล้วเปิด <strong>Use webhook</strong></span>
+                    </div>
+                    <div>3. เชิญบอท LINE OA เข้ากลุ่มครู แล้วพิมพ์ <code class="px-1.5 py-0.5 bg-emerald-100 text-emerald-900 rounded font-bold">!id</code> ในกลุ่ม — บอทจะตอบรหัส <strong>Group ID (C...)</strong> กลับมาให้นำมาวางในช่อง Target ID ทันที!</div>
+                  </div>
+                </div>
+
                 <!-- กล่องที่ 1: ข้อมูลโรงเรียนและตราสัญลักษณ์ (รองรับ 3 ตรา) -->
                 <div class="border border-slate-300 rounded p-4 bg-slate-50/70 space-y-4">
                   <div class="flex items-center justify-between border-b border-slate-200 pb-2">
@@ -3302,6 +3362,17 @@
       const tPassEl = document.getElementById('cfg_teacherPassword');
       if (tUserEl) tUserEl.value = cfg.teacherUsername || 'teacher';
       if (tPassEl) tPassEl.value = cfg.teacherPassword || 'wts2570';
+
+      const lineEnEl = document.getElementById('cfg_lineEnabled');
+      const lineTokEl = document.getElementById('cfg_lineChannelAccessToken');
+      const lineTgtEl = document.getElementById('cfg_lineTargetId');
+      const lineRepEl = document.getElementById('cfg_lineNotifyOnReport');
+      const lineBehEl = document.getElementById('cfg_lineNotifyOnBehavior');
+      if (lineEnEl) lineEnEl.checked = cfg.lineEnabled === true;
+      if (lineTokEl) lineTokEl.value = cfg.lineChannelAccessToken || '';
+      if (lineTgtEl) lineTgtEl.value = cfg.lineTargetId || '';
+      if (lineRepEl) lineRepEl.checked = cfg.lineNotifyOnReport !== false;
+      if (lineBehEl) lineBehEl.checked = cfg.lineNotifyOnBehavior !== false;
 
       document.getElementById('cfg_schoolName').value = cfg.schoolName || '';
       document.getElementById('cfg_schoolNameEn').value = cfg.schoolNameEn || 'WACHIRATHAMSATIT SCHOOL';
@@ -6014,6 +6085,11 @@
           adminPassword: finalAdminPass,
           teacherUsername: getTrimmed('cfg_teacherUsername') || 'teacher',
           teacherPassword: getTrimmed('cfg_teacherPassword') || 'wts2570',
+          lineEnabled: Boolean(document.getElementById('cfg_lineEnabled')?.checked),
+          lineChannelAccessToken: getTrimmed('cfg_lineChannelAccessToken'),
+          lineTargetId: getTrimmed('cfg_lineTargetId'),
+          lineNotifyOnReport: document.getElementById('cfg_lineNotifyOnReport')?.checked !== false,
+          lineNotifyOnBehavior: document.getElementById('cfg_lineNotifyOnBehavior')?.checked !== false,
           schoolName: schoolNameVal,
           schoolNameEn: getTrimmed('cfg_schoolNameEn'),
           schoolLogo: getVal('settingLogoData'),
@@ -9420,6 +9496,40 @@
       closeReviewModal();
     }
 
+    async function testLineNotification() {
+      const btn = document.getElementById('btnTestLineNotify');
+      const token = (document.getElementById('cfg_lineChannelAccessToken')?.value || '').trim();
+      const targetId = (document.getElementById('cfg_lineTargetId')?.value || '').trim();
+      if (!token || !targetId) {
+        showToast('กรุณากรอก Channel Access Token และ Target ID ก่อนทดสอบ', 'warning');
+        return;
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> กำลังส่งทดสอบ...';
+      }
+      try {
+        const res = await fetch('/api/storage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'testLineNotify', token, targetId })
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok) {
+          showToast('ส่งเข้า LINE ไม่สำเร็จ: ' + (j.error || 'ตรวจสอบ Token / Target ID'), 'error');
+        } else {
+          showToast('✅ ส่งข้อความทดสอบเข้า LINE เรียบร้อยแล้ว! อย่าลืมกด "บันทึกข้อมูลเว็บไซต์"', 'success');
+        }
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาด: ' + (err.message || err), 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1.5"></i> ทดสอบส่งข้อความเข้า LINE';
+        }
+      }
+    }
+
     async function saveBehaviorRound(studentKey, roundKey, rawScore, rawNote) {
       const hasScore = rawScore !== undefined && rawScore !== null && String(rawScore).trim() !== '';
       const scoreVal = hasScore ? Number(rawScore) : null;
@@ -9430,6 +9540,23 @@
       const note = String(rawNote || '').trim();
       const recorder = (document.getElementById('behaviorRecorderName')?.value || '').trim() || WDSDB.getAdminUser() || 'ครูหัวหน้าระดับ';
 
+      // ค้นหาชื่อ-ห้อง-พรรค เพื่อส่งแจ้งเตือนเข้า LINE ได้ครบถ้วน
+      let studentName = '';
+      let studentRoom = '';
+      let partyName = '';
+      try {
+        const groups = buildBehaviorPartyGroups();
+        for (const g of groups) {
+          const found = (g.students || []).find(st => st.studentKey === studentKey);
+          if (found) {
+            studentName = found.fullname || '';
+            studentRoom = found.room || '';
+            partyName = g.title || '';
+            break;
+          }
+        }
+      } catch (e) {}
+
       try {
         const res = await fetch('/api/storage', {
           method: 'POST',
@@ -9437,6 +9564,9 @@
           body: JSON.stringify({
             action: 'updateBehaviorRound',
             studentKey,
+            studentName,
+            studentRoom,
+            partyName,
             round: roundKey,
             score: scoreVal,
             note,
