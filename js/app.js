@@ -1622,15 +1622,15 @@ function renderRulesPrGallery(cfg) {
 
   const sectionTitle = (cfg && cfg.rulesPrTitle ? String(cfg.rulesPrTitle).trim() : '') || 'สื่อประชาสัมพันธ์ (PR)';
   const gridClass = items.length === 1
-    ? 'grid grid-cols-1 max-w-2xl mx-auto gap-4'
+    ? 'grid grid-cols-1 max-w-md mx-auto gap-3'
     : (items.length === 2
-      ? 'grid grid-cols-2 sm:grid-cols-2 gap-2 sm:gap-4'
-      : 'grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4');
+      ? 'grid grid-cols-2 max-w-2xl mx-auto gap-3'
+      : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3');
 
   const cardsHtml = items.map((item, idx) => {
     const imgContent = item.isLoading
       ? `
-        <div class="w-full h-56 flex flex-col items-center justify-center text-slate-400 text-xs gap-2">
+        <div class="w-full h-44 flex flex-col items-center justify-center text-slate-400 text-xs gap-2">
           <i class="fa-solid fa-spinner fa-spin text-2xl text-[#16325c]"></i>
           <span>กำลังโหลดภาพประชาสัมพันธ์...</span>
         </div>
@@ -1640,7 +1640,7 @@ function renderRulesPrGallery(cfg) {
           alt="${escapeHTML(item.caption || `${sectionTitle} ภาพที่ ${idx + 1}`)}"
           loading="lazy"
           onerror="this.classList.add('hidden'); if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
-          class="w-full max-h-[420px] object-contain transition duration-300 group-hover:scale-[1.015]">
+          class="w-full max-h-[240px] object-contain transition duration-300 group-hover:scale-[1.02]">
         <div class="hidden p-6 text-center text-xs text-slate-500 space-y-1">
           <i class="fa-regular fa-image text-2xl text-slate-400 block"></i>
           <div>ไม่สามารถโหลดภาพนี้ได้</div>
