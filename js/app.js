@@ -1624,7 +1624,17 @@ function renderRulesPrGallery(cfg) {
 
   const sectionTitle = (cfg && cfg.rulesPrTitle ? String(cfg.rulesPrTitle).trim() : '') || 'สื่อประชาสัมพันธ์ (PR)';
 
-  const renderCardHtml = (item, idx) => {
+  const groupColorMap = {
+    navy: { wrap: 'bg-slate-50/70 border-slate-200', badge: 'bg-[#16325c] text-white', dot: 'bg-amber-400', cardBorder: 'border-slate-200 hover:border-[#16325c]/50' },
+    blue: { wrap: 'bg-blue-50/40 border-blue-200/80', badge: 'bg-blue-600 text-white', dot: 'bg-blue-200', cardBorder: 'border-blue-200 hover:border-blue-400' },
+    amber: { wrap: 'bg-amber-50/40 border-amber-200/80', badge: 'bg-amber-500 text-white', dot: 'bg-amber-100', cardBorder: 'border-amber-200 hover:border-amber-400' },
+    rose: { wrap: 'bg-rose-50/40 border-rose-200/80', badge: 'bg-rose-600 text-white', dot: 'bg-rose-200', cardBorder: 'border-rose-200 hover:border-rose-400' },
+    orange: { wrap: 'bg-orange-50/40 border-orange-200/80', badge: 'bg-orange-500 text-white', dot: 'bg-orange-100', cardBorder: 'border-orange-200 hover:border-orange-400' },
+    purple: { wrap: 'bg-purple-50/40 border-purple-200/80', badge: 'bg-purple-600 text-white', dot: 'bg-purple-200', cardBorder: 'border-purple-200 hover:border-purple-400' }
+  };
+
+  const renderCardHtml = (item, idx, showGroupPill = false) => {
+    const theme = groupColorMap[item.groupColor] || groupColorMap.navy;
     const imgContent = item.isLoading
       ? `
         <div class="w-full h-44 flex flex-col items-center justify-center text-slate-400 text-xs gap-2">
@@ -1637,7 +1647,7 @@ function renderRulesPrGallery(cfg) {
           alt="${escapeHTML(item.caption || `${sectionTitle} ภาพที่ ${idx + 1}`)}"
           loading="lazy"
           onerror="this.classList.add('hidden'); if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
-          class="w-full max-h-[240px] object-contain transition duration-300 group-hover:scale-[1.02]">
+          class="w-full max-h-[260px] object-contain transition duration-300 group-hover:scale-[1.02]">
         <div class="hidden p-6 text-center text-xs text-slate-500 space-y-1">
           <i class="fa-regular fa-image text-2xl text-slate-400 block"></i>
           <div>ไม่สามารถโหลดภาพนี้ได้</div>
@@ -1649,13 +1659,19 @@ function renderRulesPrGallery(cfg) {
       `;
 
     return `
-      <div class="group border border-slate-200 rounded-xl overflow-hidden bg-slate-50/70 hover:bg-white hover:border-[#16325c]/40 hover:shadow-md transition flex flex-col">
+      <div class="group border ${theme.cardBorder} rounded-xl overflow-hidden bg-white hover:shadow-md transition flex flex-col">
+        ${showGroupPill && item.group ? `
+          <div class="px-2.5 py-1.5 text-center text-[11px] font-bold ${theme.badge} flex items-center justify-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full ${theme.dot}"></span>
+            <span class="truncate">${escapeHTML(item.group)}</span>
+          </div>
+        ` : ''}
         <button type="button" onclick="openPrLightbox(${idx})"
           class="relative w-full bg-slate-100/80 flex items-center justify-center overflow-hidden cursor-zoom-in focus:outline-none">
           ${imgContent}
         </button>
         ${item.caption ? `
-          <div class="px-2.5 py-2 bg-white border-t border-slate-200 text-[11.5px] sm:text-xs text-slate-700 font-semibold leading-snug text-center">
+          <div class="px-2.5 py-2 bg-white border-t border-slate-100 text-[11.5px] sm:text-xs text-slate-700 font-semibold leading-snug text-center">
             ${escapeHTML(item.caption)}
           </div>
         ` : ''}
@@ -1667,50 +1683,65 @@ function renderRulesPrGallery(cfg) {
   let bodyHtml = '';
 
   if (hasGroups) {
-    const groupColorMap = {
-      navy: { wrap: 'bg-slate-50/70 border-slate-200', badge: 'bg-[#16325c] text-white', dot: 'bg-amber-400' },
-      blue: { wrap: 'bg-blue-50/40 border-blue-200/80', badge: 'bg-blue-600 text-white', dot: 'bg-blue-200' },
-      amber: { wrap: 'bg-amber-50/40 border-amber-200/80', badge: 'bg-amber-500 text-white', dot: 'bg-amber-100' },
-      rose: { wrap: 'bg-rose-50/40 border-rose-200/80', badge: 'bg-rose-600 text-white', dot: 'bg-rose-200' },
-      orange: { wrap: 'bg-orange-50/40 border-orange-200/80', badge: 'bg-orange-500 text-white', dot: 'bg-orange-100' },
-      purple: { wrap: 'bg-purple-50/40 border-purple-200/80', badge: 'bg-purple-600 text-white', dot: 'bg-purple-200' }
-    };
-    const grouped = new Map();
+    // แยกเป็น 2 หมวดใหญ่ (สภานักเรียน และ คณะสี 5 สี) โดยแต่ละแถวแสดง 4 รูปเท่ากันไม่เหลือพื้นที่ว่าง
+    const councilEntries = [];
+    const colorEntries = [];
+    const otherEntries = [];
+
     items.forEach((item, idx) => {
-      const gKey = item.group || 'สื่อประชาสัมพันธ์ทั่วไป';
-      if (!grouped.has(gKey)) grouped.set(gKey, { color: item.groupColor || 'navy', entries: [] });
-      grouped.get(gKey).entries.push({ item, idx });
+      const g = item.group || '';
+      if (g.includes('ประธานสภา') || item.groupColor === 'navy') {
+        councilEntries.push({ item, idx });
+      } else if (g.includes('คณะสี') || g.includes('คณะปาริชาต')) {
+        colorEntries.push({ item, idx });
+      } else {
+        otherEntries.push({ item, idx });
+      }
     });
 
     const sectionBlocks = [];
-    grouped.forEach((val, gTitle) => {
-      const theme = groupColorMap[val.color] || groupColorMap.navy;
-      const gGrid = val.entries.length <= 2
-        ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3'
-        : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3';
+    if (councilEntries.length > 0) {
       sectionBlocks.push(`
-        <div class="rounded-xl border p-3.5 sm:p-4 space-y-3 ${theme.wrap}">
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs sm:text-sm font-bold shadow-2xs ${theme.badge}">
-              <span class="w-2 h-2 rounded-full ${theme.dot}"></span>
-              <span>${escapeHTML(gTitle)}</span>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs sm:text-sm font-bold shadow-2xs bg-[#16325c] text-white">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span>ผู้ลงสมัครประธานสภานักเรียน (หมายเลข 1 – ${councilEntries.length})</span>
             </span>
-            <span class="text-[11px] font-semibold text-slate-500">${val.entries.length} ภาพ</span>
+            <span class="text-[11px] font-semibold text-slate-500">${councilEntries.length} พรรค</span>
           </div>
-          <div class="${gGrid}">
-            ${val.entries.map(({ item, idx }) => renderCardHtml(item, idx)).join('')}
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+            ${councilEntries.map(({ item, idx }) => renderCardHtml(item, idx, false)).join('')}
           </div>
         </div>
       `);
-    });
+    }
+    if (colorEntries.length > 0) {
+      sectionBlocks.push(`
+        <div class="rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50/40 via-white to-blue-50/40 p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs sm:text-sm font-bold shadow-2xs bg-amber-600 text-white">
+              <i class="fa-solid fa-flag text-amber-100"></i>
+              <span>ผู้ลงสมัครประธานคณะสี (ครบทั้ง 5 คณะสี)</span>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-500">${colorEntries.length} ทีม</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+            ${colorEntries.map(({ item, idx }) => renderCardHtml(item, idx, true)).join('')}
+          </div>
+        </div>
+      `);
+    }
+    if (otherEntries.length > 0) {
+      sectionBlocks.push(`
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+          ${otherEntries.map(({ item, idx }) => renderCardHtml(item, idx, true)).join('')}
+        </div>
+      `);
+    }
     bodyHtml = `<div class="space-y-4">${sectionBlocks.join('')}</div>`;
   } else {
-    const gridClass = items.length === 1
-      ? 'grid grid-cols-1 max-w-md mx-auto gap-3'
-      : (items.length === 2
-        ? 'grid grid-cols-2 max-w-2xl mx-auto gap-3'
-        : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3');
-    bodyHtml = `<div class="${gridClass}">${items.map((item, idx) => renderCardHtml(item, idx)).join('')}</div>`;
+    bodyHtml = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">${items.map((item, idx) => renderCardHtml(item, idx, false)).join('')}</div>`;
   }
 
   targetEl.innerHTML = `
