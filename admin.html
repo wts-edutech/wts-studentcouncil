@@ -3099,6 +3099,10 @@
     });
 
     function switchTab(tab) {
+      const isTeacherRole = (typeof WDSDB !== 'undefined' && typeof WDSDB.getAdminRole === 'function') && WDSDB.getAdminRole() === 'teacher';
+      if (isTeacherRole && tab !== 'reports' && tab !== 'behavior') {
+        tab = 'behavior';
+      }
       activeTab = tab;
       const cBtn = document.getElementById('tabCouncilBtn');
       const kBtn = document.getElementById('tabColorBtn');
@@ -3115,11 +3119,11 @@
       const viewBeh = document.getElementById('viewBehaviorTracking');
       const exportGrp = document.getElementById('toolbarExportGroup');
 
-      if (cBtn) cBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap';
-      if (kBtn) kBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap';
-      if (sBtn) sBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap';
-      if (aBtn) aBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap';
-      if (pBtn) pBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap';
+      if (cBtn) cBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap' + (isTeacherRole ? ' hidden' : '');
+      if (kBtn) kBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap' + (isTeacherRole ? ' hidden' : '');
+      if (sBtn) sBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap' + (isTeacherRole ? ' hidden' : '');
+      if (aBtn) aBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap' + (isTeacherRole ? ' hidden' : '');
+      if (pBtn) pBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap' + (isTeacherRole ? ' hidden' : '');
       if (rBtn) rBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5';
       if (bBtn) bBtn.className = 'gov-tab-inactive px-2.5 sm:px-3 py-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5';
 
@@ -8879,9 +8883,9 @@
           userDisplay.textContent = role === 'teacher' ? `${WDSDB.getAdminUser()} (ครูหัวหน้าระดับ)` : WDSDB.getAdminUser();
         }
 
-        // ซ่อนแท็บตั้งค่า CMS หากเข้าสู่ระบบด้วยบัญชีครูหัวหน้าระดับ
+        // ซ่อนแท็บแอดมินทั้งหมด (1-5) หากเข้าสู่ระบบด้วยบัญชีครูหัวหน้าระดับ ให้เห็นเฉพาะแท็บ 6 (แจ้งเหตุ/ร้องเรียน) และแท็บ 7 (ติดตามพฤติกรรม 3 ครั้ง)
         const role = (typeof WDSDB.getAdminRole === 'function') ? WDSDB.getAdminRole() : 'admin';
-        ['tabSettingsBtn', 'tabApplyBtn', 'tabPositionsBtn'].forEach(btnId => {
+        ['tabSettingsBtn', 'tabApplyBtn', 'tabPositionsBtn', 'tabCouncilBtn', 'tabColorBtn'].forEach(btnId => {
           const el = document.getElementById(btnId);
           if (el) {
             if (role === 'teacher') el.classList.add('hidden');
@@ -8897,7 +8901,7 @@
         try {
           const urlParams = new URLSearchParams(window.location.search);
           let tabParam = urlParams.get('tab') || (role === 'teacher' ? 'behavior' : 'settings');
-          if (role === 'teacher' && ['settings', 'apply', 'positions'].includes(tabParam)) {
+          if (role === 'teacher' && !['reports', 'behavior'].includes(tabParam)) {
             tabParam = 'behavior';
           }
           switchTab(tabParam);
