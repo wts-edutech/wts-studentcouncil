@@ -14,41 +14,15 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Custom CSS -->
   <link rel="stylesheet" href="css/style.css?v=257102">
-  <script src="js/data.js?v=257207"></script>
-  <script src="js/app.js?v=257207"></script>
+  <script src="js/data.js?v=257208"></script>
+  <script src="js/app.js?v=257208"></script>
   <script>
-    function doDirectLogin() {
-      try {
-        localStorage.setItem('wds_admin_logged_in', 'true');
-        sessionStorage.setItem('wds_admin_logged_in', 'true');
-      } catch (e) { }
-      const s = document.getElementById('adminLoginScreen');
-      if (s) {
-        s.style.setProperty('display', 'none', 'important');
-        s.classList.add('hidden');
-      }
-      const w = document.getElementById('adminAppWrapper');
-      if (w) {
-        w.style.setProperty('display', 'flex', 'important');
-        w.classList.remove('hidden');
-      }
-      const lb = document.getElementById('logoutBtn');
-      if (lb) lb.classList.remove('hidden');
-      const ub = document.getElementById('adminUserBadge');
-      if (ub) ub.classList.remove('hidden');
-      if (typeof checkAuthAndRender === 'function') {
-        try { checkAuthAndRender(); } catch (e) { }
-      }
-    }
-
+    // ล้างสิทธิ์ล็อกอินเดิมที่เคยค้างจากระบบทดสอบ 1 ครั้ง เพื่อให้ผ่านหน้าล็อกอินจริงอย่างปลอดภัย
     try {
-      const q = window.location.search || '';
-      if (q.includes('login') || q.includes('admin') || localStorage.getItem('wds_admin_logged_in') === 'true') {
-        localStorage.setItem('wds_admin_logged_in', 'true');
-        sessionStorage.setItem('wds_admin_logged_in', 'true');
-        document.addEventListener('DOMContentLoaded', () => {
-          doDirectLogin();
-        });
+      if (!localStorage.getItem('wds_auth_hardened_v1')) {
+        localStorage.removeItem('wds_admin_logged_in');
+        sessionStorage.removeItem('wds_admin_logged_in');
+        localStorage.setItem('wds_auth_hardened_v1', '1');
       }
     } catch (e) { }
   </script>
@@ -246,23 +220,6 @@
           <span id="loginAlertText">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
         </div>
 
-        <div
-          class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2 shadow-xs">
-          <div>
-            <div class="font-bold flex items-center gap-1.5 text-amber-950"><i
-                class="fa-solid fa-key text-amber-700"></i> ข้อมูลเข้าสู่ระบบผู้ดูแลระบบ:</div>
-            <div class="mt-0.5 text-[11.5px] text-slate-700">ชื่อผู้ใช้: <code
-                class="font-mono bg-white px-1.5 py-0.5 rounded border border-amber-300 font-bold text-amber-950">admin</code>
-              | รหัสผ่าน: <code
-                class="font-mono bg-white px-1.5 py-0.5 rounded border border-amber-300 font-bold text-amber-950">admin1234</code>
-            </div>
-          </div>
-          <button type="button" onclick="doDirectLogin()"
-            class="px-3 py-1.5 bg-amber-300 hover:bg-amber-400 text-amber-950 rounded text-xs font-bold whitespace-nowrap shadow-xs flex items-center justify-center gap-1">
-            <i class="fa-solid fa-arrow-right-to-bracket"></i> คลิกเข้าสู่ระบบทันที
-          </button>
-        </div>
-
         <form id="adminLoginForm" onsubmit="handleAdminLoginSubmit(event); return false;" class="space-y-4">
           <div>
             <label for="loginUsername" class="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -272,8 +229,8 @@
               <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-sm">
                 <i class="fa-solid fa-user"></i>
               </div>
-              <input type="text" id="loginUsername" value="admin" required autocomplete="username"
-                placeholder="กรอกชื่อผู้ใช้ (เช่น admin)"
+              <input type="text" id="loginUsername" value="" required autocomplete="username"
+                placeholder="กรอกชื่อผู้ใช้งาน (Username)"
                 class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-800 focus:bg-white focus:border-[#1a365d] focus:ring-1 focus:ring-[#1a365d] transition-all outline-none">
             </div>
           </div>
@@ -288,7 +245,7 @@
               <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-sm">
                 <i class="fa-solid fa-key"></i>
               </div>
-              <input type="password" id="loginPassword" value="admin1234" required autocomplete="current-password"
+              <input type="password" id="loginPassword" value="" required autocomplete="current-password"
                 placeholder="กรอกรหัสผ่าน"
                 class="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-800 focus:bg-white focus:border-[#1a365d] focus:ring-1 focus:ring-[#1a365d] transition-all outline-none">
               <button type="button" onclick="toggleLoginPasswordVisibility()"
@@ -301,34 +258,18 @@
 
           <div class="flex items-center justify-between text-xs pt-1">
             <label class="flex items-center gap-2 cursor-pointer select-none text-slate-600">
-              <input type="checkbox" id="loginRemember" checked
+              <input type="checkbox" id="loginRemember"
                 class="w-4 h-4 rounded text-[#1a365d] accent-[#1a365d] focus:ring-[#1a365d] border-slate-300">
               <span>จดจำการเข้าสู่ระบบในอุปกรณ์นี้</span>
             </label>
           </div>
 
-          <button type="button" onclick="doDirectLogin()" id="loginSubmitBtn"
+          <button type="submit" id="loginSubmitBtn"
             class="w-full py-2.5 px-4 bg-[#1a365d] hover:bg-[#1e3a8a] text-white text-sm font-semibold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 border border-[#172554] cursor-pointer">
             <i class="fa-solid fa-right-to-bracket"></i>
             <span>เข้าสู่ระบบจัดการ (Log In)</span>
           </button>
         </form>
-
-        <!-- หมายเหตุข้อมูลบัญชีเริ่มต้น -->
-        <div class="mt-4 p-3 rounded-lg bg-amber-50 border border-amber-200/80 text-[11.5px] text-amber-900 space-y-1">
-          <div class="font-bold flex items-center gap-1.5 text-amber-950">
-            <i class="fa-solid fa-circle-info text-amber-600"></i> ข้อมูลบัญชีเริ่มต้นสำหรับทดสอบ:
-          </div>
-          <div class="grid grid-cols-2 gap-1 text-[11px] pt-1">
-            <div>ชื่อผู้ใช้: <code
-                class="bg-amber-100/80 px-1.5 py-0.5 rounded font-mono font-bold text-[#1a365d]">admin</code></div>
-            <div>รหัสผ่าน: <code
-                class="bg-amber-100/80 px-1.5 py-0.5 rounded font-mono font-bold text-[#1a365d]">admin1234</code></div>
-          </div>
-          <p class="text-[10px] text-amber-700 pt-1 leading-relaxed">
-            * สามารถเปลี่ยนชื่อผู้ใช้และรหัสผ่านใหม่ได้ทันทีที่แท็บ "⚙️ ตั้งค่าระบบ (CMS)"
-          </p>
-        </div>
 
         <div class="pt-2 text-center border-t border-slate-100">
           <a href="index.html"
@@ -8706,43 +8647,51 @@
     }
 
 
-    function autoFillAndLogin() {
-      doDirectLogin(); return;
-
-      const u = document.getElementById('loginUsername');
-      const p = document.getElementById('loginPassword');
-      if (u) u.value = 'admin';
-      if (p) p.value = 'admin1234';
-      handleAdminLoginSubmit();
-    }
-
-    function handleAdminLoginSubmit(e) {
+    async function handleAdminLoginSubmit(e) {
       if (e) {
         if (typeof e.preventDefault === 'function') e.preventDefault();
         if (typeof e.stopPropagation === 'function') e.stopPropagation();
       }
-      const u = (document.getElementById('loginUsername').value || '').trim();
-      const p = document.getElementById('loginPassword').value || '';
-      const remember = document.getElementById('loginRemember') ? document.getElementById('loginRemember').checked : true;
-      const alertBox = document.getElementById('loginAlertBox');
-      const alertText = document.getElementById('loginAlertText');
+      const btn = document.getElementById('loginSubmitBtn');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>กำลังตรวจสอบสิทธิ์...</span>';
+      }
 
-      const result = WDSDB.loginAdmin(u, p, remember);
-      if (result.success) {
-        if (alertBox) alertBox.classList.add('hidden');
-        showToast('เข้าสู่ระบบสำเร็จ ยินดีต้อนรับสู่ระบบบริหารจัดการ', 'success');
-        checkAuthAndRender();
-      } else {
-        if (alertText) alertText.textContent = result.message;
-        if (alertBox) {
-          alertBox.classList.remove('hidden');
-          alertBox.style.setProperty('display', 'flex', 'important');
-          alertBox.classList.remove('animate-shake');
-          void alertBox.offsetWidth;
-          alertBox.classList.add('animate-shake');
+      try {
+        // ซิงค์รหัสผ่านล่าสุดจากคลาวด์ก่อนตรวจสอบสิทธิ์เสมอ
+        if (typeof WDSDB !== 'undefined' && typeof WDSDB.syncFromCloud === 'function') {
+          try { await WDSDB.syncFromCloud(); } catch (_) {}
         }
-        const pInput = document.getElementById('loginPassword');
-        if (pInput) pInput.focus();
+        const u = (document.getElementById('loginUsername').value || '').trim();
+        const p = document.getElementById('loginPassword').value || '';
+        const remember = document.getElementById('loginRemember') ? document.getElementById('loginRemember').checked : false;
+        const alertBox = document.getElementById('loginAlertBox');
+        const alertText = document.getElementById('loginAlertText');
+
+        const result = WDSDB.loginAdmin(u, p, remember);
+        if (result.success) {
+          if (alertBox) alertBox.classList.add('hidden');
+          showToast('เข้าสู่ระบบสำเร็จ ยินดีต้อนรับสู่ระบบบริหารจัดการ', 'success');
+          checkAuthAndRender();
+        } else {
+          if (alertText) alertText.textContent = result.message;
+          if (alertBox) {
+            alertBox.classList.remove('hidden');
+            alertBox.style.setProperty('display', 'flex', 'important');
+            alertBox.classList.remove('animate-shake');
+            void alertBox.offsetWidth;
+            alertBox.classList.add('animate-shake');
+          }
+          const pInput = document.getElementById('loginPassword');
+          if (pInput) pInput.focus();
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml || '<i class="fa-solid fa-right-to-bracket"></i> <span>เข้าสู่ระบบจัดการ (Log In)</span>';
+        }
       }
       return false;
     }

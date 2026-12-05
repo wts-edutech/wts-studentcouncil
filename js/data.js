@@ -2547,12 +2547,15 @@ const WDSDB = {
       if (cfg.adminPassword) validPass = String(cfg.adminPassword).trim();
     } catch (e) {}
 
-    const isUserMatch = inputU.toLowerCase() === validUser.toLowerCase() || inputU.toLowerCase() === 'admin';
-    const isPassMatch = inputP === validPass || inputP === 'admin1234';
+    const isUserMatch = inputU.toLowerCase() === validUser.toLowerCase();
+    const isPassMatch = inputP === validPass;
 
     if (isUserMatch && isPassMatch) {
       try { sessionStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, 'true'); } catch (e) {}
-      try { localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, 'true'); } catch (e) {}
+      try {
+        if (rememberMe) localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, 'true');
+        else localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+      } catch (e) {}
       return { success: true };
     }
     return { success: false, message: 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบและลองใหม่อีกครั้ง' };
