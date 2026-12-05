@@ -341,6 +341,8 @@ export async function POST(request) {
       if (hasScore && Number.isNaN(scoreVal)) {
         return Response.json({ ok: false, error: 'ค่าคะแนนต้องเป็นตัวเลข' }, { status: 400 });
       }
+      const rawResult = String(body?.result || '').trim().toLowerCase();
+      const resultVal = (rawResult === 'pass' || rawResult === 'fail') ? rawResult : '';
       const noteStr = String(body?.note || '').trim();
       const updatedBy = String(body?.updatedBy || 'ครูหัวหน้าระดับ').trim();
       const updatedAt = new Date().toLocaleDateString('th-TH', {
@@ -354,6 +356,7 @@ export async function POST(request) {
       const prevRec = (state[studentKey] && typeof state[studentKey] === 'object') ? { ...state[studentKey] } : {};
       prevRec[round] = {
         score: scoreVal,
+        result: resultVal,
         note: noteStr,
         updatedBy,
         updatedAt
@@ -370,6 +373,7 @@ export async function POST(request) {
         partyName: String(body?.partyName || '').trim(),
         round,
         score: scoreVal,
+        result: resultVal,
         note: noteStr,
         updatedBy
       }));

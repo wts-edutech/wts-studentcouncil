@@ -9467,6 +9467,7 @@
         const rec = behaviorRecordsMap[s.studentKey] || {};
         const r = rec[roundKey] || {};
         const score = getRoundScoreVal(r);
+        const result = (r.result === 'pass' || r.result === 'fail') ? r.result : '';
         const note = r.note || '';
         const meta = r.updatedAt ? `${r.updatedBy || 'ครู'} • ${r.updatedAt}` : '';
         const sk = escapeHTML(s.studentKey);
@@ -9485,27 +9486,47 @@
         const scoreBoxCls = score === null
           ? 'text-slate-700 bg-white border-slate-300'
           : (score < minBeh ? 'text-rose-700 bg-rose-50 border-rose-300' : 'text-emerald-800 bg-emerald-50/70 border-emerald-300');
+        const passBtnCls = result === 'pass'
+          ? 'bg-emerald-600 text-white border-emerald-700 shadow-2xs'
+          : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300';
+        const failBtnCls = result === 'fail'
+          ? 'bg-rose-600 text-white border-rose-700 shadow-2xs'
+          : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300';
         return `
-          <td class="p-2 align-top bg-white min-w-[205px]">
+          <td class="p-2 align-top bg-white min-w-[218px]">
+            <input type="hidden" id="beh_res_${sk}_${roundKey}" value="${result}">
             <div class="flex items-center justify-between gap-1.5 mb-1.5">
               <div class="flex items-center gap-1.5 flex-1">
                 <span class="text-[10.5px] font-semibold text-slate-500 whitespace-nowrap">คะแนน:</span>
                 <input type="number" step="any" min="0" max="200" id="beh_val_${sk}_${roundKey}" value="${score !== null ? score : ''}"
                   placeholder="กรอกคะแนน"
-                  onchange="saveBehaviorRound('${sk}', '${roundKey}', this.value, document.getElementById('beh_note_${sk}_${roundKey}').value)"
+                  onchange="saveBehaviorRound('${sk}', '${roundKey}', this.value, document.getElementById('beh_note_${sk}_${roundKey}').value, document.getElementById('beh_res_${sk}_${roundKey}').value)"
                   class="w-24 text-center font-extrabold text-xs py-1 px-1.5 border rounded-lg outline-none focus:ring-2 focus:ring-blue-900/15 transition ${scoreBoxCls}">
                 ${diffHtml}
               </div>
               <button type="button" onclick="openBehaviorNoteModal('${sk}', '${roundKey}', '${fnEsc}', '${roundLabel}')"
-                title="ขยายหน้าต่างเขียนหมายเหตุแบบละเอียด"
+                title="ขยายหน้าต่างบันทึกคะแนน ผลพิจารณา และหมายเหตุ"
                 class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[10px] font-bold shrink-0 cursor-pointer">
                 <i class="fa-solid fa-up-right-and-down-left-from-center"></i> ขยาย
               </button>
             </div>
+            <div class="flex items-center gap-1.5 mb-1.5">
+              <span class="text-[10.5px] font-semibold text-slate-500 whitespace-nowrap">ผลพิจารณา:</span>
+              <div class="flex items-center gap-1 flex-1">
+                <button type="button" onclick="toggleBehaviorRoundResult('${sk}', '${roundKey}', 'pass')"
+                  class="flex-1 py-1 px-2 rounded-lg border text-[10.5px] font-bold cursor-pointer transition inline-flex items-center justify-center gap-1 ${passBtnCls}">
+                  <i class="fa-solid fa-check"></i> ผ่าน
+                </button>
+                <button type="button" onclick="toggleBehaviorRoundResult('${sk}', '${roundKey}', 'fail')"
+                  class="flex-1 py-1 px-2 rounded-lg border text-[10.5px] font-bold cursor-pointer transition inline-flex items-center justify-center gap-1 ${failBtnCls}">
+                  <i class="fa-solid fa-xmark"></i> ไม่ผ่าน
+                </button>
+              </div>
+            </div>
             <textarea id="beh_note_${sk}_${roundKey}" rows="2"
-              onchange="saveBehaviorRound('${sk}', '${roundKey}', document.getElementById('beh_val_${sk}_${roundKey}').value, this.value)"
+              onchange="saveBehaviorRound('${sk}', '${roundKey}', document.getElementById('beh_val_${sk}_${roundKey}').value, this.value, document.getElementById('beh_res_${sk}_${roundKey}').value)"
               placeholder="พิมพ์หมายเหตุ${roundLabel} (ลากมุมขวาล่างเพื่อขยายได้)..."
-              class="w-full text-[11px] leading-snug px-2 py-1 border border-slate-300 rounded-lg bg-slate-50 focus:bg-white resize-y min-h-[48px]">${escapeHTML(note)}</textarea>
+              class="w-full text-[11px] leading-snug px-2 py-1 border border-slate-300 rounded-lg bg-slate-50 focus:bg-white resize-y min-h-[46px]">${escapeHTML(note)}</textarea>
             ${meta ? `<div class="text-[9.5px] text-slate-400 mt-0.5 truncate" title="${escapeHTML(meta)}">${escapeHTML(meta)}</div>` : ''}
           </td>
         `;
@@ -9518,9 +9539,14 @@
           const s1 = getRoundScoreVal(rec.round1);
           const s2 = getRoundScoreVal(rec.round2);
           const s3 = getRoundScoreVal(rec.round3);
+          const r1Res = rec.round1?.result || '';
+          const r2Res = rec.round2?.result || '';
+          const r3Res = rec.round3?.result || '';
           const latestScore = s3 !== null ? s3 : (s2 !== null ? s2 : (s1 !== null ? s1 : s.baseScore));
           const latestFrom = s3 !== null ? 'ครั้งที่ 3' : (s2 !== null ? 'ครั้งที่ 2' : (s1 !== null ? 'ครั้งที่ 1' : 'ตั้งต้น'));
-          const isPass = latestScore >= minBeh;
+          const latestResult = r3Res || r2Res || r1Res || '';
+          const isPass = latestResult === 'fail' ? false : (latestResult === 'pass' ? true : latestScore >= minBeh);
+          const statusLabel = latestResult === 'fail' ? 'ไม่ผ่าน' : (latestResult === 'pass' ? 'ผ่าน' : (latestScore >= minBeh ? 'ผ่านเกณฑ์' : 'ต่ำกว่าเกณฑ์'));
           if (isPass) passCnt++;
           const prevFor2 = s1 !== null ? s1 : s.baseScore;
           const prevFor3 = s2 !== null ? s2 : prevFor2;
@@ -9535,7 +9561,7 @@
               <td class="text-center font-bold text-slate-700">${s.baseScore}</td>
               <td class="text-center ${isPass ? 'bg-emerald-50/40' : 'bg-rose-50/50'}">
                 <div id="beh_net_${escapeHTML(s.studentKey)}" class="text-sm font-extrabold ${isPass ? 'text-emerald-700' : 'text-rose-600'}">${latestScore}</div>
-                <div class="text-[10px] font-bold ${isPass ? 'text-emerald-700' : 'text-rose-600'}">${isPass ? 'ผ่านเกณฑ์' : 'ต่ำกว่าเกณฑ์'}</div>
+                <div class="text-[10px] font-bold ${isPass ? 'text-emerald-700' : 'text-rose-600'}">${statusLabel}</div>
                 <div class="text-[9.5px] text-slate-400 mt-0.5">${latestFrom}</div>
               </td>
               ${renderRoundCell(s, 'round1', 'ครั้ง 1', s.baseScore)}
@@ -9580,6 +9606,22 @@
       }).join('');
     }
 
+    async function toggleBehaviorRoundResult(studentKey, roundKey, targetResult) {
+      const resEl = document.getElementById(`beh_res_${studentKey}_${roundKey}`);
+      const valEl = document.getElementById(`beh_val_${studentKey}_${roundKey}`);
+      const noteEl = document.getElementById(`beh_note_${studentKey}_${roundKey}`);
+      const curRes = resEl ? resEl.value : (behaviorRecordsMap[studentKey]?.[roundKey]?.result || '');
+      const nextRes = curRes === targetResult ? '' : targetResult;
+      if (resEl) resEl.value = nextRes;
+      await saveBehaviorRound(
+        studentKey,
+        roundKey,
+        valEl ? valEl.value : (behaviorRecordsMap[studentKey]?.[roundKey]?.score ?? ''),
+        noteEl ? noteEl.value : (behaviorRecordsMap[studentKey]?.[roundKey]?.note || ''),
+        nextRes
+      );
+    }
+
     function openBehaviorNoteModal(studentKey, roundKey, studentName, roundLabel) {
       const modal = document.getElementById('reviewModal');
       const content = document.getElementById('reviewModalContent');
@@ -9587,21 +9629,33 @@
       const rec = behaviorRecordsMap[studentKey] || {};
       const r = rec[roundKey] || {};
       const valEl = document.getElementById(`beh_val_${studentKey}_${roundKey}`);
+      const resEl = document.getElementById(`beh_res_${studentKey}_${roundKey}`);
       const noteEl = document.getElementById(`beh_note_${studentKey}_${roundKey}`);
       const curScore = valEl ? valEl.value : (r.score !== undefined && r.score !== null ? r.score : '');
+      const curResult = resEl ? resEl.value : (r.result || '');
       const curNote = noteEl ? noteEl.value : (r.note || '');
       const sk = escapeHTML(studentKey);
 
       content.innerHTML = `
         <form onsubmit="saveBehaviorNoteModal(event, '${sk}', '${roundKey}')" class="space-y-4">
-          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="text-xs text-blue-700 font-bold">บันทึกคะแนนปัจจุบันและหมายเหตุ — ติดตาม${escapeHTML(roundLabel)}</div>
+              <div class="text-xs text-blue-700 font-bold">บันทึกคะแนน ผลพิจารณา และหมายเหตุ — ติดตาม${escapeHTML(roundLabel)}</div>
               <div class="text-base font-extrabold text-slate-900">${escapeHTML(studentName)}</div>
             </div>
-            <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-slate-700">คะแนนปัจจุบัน:</label>
-              <input type="number" step="any" min="0" max="200" id="behModalScoreInput" value="${escapeHTML(String(curScore))}" placeholder="กรอกคะแนน" class="gov-input w-28 text-center font-extrabold text-sm">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-1.5">
+                <label class="text-xs font-bold text-slate-700">คะแนนปัจจุบัน:</label>
+                <input type="number" step="any" min="0" max="200" id="behModalScoreInput" value="${escapeHTML(String(curScore))}" placeholder="กรอกคะแนน" class="gov-input w-24 text-center font-extrabold text-sm">
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label class="text-xs font-bold text-slate-700">ผลพิจารณา:</label>
+                <select id="behModalResultSelect" class="gov-select text-xs font-bold">
+                  <option value="" ${curResult === '' ? 'selected' : ''}>-- รอพิจารณา --</option>
+                  <option value="pass" ${curResult === 'pass' ? 'selected' : ''}>✅ ผ่าน</option>
+                  <option value="fail" ${curResult === 'fail' ? 'selected' : ''}>❌ ไม่ผ่าน</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -9615,7 +9669,7 @@
 
           <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
             <button type="button" onclick="closeReviewModal()" class="gov-btn gov-btn-gray">ยกเลิก</button>
-            <button type="submit" class="gov-btn gov-btn-navy font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกคะแนนและหมายเหตุ</button>
+            <button type="submit" class="gov-btn gov-btn-navy font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกข้อมูลทั้งหมด</button>
           </div>
         </form>
       `;
@@ -9629,8 +9683,9 @@
     async function saveBehaviorNoteModal(e, studentKey, roundKey) {
       e.preventDefault();
       const score = document.getElementById('behModalScoreInput')?.value ?? '';
+      const result = document.getElementById('behModalResultSelect')?.value ?? '';
       const note = document.getElementById('behModalNoteTextarea')?.value ?? '';
-      await saveBehaviorRound(studentKey, roundKey, score, note);
+      await saveBehaviorRound(studentKey, roundKey, score, note, result);
       closeReviewModal();
     }
 
@@ -9668,7 +9723,7 @@
       }
     }
 
-    async function saveBehaviorRound(studentKey, roundKey, rawScore, rawNote) {
+    async function saveBehaviorRound(studentKey, roundKey, rawScore, rawNote, rawResult) {
       const hasScore = rawScore !== undefined && rawScore !== null && String(rawScore).trim() !== '';
       const scoreVal = hasScore ? Number(rawScore) : null;
       if (hasScore && Number.isNaN(scoreVal)) {
@@ -9676,6 +9731,10 @@
         return;
       }
       const note = String(rawNote || '').trim();
+      const resCandidate = rawResult !== undefined
+        ? String(rawResult || '').trim().toLowerCase()
+        : String(behaviorRecordsMap[studentKey]?.[roundKey]?.result || '').trim().toLowerCase();
+      const resultVal = (resCandidate === 'pass' || resCandidate === 'fail') ? resCandidate : '';
       const recorder = (document.getElementById('behaviorRecorderName')?.value || '').trim() || WDSDB.getAdminUser() || 'ครูหัวหน้าระดับ';
 
       // ค้นหาชื่อ-ห้อง-พรรค เพื่อส่งแจ้งเตือนเข้า LINE ได้ครบถ้วน
@@ -9707,13 +9766,14 @@
             partyName,
             round: roundKey,
             score: scoreVal,
+            result: resultVal,
             note,
             updatedBy: recorder
           })
         });
         const j = await res.json().catch(() => ({}));
         if (!res.ok || !j.ok) {
-          showToast('บันทึกคะแนนไม่สำเร็จ: ' + (j.error || 'กรุณาลองใหม่'), 'error');
+          showToast('บันทึกข้อมูลไม่สำเร็จ: ' + (j.error || 'กรุณาลองใหม่'), 'error');
           return;
         }
         if (j.data && typeof j.data === 'object') {
@@ -9722,7 +9782,8 @@
           behaviorRecordsMap[studentKey] = j.record;
         }
         renderBehaviorTracking();
-        showToast(scoreVal !== null ? `✅ บันทึกคะแนนปัจจุบัน (${scoreVal}) เรียบร้อยแล้ว` : '✅ บันทึกหมายเหตุเรียบร้อยแล้ว', 'success');
+        const resTxt = resultVal === 'pass' ? ' • ผ่าน' : (resultVal === 'fail' ? ' • ไม่ผ่าน' : '');
+        showToast(scoreVal !== null ? `✅ บันทึกคะแนน (${scoreVal}${resTxt}) เรียบร้อยแล้ว` : `✅ บันทึกข้อมูล${resTxt}เรียบร้อยแล้ว`, 'success');
       } catch (err) {
         showToast('เกิดข้อผิดพลาดในการบันทึก: ' + (err.message || err), 'error');
       }
@@ -9741,8 +9802,11 @@
       const ws = wb.addWorksheet('ติดตามพฤติกรรม_3ครั้ง');
       ws.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
       ws.columns = [
-        { width: 6 }, { width: 20 }, { width: 12 }, { width: 26 }, { width: 9 }, { width: 10 },
-        { width: 10 }, { width: 28 }, { width: 10 }, { width: 28 }, { width: 10 }, { width: 28 }, { width: 12 }, { width: 13 }
+        { width: 6 }, { width: 19 }, { width: 11 }, { width: 25 }, { width: 8 }, { width: 9 },
+        { width: 9 }, { width: 10 }, { width: 24 },
+        { width: 9 }, { width: 10 }, { width: 24 },
+        { width: 9 }, { width: 10 }, { width: 24 },
+        { width: 11 }, { width: 13 }
       ];
       const thinBorder = {
         top: { style: 'thin', color: { argb: 'FF000000' } },
@@ -9752,14 +9816,17 @@
       };
 
       const r1 = ws.addRow([`${cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต'} — รายงานติดตามคะแนนพฤติกรรมผู้สมัคร 3 ครั้ง (ปีการศึกษา ${cfg.academicYear || '2570'})`]);
-      ws.mergeCells(r1.number, 1, r1.number, 14);
+      ws.mergeCells(r1.number, 1, r1.number, 17);
       r1.height = 24;
       r1.getCell(1).font = { name: 'TH SarabunPSK', size: 18, bold: true };
       r1.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
 
       const hdr = ws.addRow([
         'ที่', 'ตำแหน่ง', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ห้อง', 'ตั้งต้น',
-        'ครั้งที่ 1', 'หมายเหตุ 1', 'ครั้งที่ 2', 'หมายเหตุ 2', 'ครั้งที่ 3', 'หมายเหตุ 3', 'คะแนนล่าสุด', 'ผลเกณฑ์'
+        'ครั้งที่ 1', 'ผล 1', 'หมายเหตุ 1',
+        'ครั้งที่ 2', 'ผล 2', 'หมายเหตุ 2',
+        'ครั้งที่ 3', 'ผล 3', 'หมายเหตุ 3',
+        'คะแนนล่าสุด', 'ผลสรุป'
       ]);
       hdr.height = 26;
       hdr.eachCell((cell) => {
@@ -9769,12 +9836,13 @@
         cell.border = thinBorder;
       });
 
+      const fmtRes = (r) => r === 'pass' ? 'ผ่าน' : (r === 'fail' ? 'ไม่ผ่าน' : '-');
       let seq = 1;
       groups.forEach((g) => {
         const bRow = ws.addRow([`${g.title} (${g.subtitle})`]);
-        ws.mergeCells(bRow.number, 1, bRow.number, 14);
+        ws.mergeCells(bRow.number, 1, bRow.number, 17);
         bRow.height = 22;
-        for (let c = 1; c <= 14; c++) {
+        for (let c = 1; c <= 17; c++) {
           bRow.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6F3ED' } };
           bRow.getCell(c).border = thinBorder;
         }
@@ -9786,24 +9854,26 @@
           const sc2 = (rec.round2?.score !== undefined && rec.round2?.score !== null && rec.round2?.score !== '') ? Number(rec.round2.score) : null;
           const sc3 = (rec.round3?.score !== undefined && rec.round3?.score !== null && rec.round3?.score !== '') ? Number(rec.round3.score) : null;
           const latest = sc3 !== null ? sc3 : (sc2 !== null ? sc2 : (sc1 !== null ? sc1 : s.baseScore));
+          const latestRes = rec.round3?.result || rec.round2?.result || rec.round1?.result || '';
+          const finalStatus = latestRes === 'fail' ? 'ไม่ผ่าน' : (latestRes === 'pass' ? 'ผ่าน' : (latest >= minBeh ? 'ผ่านเกณฑ์' : 'ต่ำกว่าเกณฑ์'));
           const row = ws.addRow([
             seq++, s.role, s.studentId, s.fullname, s.room, s.baseScore,
-            sc1 !== null ? sc1 : '-', rec.round1?.note || '',
-            sc2 !== null ? sc2 : '-', rec.round2?.note || '',
-            sc3 !== null ? sc3 : '-', rec.round3?.note || '',
-            latest, latest >= minBeh ? 'ผ่านเกณฑ์' : 'ต่ำกว่าเกณฑ์'
+            sc1 !== null ? sc1 : '-', fmtRes(rec.round1?.result), rec.round1?.note || '',
+            sc2 !== null ? sc2 : '-', fmtRes(rec.round2?.result), rec.round2?.note || '',
+            sc3 !== null ? sc3 : '-', fmtRes(rec.round3?.result), rec.round3?.note || '',
+            latest, finalStatus
           ]);
           const maxNoteLen = Math.max(
             (rec.round1?.note || '').length,
             (rec.round2?.note || '').length,
             (rec.round3?.note || '').length
           );
-          row.height = Math.max(24, Math.min(90, Math.ceil(maxNoteLen / 28) * 18 + 8));
+          row.height = Math.max(24, Math.min(90, Math.ceil(maxNoteLen / 24) * 18 + 8));
           row.eachCell({ includeEmpty: true }, (cell, colNum) => {
-            if (colNum > 14) return;
-            cell.font = { name: 'TH SarabunPSK', size: 14, bold: colNum === 13 };
+            if (colNum > 17) return;
+            cell.font = { name: 'TH SarabunPSK', size: 14, bold: colNum === 16 };
             cell.border = thinBorder;
-            cell.alignment = { horizontal: [1, 3, 5, 6, 7, 9, 11, 13, 14].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+            cell.alignment = { horizontal: [1, 3, 5, 6, 7, 8, 10, 11, 13, 14, 16, 17].includes(colNum) ? 'center' : 'left', vertical: 'middle', wrapText: true };
           });
         });
       });
@@ -9883,28 +9953,33 @@
           const s3 = getNum(rec.round3);
           const latestScore = s3 !== null ? s3 : (s2 !== null ? s2 : (s1 !== null ? s1 : s.baseScore));
           const latestNote = s3 !== null ? (rec.round3?.note || '') : (s2 !== null ? (rec.round2?.note || '') : (s1 !== null ? (rec.round1?.note || '') : ''));
+          const latestResult = rec.round3?.result || rec.round2?.result || rec.round1?.result || '';
 
           let activeScore = latestScore;
           let activeNote = latestNote;
-          let isRecorded = s1 !== null || s2 !== null || s3 !== null;
+          let activeResult = latestResult;
+          let isRecorded = s1 !== null || s2 !== null || s3 !== null || Boolean(latestResult);
 
           if (roundMode === 'round1') {
             activeScore = s1;
             activeNote = rec.round1?.note || '';
-            isRecorded = s1 !== null;
+            activeResult = rec.round1?.result || '';
+            isRecorded = s1 !== null || Boolean(activeResult);
           } else if (roundMode === 'round2') {
             activeScore = s2;
             activeNote = rec.round2?.note || '';
-            isRecorded = s2 !== null;
+            activeResult = rec.round2?.result || '';
+            isRecorded = s2 !== null || Boolean(activeResult);
           } else if (roundMode === 'round3') {
             activeScore = s3;
             activeNote = rec.round3?.note || '';
-            isRecorded = s3 !== null;
+            activeResult = rec.round3?.result || '';
+            isRecorded = s3 !== null || Boolean(activeResult);
           }
 
           const effectiveScore = activeScore !== null ? activeScore : s.baseScore;
           const diffFromBase = Math.round((effectiveScore - s.baseScore) * 100) / 100;
-          const isLow = effectiveScore < minBeh;
+          const isLow = activeResult === 'fail' ? true : (activeResult === 'pass' ? false : effectiveScore < minBeh);
           const isDropped = activeScore !== null && activeScore < s.baseScore;
 
           let include = true;
@@ -9923,6 +9998,7 @@
               activeScore,
               effectiveScore,
               diffFromBase,
+              activeResult,
               activeNote: (activeNote || '').trim(),
               isRecorded,
               isLow,
@@ -10037,9 +10113,12 @@
           stList.forEach((s, idx) => {
             const scText = s.activeScore === null
               ? `ยังไม่กรอก (ตั้งต้น ${s.baseScore})`
-              : `${s.activeScore} คะแนน${s.diffFromBase !== 0 ? ` (${s.diffFromBase > 0 ? '+' + s.diffFromBase : s.diffFromBase})` : ''}${s.isLow ? ' ⚠️ต่ำกว่าเกณฑ์' : ''}`;
+              : `${s.activeScore} คะแนน${s.diffFromBase !== 0 ? ` (${s.diffFromBase > 0 ? '+' + s.diffFromBase : s.diffFromBase})` : ''}`;
+            const resPart = s.activeResult === 'pass'
+              ? ' [✅ ผ่าน]'
+              : (s.activeResult === 'fail' ? ' [❌ ไม่ผ่าน]' : (s.isLow ? ' [⚠️ ต่ำกว่าเกณฑ์]' : ''));
             const notePart = s.activeNote ? ` | หมายเหตุ: ${s.activeNote}` : '';
-            lines.push(`  ${idx + 1}. ${s.fullname} (${s.room}) — ${scText}${notePart}`);
+            lines.push(`  ${idx + 1}. ${s.fullname} (${s.room}) — ${scText}${resPart}${notePart}`);
           });
           blocks.push(lines.join('\n'));
         });
