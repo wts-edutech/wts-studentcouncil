@@ -329,8 +329,10 @@ export async function POST(request) {
       if (!studentKey || !['round1', 'round2', 'round3'].includes(round)) {
         return Response.json({ ok: false, error: 'ข้อมูลรหัสนักเรียนหรือรอบติดตามไม่ถูกต้อง' }, { status: 400 });
       }
-      const deltaNum = Number(body?.delta || 0);
-      if (Number.isNaN(deltaNum)) {
+      const rawScore = body?.score;
+      const hasScore = rawScore !== undefined && rawScore !== null && String(rawScore).trim() !== '';
+      const scoreVal = hasScore ? Number(rawScore) : null;
+      if (hasScore && Number.isNaN(scoreVal)) {
         return Response.json({ ok: false, error: 'ค่าคะแนนต้องเป็นตัวเลข' }, { status: 400 });
       }
       const noteStr = String(body?.note || '').trim();
@@ -345,7 +347,7 @@ export async function POST(request) {
         : {};
       const prevRec = (state[studentKey] && typeof state[studentKey] === 'object') ? { ...state[studentKey] } : {};
       prevRec[round] = {
-        delta: deltaNum,
+        score: scoreVal,
         note: noteStr,
         updatedBy,
         updatedAt

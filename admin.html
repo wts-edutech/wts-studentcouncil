@@ -2712,7 +2712,7 @@
                 </span>
               </div>
               <p class="text-slate-600 text-xs leading-relaxed">
-                ครูหัวหน้าระดับสามารถกดปุ่ม <strong>- / +</strong> หรือพิมพ์ตัวเลขเพิ่ม/ลดคะแนน และเลือกหมายเหตุด่วนแต่ละครั้งได้ทันที ข้อมูลบันทึกขึ้นคลาวด์และซิงค์ระหว่างครูทุกคนอัตโนมัติ
+                ครูหัวหน้าระดับสามารถกรอก<strong>คะแนนพฤติกรรมปัจจุบัน</strong>ของนักเรียนในแต่ละครั้ง (ครั้งที่ 1–3) พร้อมเลือกหรือพิมพ์หมายเหตุได้ทันที ระบบจะอัปเดตคะแนนล่าสุดขึ้นคลาวด์แบบเรียลไทม์อัตโนมัติ
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -9290,45 +9290,62 @@
         </optgroup>
       `;
 
-      const renderRoundCell = (s, roundKey, roundLabel) => {
+      const getRoundScoreVal = (r) => {
+        if (!r || r.score === undefined || r.score === null || r.score === '') return null;
+        const n = Number(r.score);
+        return Number.isNaN(n) ? null : n;
+      };
+
+      const renderRoundCell = (s, roundKey, roundLabel, prevScore) => {
         const rec = behaviorRecordsMap[s.studentKey] || {};
         const r = rec[roundKey] || {};
-        const delta = Number(r.delta || 0);
+        const score = getRoundScoreVal(r);
         const note = r.note || '';
         const meta = r.updatedAt ? `${r.updatedBy || 'ครู'} • ${r.updatedAt}` : '';
         const sk = escapeHTML(s.studentKey);
         const fnEsc = escapeHTML(s.fullname || '').replace(/'/g, '&#39;');
+        let diffHtml = '';
+        if (score !== null && typeof prevScore === 'number' && !Number.isNaN(prevScore)) {
+          const diff = Math.round((score - prevScore) * 100) / 100;
+          if (diff < 0) {
+            diffHtml = `<span class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold whitespace-nowrap">${diff}</span>`;
+          } else if (diff > 0) {
+            diffHtml = `<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold whitespace-nowrap">+${diff}</span>`;
+          } else {
+            diffHtml = `<span class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-semibold whitespace-nowrap">คงเดิม</span>`;
+          }
+        }
+        const scoreBoxCls = score === null
+          ? 'text-slate-700 bg-white border-slate-300'
+          : (score < minBeh ? 'text-rose-700 bg-rose-50 border-rose-300' : 'text-emerald-800 bg-emerald-50/70 border-emerald-300');
         return `
-          <td class="p-1.5 align-top bg-white min-w-[215px]">
-            <div class="flex items-center justify-center gap-1 mb-1">
-              <button type="button" onclick="adjustBehaviorDelta('${sk}', '${roundKey}', -5)" title="หัก 5 คะแนน"
-                class="px-1.5 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-[10px] cursor-pointer">-5</button>
-              <button type="button" onclick="adjustBehaviorDelta('${sk}', '${roundKey}', -1)" title="หัก 1 คะแนน"
-                class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] cursor-pointer">-1</button>
-              <input type="number" step="any" id="beh_val_${sk}_${roundKey}" value="${delta}"
-                onchange="saveBehaviorRound('${sk}', '${roundKey}', this.value, document.getElementById('beh_note_${sk}_${roundKey}').value)"
-                class="w-12 text-center font-bold text-xs py-0.5 border border-slate-300 rounded ${delta < 0 ? 'text-rose-700 bg-rose-50' : (delta > 0 ? 'text-emerald-700 bg-emerald-50' : 'text-slate-700')}">
-              <button type="button" onclick="adjustBehaviorDelta('${sk}', '${roundKey}', 1)" title="เพิ่ม 1 คะแนน"
-                class="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[10px] cursor-pointer">+1</button>
-              <button type="button" onclick="adjustBehaviorDelta('${sk}', '${roundKey}', 5)" title="เพิ่ม 5 คะแนน"
-                class="px-1.5 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[10px] cursor-pointer">+5</button>
+          <td class="p-2 align-top bg-white min-w-[215px]">
+            <div class="flex items-center justify-between gap-1.5 mb-1.5">
+              <div class="flex items-center gap-1.5 flex-1">
+                <span class="text-[10.5px] font-semibold text-slate-500 whitespace-nowrap">คะแนน:</span>
+                <input type="number" step="any" min="0" max="200" id="beh_val_${sk}_${roundKey}" value="${score !== null ? score : ''}"
+                  placeholder="กรอกคะแนน"
+                  onchange="saveBehaviorRound('${sk}', '${roundKey}', this.value, document.getElementById('beh_note_${sk}_${roundKey}').value)"
+                  class="w-24 text-center font-extrabold text-xs py-1 px-1.5 border rounded-lg outline-none focus:ring-2 focus:ring-blue-900/15 transition ${scoreBoxCls}">
+              </div>
+              ${diffHtml}
             </div>
             <div class="flex items-center gap-1 mb-1">
               <select onchange="if(this.value){ appendBehaviorPresetNote('${sk}', '${roundKey}', this.value); this.value=''; }"
-                class="flex-1 min-w-0 text-[10.5px] px-1 py-0.5 border border-slate-300 rounded bg-white text-slate-700 cursor-pointer"
+                class="flex-1 min-w-0 text-[10.5px] px-1.5 py-1 border border-slate-300 rounded-lg bg-white text-slate-700 cursor-pointer"
                 title="เลือกตัวเลือกหมายเหตุด่วน (เลือกเพิ่มได้หลายข้อ)">
                 ${presetOptionsHtml}
               </select>
               <button type="button" onclick="openBehaviorNoteModal('${sk}', '${roundKey}', '${fnEsc}', '${roundLabel}')"
                 title="ขยายหน้าต่างเขียนหมายเหตุแบบละเอียด"
-                class="px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[10px] font-bold shrink-0 cursor-pointer">
+                class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[10px] font-bold shrink-0 cursor-pointer">
                 <i class="fa-solid fa-up-right-and-down-left-from-center"></i> ขยาย
               </button>
             </div>
             <textarea id="beh_note_${sk}_${roundKey}" rows="2"
               onchange="saveBehaviorRound('${sk}', '${roundKey}', document.getElementById('beh_val_${sk}_${roundKey}').value, this.value)"
               placeholder="พิมพ์หมายเหตุ${roundLabel} (ลากมุมขวาล่างเพื่อขยายได้)..."
-              class="w-full text-[11px] leading-snug px-1.5 py-1 border border-slate-300 rounded bg-slate-50 focus:bg-white resize-y min-h-[44px]">${escapeHTML(note)}</textarea>
+              class="w-full text-[11px] leading-snug px-2 py-1 border border-slate-300 rounded-lg bg-slate-50 focus:bg-white resize-y min-h-[44px]">${escapeHTML(note)}</textarea>
             ${meta ? `<div class="text-[9.5px] text-slate-400 mt-0.5 truncate" title="${escapeHTML(meta)}">${escapeHTML(meta)}</div>` : ''}
           </td>
         `;
@@ -9338,12 +9355,15 @@
         let passCnt = 0;
         const rowsHtml = g.students.map((s, idx) => {
           const rec = behaviorRecordsMap[s.studentKey] || {};
-          const d1 = Number(rec.round1?.delta || 0);
-          const d2 = Number(rec.round2?.delta || 0);
-          const d3 = Number(rec.round3?.delta || 0);
-          const netScore = s.baseScore + d1 + d2 + d3;
-          const isPass = netScore >= minBeh;
+          const s1 = getRoundScoreVal(rec.round1);
+          const s2 = getRoundScoreVal(rec.round2);
+          const s3 = getRoundScoreVal(rec.round3);
+          const latestScore = s3 !== null ? s3 : (s2 !== null ? s2 : (s1 !== null ? s1 : s.baseScore));
+          const latestFrom = s3 !== null ? 'ครั้งที่ 3' : (s2 !== null ? 'ครั้งที่ 2' : (s1 !== null ? 'ครั้งที่ 1' : 'ตั้งต้น'));
+          const isPass = latestScore >= minBeh;
           if (isPass) passCnt++;
+          const prevFor2 = s1 !== null ? s1 : s.baseScore;
+          const prevFor3 = s2 !== null ? s2 : prevFor2;
           return `
             <tr class="hover:bg-slate-50/80">
               <td class="text-center font-bold">${idx + 1}</td>
@@ -9354,12 +9374,13 @@
               </td>
               <td class="text-center font-bold text-slate-700">${s.baseScore}</td>
               <td class="text-center ${isPass ? 'bg-emerald-50/40' : 'bg-rose-50/50'}">
-                <div id="beh_net_${escapeHTML(s.studentKey)}" class="text-sm font-extrabold ${isPass ? 'text-emerald-700' : 'text-rose-600'}">${netScore}</div>
+                <div id="beh_net_${escapeHTML(s.studentKey)}" class="text-sm font-extrabold ${isPass ? 'text-emerald-700' : 'text-rose-600'}">${latestScore}</div>
                 <div class="text-[10px] font-bold ${isPass ? 'text-emerald-700' : 'text-rose-600'}">${isPass ? 'ผ่านเกณฑ์' : 'ต่ำกว่าเกณฑ์'}</div>
+                <div class="text-[9.5px] text-slate-400 mt-0.5">${latestFrom}</div>
               </td>
-              ${renderRoundCell(s, 'round1', 'ครั้ง 1')}
-              ${renderRoundCell(s, 'round2', 'ครั้ง 2')}
-              ${renderRoundCell(s, 'round3', 'ครั้ง 3')}
+              ${renderRoundCell(s, 'round1', 'ครั้ง 1', s.baseScore)}
+              ${renderRoundCell(s, 'round2', 'ครั้ง 2', prevFor2)}
+              ${renderRoundCell(s, 'round3', 'ครั้ง 3', prevFor3)}
             </tr>
           `;
         }).join('');
@@ -9385,7 +9406,7 @@
                     <th class="min-w-[120px]">ตำแหน่ง / ทีม</th>
                     <th class="min-w-[165px]">ชื่อ - นามสกุล / ห้อง</th>
                     <th class="w-16 text-center">ตั้งต้น</th>
-                    <th class="w-24 text-center bg-emerald-50 text-emerald-950">คะแนนสุทธิ</th>
+                    <th class="w-24 text-center bg-emerald-50 text-emerald-950">คะแนนล่าสุด</th>
                     <th class="text-center bg-blue-50 text-blue-950">ติดตามครั้งที่ 1</th>
                     <th class="text-center bg-amber-50 text-amber-950">ติดตามครั้งที่ 2</th>
                     <th class="text-center bg-purple-50 text-purple-950">ติดตามครั้งที่ 3</th>
@@ -9399,15 +9420,6 @@
       }).join('');
     }
 
-    async function adjustBehaviorDelta(studentKey, roundKey, step) {
-      const valEl = document.getElementById(`beh_val_${studentKey}_${roundKey}`);
-      const noteEl = document.getElementById(`beh_note_${studentKey}_${roundKey}`);
-      const current = valEl ? Number(valEl.value || 0) : Number(behaviorRecordsMap[studentKey]?.[roundKey]?.delta || 0);
-      const nextVal = (Number.isNaN(current) ? 0 : current) + step;
-      if (valEl) valEl.value = nextVal;
-      await saveBehaviorRound(studentKey, roundKey, nextVal, noteEl ? noteEl.value : '');
-    }
-
     async function appendBehaviorPresetNote(studentKey, roundKey, presetText) {
       const valEl = document.getElementById(`beh_val_${studentKey}_${roundKey}`);
       const noteEl = document.getElementById(`beh_note_${studentKey}_${roundKey}`);
@@ -9418,8 +9430,8 @@
       }
       const nextNote = parts.join(', ');
       if (noteEl) noteEl.value = nextNote;
-      const curDelta = valEl ? valEl.value : (behaviorRecordsMap[studentKey]?.[roundKey]?.delta || 0);
-      await saveBehaviorRound(studentKey, roundKey, curDelta, nextNote);
+      const curScore = valEl ? valEl.value : (behaviorRecordsMap[studentKey]?.[roundKey]?.score ?? '');
+      await saveBehaviorRound(studentKey, roundKey, curScore, nextNote);
     }
 
     function openBehaviorNoteModal(studentKey, roundKey, studentName, roundLabel) {
@@ -9430,7 +9442,7 @@
       const r = rec[roundKey] || {};
       const valEl = document.getElementById(`beh_val_${studentKey}_${roundKey}`);
       const noteEl = document.getElementById(`beh_note_${studentKey}_${roundKey}`);
-      const curDelta = valEl ? Number(valEl.value || 0) : Number(r.delta || 0);
+      const curScore = valEl ? valEl.value : (r.score !== undefined && r.score !== null ? r.score : '');
       const curNote = noteEl ? noteEl.value : (r.note || '');
       const sk = escapeHTML(studentKey);
 
@@ -9446,14 +9458,14 @@
 
       content.innerHTML = `
         <form onsubmit="saveBehaviorNoteModal(event, '${sk}', '${roundKey}')" class="space-y-4">
-          <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-xs text-blue-700 font-bold">บันทึกคะแนนและหมายเหตุ — ติดตาม${escapeHTML(roundLabel)}</div>
+              <div class="text-xs text-blue-700 font-bold">บันทึกคะแนนปัจจุบันและหมายเหตุ — ติดตาม${escapeHTML(roundLabel)}</div>
               <div class="text-base font-extrabold text-slate-900">${escapeHTML(studentName)}</div>
             </div>
             <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-slate-700">คะแนนเพิ่ม/ลด:</label>
-              <input type="number" step="any" id="behModalDeltaInput" value="${curDelta}" class="gov-input w-24 text-center font-extrabold text-sm">
+              <label class="text-xs font-bold text-slate-700">คะแนนปัจจุบัน:</label>
+              <input type="number" step="any" min="0" max="200" id="behModalScoreInput" value="${escapeHTML(String(curScore))}" placeholder="กรอกคะแนน" class="gov-input w-28 text-center font-extrabold text-sm">
             </div>
           </div>
 
@@ -9502,15 +9514,16 @@
 
     async function saveBehaviorNoteModal(e, studentKey, roundKey) {
       e.preventDefault();
-      const delta = document.getElementById('behModalDeltaInput')?.value ?? 0;
+      const score = document.getElementById('behModalScoreInput')?.value ?? '';
       const note = document.getElementById('behModalNoteTextarea')?.value ?? '';
-      await saveBehaviorRound(studentKey, roundKey, delta, note);
+      await saveBehaviorRound(studentKey, roundKey, score, note);
       closeReviewModal();
     }
 
-    async function saveBehaviorRound(studentKey, roundKey, rawDelta, rawNote) {
-      const delta = Number(rawDelta || 0);
-      if (Number.isNaN(delta)) {
+    async function saveBehaviorRound(studentKey, roundKey, rawScore, rawNote) {
+      const hasScore = rawScore !== undefined && rawScore !== null && String(rawScore).trim() !== '';
+      const scoreVal = hasScore ? Number(rawScore) : null;
+      if (hasScore && Number.isNaN(scoreVal)) {
         showToast('กรุณากรอกคะแนนเป็นตัวเลข', 'error');
         return;
       }
@@ -9525,7 +9538,7 @@
             action: 'updateBehaviorRound',
             studentKey,
             round: roundKey,
-            delta,
+            score: scoreVal,
             note,
             updatedBy: recorder
           })
@@ -9541,7 +9554,7 @@
           behaviorRecordsMap[studentKey] = j.record;
         }
         renderBehaviorTracking();
-        showToast(`✅ บันทึกคะแนน (${delta >= 0 ? '+' + delta : delta}) เรียบร้อยแล้ว`, 'success');
+        showToast(scoreVal !== null ? `✅ บันทึกคะแนนปัจจุบัน (${scoreVal}) เรียบร้อยแล้ว` : '✅ บันทึกหมายเหตุเรียบร้อยแล้ว', 'success');
       } catch (err) {
         showToast('เกิดข้อผิดพลาดในการบันทึก: ' + (err.message || err), 'error');
       }
@@ -9578,7 +9591,7 @@
 
       const hdr = ws.addRow([
         'ที่', 'ตำแหน่ง', 'เลขประจำตัว', 'ชื่อ - นามสกุล', 'ห้อง', 'ตั้งต้น',
-        'ครั้งที่ 1', 'หมายเหตุ 1', 'ครั้งที่ 2', 'หมายเหตุ 2', 'ครั้งที่ 3', 'หมายเหตุ 3', 'คะแนนสุทธิ', 'ผลเกณฑ์'
+        'ครั้งที่ 1', 'หมายเหตุ 1', 'ครั้งที่ 2', 'หมายเหตุ 2', 'ครั้งที่ 3', 'หมายเหตุ 3', 'คะแนนล่าสุด', 'ผลเกณฑ์'
       ]);
       hdr.height = 26;
       hdr.eachCell((cell) => {
@@ -9601,14 +9614,16 @@
 
         g.students.forEach((s) => {
           const rec = behaviorRecordsMap[s.studentKey] || {};
-          const d1 = Number(rec.round1?.delta || 0);
-          const d2 = Number(rec.round2?.delta || 0);
-          const d3 = Number(rec.round3?.delta || 0);
-          const net = s.baseScore + d1 + d2 + d3;
+          const sc1 = (rec.round1?.score !== undefined && rec.round1?.score !== null && rec.round1?.score !== '') ? Number(rec.round1.score) : null;
+          const sc2 = (rec.round2?.score !== undefined && rec.round2?.score !== null && rec.round2?.score !== '') ? Number(rec.round2.score) : null;
+          const sc3 = (rec.round3?.score !== undefined && rec.round3?.score !== null && rec.round3?.score !== '') ? Number(rec.round3.score) : null;
+          const latest = sc3 !== null ? sc3 : (sc2 !== null ? sc2 : (sc1 !== null ? sc1 : s.baseScore));
           const row = ws.addRow([
             seq++, s.role, s.studentId, s.fullname, s.room, s.baseScore,
-            d1, rec.round1?.note || '', d2, rec.round2?.note || '', d3, rec.round3?.note || '',
-            net, net >= minBeh ? 'ผ่านเกณฑ์' : 'ต่ำกว่าเกณฑ์'
+            sc1 !== null ? sc1 : '-', rec.round1?.note || '',
+            sc2 !== null ? sc2 : '-', rec.round2?.note || '',
+            sc3 !== null ? sc3 : '-', rec.round3?.note || '',
+            latest, latest >= minBeh ? 'ผ่านเกณฑ์' : 'ต่ำกว่าเกณฑ์'
           ]);
           const maxNoteLen = Math.max(
             (rec.round1?.note || '').length,
