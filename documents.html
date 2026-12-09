@@ -697,7 +697,7 @@
       modal.classList.remove('hidden');
     }
 
-    function handleDocumentDownloadClick(event, idx) {
+    function handleDocumentDownloadClick(event, idx, forceDownload = true) {
       let cfg = {};
       try {
         if (typeof WDSDB !== 'undefined' && typeof WDSDB.getConfig === 'function') {
@@ -710,7 +710,7 @@
       const doc = list[idx];
       if (!doc) return false;
       if (typeof openOrDownloadDocFile === 'function') {
-        openOrDownloadDocFile(event, doc, doc.fileName || ((doc.title || 'document') + '.pdf'), true);
+        openOrDownloadDocFile(event, doc, doc.fileName || ((doc.title || 'document') + '.pdf'), forceDownload);
         return false;
       }
       return true;
@@ -760,30 +760,50 @@
           if (actType === 'download' || (fileSrc && (actType === 'custom_file' || actType === 'consent' || actType === 'behavior' || actType === 'regulation'))) {
             if (isCloudOrData) {
               actionBtnHtml = `
-                <button type="button" onclick="handleDocumentDownloadClick(event, ${idx})" class="btn-gov-primary text-xs sm:text-sm md:text-base py-2 px-3.5 inline-flex items-center justify-center whitespace-nowrap shadow-sm">
-                  <i class="fa-solid fa-file-pdf mr-1.5"></i> ${btnText}
-                </button>
+                <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
+                  <button type="button" onclick="handleDocumentDownloadClick(event, ${idx}, false)" class="btn-gov-primary text-xs sm:text-sm py-2 px-3 inline-flex items-center justify-center whitespace-nowrap shadow-sm">
+                    <i class="fa-regular fa-eye mr-1.5"></i> เปิดดู
+                  </button>
+                  <button type="button" onclick="handleDocumentDownloadClick(event, ${idx}, true)" class="btn-gov-outline text-xs sm:text-sm py-2 px-3 inline-flex items-center justify-center whitespace-nowrap">
+                    <i class="fa-solid fa-download mr-1.5"></i> ดาวน์โหลด
+                  </button>
+                </div>
               `;
             } else {
               actionBtnHtml = `
-                <a href="${encodeURI(fileSrc)}" download="${escapeHTML(doc.fileName || (doc.title + '.pdf'))}" class="btn-gov-primary text-xs sm:text-sm md:text-base py-2 px-3.5 inline-flex items-center justify-center whitespace-nowrap shadow-sm">
-                  <i class="fa-solid fa-file-pdf mr-1.5"></i> ${btnText}
-                </a>
+                <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
+                  <a href="${encodeURI(fileSrc)}" target="_blank" rel="noopener noreferrer" class="btn-gov-primary text-xs sm:text-sm py-2 px-3 inline-flex items-center justify-center whitespace-nowrap shadow-sm">
+                    <i class="fa-regular fa-eye mr-1.5"></i> เปิดดู
+                  </a>
+                  <a href="${encodeURI(fileSrc)}" download="${escapeHTML(doc.fileName || (doc.title + '.pdf'))}" class="btn-gov-outline text-xs sm:text-sm py-2 px-3 inline-flex items-center justify-center whitespace-nowrap">
+                    <i class="fa-solid fa-download mr-1.5"></i> ดาวน์โหลด
+                  </a>
+                </div>
               `;
             }
           } else if (actType === 'custom_file') {
             if (fileSrc) {
               if (isCloudOrData) {
                 actionBtnHtml = `
-                  <button type="button" onclick="handleDocumentDownloadClick(event, ${idx})" class="btn-gov-primary text-xs sm:text-sm md:text-base py-2 px-3.5 inline-flex items-center justify-center whitespace-nowrap shadow-sm">
-                    <i class="fa-solid fa-file-pdf mr-1.5"></i> ${btnText}
-                  </button>
+                  <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
+                    <button type="button" onclick="handleDocumentDownloadClick(event, ${idx}, false)" class="btn-gov-primary text-xs sm:text-sm py-2 px-3 inline-flex items-center justify-center whitespace-nowrap shadow-sm">
+                      <i class="fa-regular fa-eye mr-1.5"></i> เปิดดู
+                    </button>
+                    <button type="button" onclick="handleDocumentDownloadClick(event, ${idx}, true)" class="btn-gov-outline text-xs sm:text-sm py-2 px-3 inline-flex items-center justify-center whitespace-nowrap">
+                      <i class="fa-solid fa-download mr-1.5"></i> ดาวน์โหลด
+                    </button>
+                  </div>
                 `;
               } else {
                 actionBtnHtml = `
-                  <a href="${encodeURI(fileSrc)}" download="${escapeHTML(doc.fileName || (doc.title + '.pdf'))}" class="btn-gov-primary text-xs py-1.5 px-3 inline-flex items-center justify-center whitespace-nowrap shadow-sm">
-                    <i class="fa-solid fa-file-arrow-down mr-1"></i> ${btnText}
-                  </a>
+                  <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
+                    <a href="${encodeURI(fileSrc)}" target="_blank" rel="noopener noreferrer" class="btn-gov-primary text-xs sm:text-sm py-2 px-3 inline-flex items-center justify-center whitespace-nowrap shadow-sm">
+                      <i class="fa-regular fa-eye mr-1.5"></i> เปิดดู
+                    </a>
+                    <a href="${encodeURI(fileSrc)}" download="${escapeHTML(doc.fileName || (doc.title + '.pdf'))}" class="btn-gov-outline text-xs sm:text-sm py-2 px-3 inline-flex items-center justify-center whitespace-nowrap">
+                      <i class="fa-solid fa-download mr-1.5"></i> ดาวน์โหลด
+                    </a>
+                  </div>
                 `;
               }
             } else {
@@ -872,30 +892,50 @@
           if (actType === 'download' || (fileSrc && (actType === 'custom_file' || actType === 'consent' || actType === 'behavior' || actType === 'regulation'))) {
             if (isCloudOrData) {
               actionBtnHtml = `
-                <button type="button" onclick="handleDocumentDownloadClick(event, ${idx})" class="btn-gov-primary w-full text-xs sm:text-sm py-2.5 px-3 text-center flex items-center justify-center shadow-sm">
-                  <i class="fa-solid fa-file-pdf mr-1.5"></i> ${btnText}
-                </button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="handleDocumentDownloadClick(event, ${idx}, false)" class="btn-gov-primary w-full text-xs sm:text-sm py-2.5 px-3 text-center flex items-center justify-center shadow-sm">
+                    <i class="fa-regular fa-eye mr-1.5"></i> เปิดดู
+                  </button>
+                  <button type="button" onclick="handleDocumentDownloadClick(event, ${idx}, true)" class="btn-gov-outline w-full text-xs sm:text-sm py-2.5 px-3 text-center flex items-center justify-center">
+                    <i class="fa-solid fa-download mr-1.5"></i> ดาวน์โหลด
+                  </button>
+                </div>
               `;
             } else {
               actionBtnHtml = `
-                <a href="${encodeURI(fileSrc)}" download="${escapeHTML(doc.fileName || (doc.title + '.pdf'))}" class="btn-gov-primary w-full text-xs sm:text-sm py-2.5 px-3 text-center flex items-center justify-center shadow-sm">
-                  <i class="fa-solid fa-file-pdf mr-1.5"></i> ${btnText}
-                </a >
+                <div class="grid grid-cols-2 gap-2">
+                  <a href="${encodeURI(fileSrc)}" target="_blank" rel="noopener noreferrer" class="btn-gov-primary w-full text-xs sm:text-sm py-2.5 px-3 text-center flex items-center justify-center shadow-sm">
+                    <i class="fa-regular fa-eye mr-1.5"></i> เปิดดู
+                  </a>
+                  <a href="${encodeURI(fileSrc)}" download="${escapeHTML(doc.fileName || (doc.title + '.pdf'))}" class="btn-gov-outline w-full text-xs sm:text-sm py-2.5 px-3 text-center flex items-center justify-center">
+                    <i class="fa-solid fa-download mr-1.5"></i> ดาวน์โหลด
+                  </a>
+                </div>
               `;
             }
           } else if (actType === 'custom_file') {
             if (fileSrc) {
               if (isCloudOrData) {
                 actionBtnHtml = `
-                  <button type="button" onclick="handleDocumentDownloadClick(event, ${idx})" class="btn-gov-primary w-full text-xs py-2 px-3 text-center flex items-center justify-center shadow-sm">
-                    <i class="fa-solid fa-file-pdf mr-1.5"></i> ${btnText}
-                  </button>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="handleDocumentDownloadClick(event, ${idx}, false)" class="btn-gov-primary w-full text-xs py-2 px-3 text-center flex items-center justify-center shadow-sm">
+                      <i class="fa-regular fa-eye mr-1.5"></i> เปิดดู
+                    </button>
+                    <button type="button" onclick="handleDocumentDownloadClick(event, ${idx}, true)" class="btn-gov-outline w-full text-xs py-2 px-3 text-center flex items-center justify-center">
+                      <i class="fa-solid fa-download mr-1.5"></i> ดาวน์โหลด
+                    </button>
+                  </div>
                 `;
               } else {
                 actionBtnHtml = `
-                  <a href="${encodeURI(fileSrc)}" download="${escapeHTML(doc.fileName || (doc.title + '.pdf'))}" class="btn-gov-primary w-full text-xs py-2 px-3 text-center flex items-center justify-center shadow-sm">
-                    <i class="fa-solid fa-file-arrow-down mr-1.5"></i> ${btnText}
-                  </a>
+                  <div class="grid grid-cols-2 gap-2">
+                    <a href="${encodeURI(fileSrc)}" target="_blank" rel="noopener noreferrer" class="btn-gov-primary w-full text-xs py-2 px-3 text-center flex items-center justify-center shadow-sm">
+                      <i class="fa-regular fa-eye mr-1.5"></i> เปิดดู
+                    </a>
+                    <a href="${encodeURI(fileSrc)}" download="${escapeHTML(doc.fileName || (doc.title + '.pdf'))}" class="btn-gov-outline w-full text-xs py-2 px-3 text-center flex items-center justify-center">
+                      <i class="fa-solid fa-download mr-1.5"></i> ดาวน์โหลด
+                    </a>
+                  </div>
                 `;
               }
             } else {

@@ -503,6 +503,96 @@ function renderRulesAndApplyContent(cfg) {
     }
   });
 
+  // เรนเดอร์รายการเอกสารประกอบการรับสมัครในหมวดที่ 3 ของแท็บที่ 2 (ให้เปิดดูและดาวน์โหลดได้โดยตรง)
+  const rulesDocsBox = document.getElementById('rulesDocumentsListBox');
+  if (rulesDocsBox) {
+    const docsList = Array.isArray(cfg.documentsList) && cfg.documentsList.length > 0
+      ? cfg.documentsList
+      : (typeof DEFAULT_DOCUMENTS_LIST !== 'undefined' ? DEFAULT_DOCUMENTS_LIST : []);
+    if (!docsList.length) {
+      rulesDocsBox.innerHTML = '<div class="text-xs sm:text-sm text-slate-500 py-3 text-center">ยังไม่มีรายการเอกสารในระบบ</div>';
+    } else {
+      rulesDocsBox.innerHTML = docsList.map((doc, idx) => {
+        const title = escapeHTML(doc.title || `เอกสารรายการที่ ${idx + 1}`);
+        const desc = escapeHTML(doc.desc || '');
+        const fileSrc = (typeof resolveDocumentUploadSource === 'function')
+          ? resolveDocumentUploadSource(doc)
+          : (doc.fileData || doc.cloudBinRef || doc.fileUrl || '');
+        const actType = (doc.actionType === 'consent' && (doc.btnText === 'เปิดอ่านคู่มือ' || (doc.title && doc.title.includes('คู่มือการใช้งาน'))))
+          ? 'manual'
+          : doc.actionType;
+        const isCloudOrData = fileSrc && (fileSrc.startsWith('cloudbins:') || fileSrc.startsWith('data:'));
+
+        let buttonsHtml = '';
+        if (actType === 'manual') {
+          buttonsHtml = `
+            <a href="manual.html" target="_blank" rel="noopener noreferrer"
+              class="btn-gov-primary text-xs py-2 px-3 inline-flex items-center justify-center whitespace-nowrap shadow-2xs">
+              <i class="fa-solid fa-book-open mr-1.5"></i>เปิดดูคู่มือ
+            </a>`;
+        } else if (actType === 'custom_link' && doc.fileUrl) {
+          buttonsHtml = `
+            <a href="${escapeHTML(doc.fileUrl)}" target="_blank" rel="noopener noreferrer"
+              class="btn-gov-primary text-xs py-2 px-3 inline-flex items-center justify-center whitespace-nowrap shadow-2xs">
+              <i class="fa-solid fa-arrow-up-right-from-square mr-1.5"></i>เปิดดูลิงก์
+            </a>`;
+        } else if (fileSrc) {
+          const safeName = escapeHTML(doc.fileName || `${doc.title || 'document'}.pdf`);
+          if (isCloudOrData) {
+            buttonsHtml = `
+              <button type="button" onclick="openOrDownloadDocFile(event, WDSDB.getConfig().documentsList[${idx}], '${safeName}', false)"
+                class="btn-gov-primary text-xs py-2 px-3 inline-flex items-center justify-center whitespace-nowrap shadow-2xs">
+                <i class="fa-regular fa-eye mr-1.5"></i>เปิดดู
+              </button>
+              <button type="button" onclick="openOrDownloadDocFile(event, WDSDB.getConfig().documentsList[${idx}], '${safeName}', true)"
+                class="btn-gov-outline text-xs py-2 px-3 inline-flex items-center justify-center whitespace-nowrap">
+                <i class="fa-solid fa-download mr-1.5"></i>ดาวน์โหลด
+              </button>`;
+          } else {
+            buttonsHtml = `
+              <a href="${encodeURI(fileSrc)}" target="_blank" rel="noopener noreferrer"
+                class="btn-gov-primary text-xs py-2 px-3 inline-flex items-center justify-center whitespace-nowrap shadow-2xs">
+                <i class="fa-regular fa-eye mr-1.5"></i>เปิดดู
+              </a>
+              <a href="${encodeURI(fileSrc)}" download="${safeName}"
+                class="btn-gov-outline text-xs py-2 px-3 inline-flex items-center justify-center whitespace-nowrap">
+                <i class="fa-solid fa-download mr-1.5"></i>ดาวน์โหลด
+              </a>`;
+          }
+        } else if (actType === 'print_council' || actType === 'print_color') {
+          const t = actType === 'print_council' ? 'council' : 'color';
+          buttonsHtml = `
+            <a href="print-application.html?type=${t}&blank=1" target="_blank" rel="noopener noreferrer"
+              class="btn-gov-primary text-xs py-2 px-3 inline-flex items-center justify-center whitespace-nowrap shadow-2xs">
+              <i class="fa-solid fa-print mr-1.5"></i>เปิดดู / พิมพ์ A4
+            </a>`;
+        } else {
+          buttonsHtml = `
+            <a href="documents.html"
+              class="btn-gov-outline text-xs py-2 px-3 inline-flex items-center justify-center whitespace-nowrap">
+              <i class="fa-regular fa-folder-open mr-1.5"></i>เปิดในหน้าเอกสาร
+            </a>`;
+        }
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/90 hover:bg-slate-50 border border-slate-200 rounded-lg p-3.5 transition">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0 text-sm">
+                <i class="fa-regular fa-file-lines"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-slate-800">${idx + 1}. ${title}</div>
+                ${desc ? `<div class="text-[11px] sm:text-xs text-slate-500 mt-0.5 line-clamp-2">${desc}</div>` : ''}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
+              ${buttonsHtml}
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+
   // เรนเดอร์ส่วนรูปภาพประชาสัมพันธ์ (PR) ในแท็บที่ 2 (ด้านบนหรือด้านล่างหมวดที่ 1–2)
   renderRulesPrGallery(cfg);
 
