@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>ตารางรวมสถิติการร้องเรียนการเลือกตั้ง | โรงเรียนวชิรธรรมสาธิต</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css?v=257102">
+  <script src="js/data.js?v=257208"></script>
+  <script src="js/app.js?v=257208"></script>
+  <style>
+    .gov-sys-header {
+      background: linear-gradient(135deg, #0b1f3f 0%, #143366 55%, #0f254a 100%);
+      border-bottom: 2px solid #d4a843;
+      color: #ffffff;
+      box-shadow: 0 10px 30px -12px rgba(11, 31, 63, 0.45);
+    }
+
+    .gov-sys-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+
+    .gov-sys-table th {
+      background-color: #f8fafc;
+      color: #1e293b;
+      font-weight: 700;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .gov-sys-table td {
+      padding: 9px 11px;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+    }
+
+    .gov-sys-table tbody tr:nth-child(even) {
+      background-color: #fafcff;
+    }
+
+    .gov-sys-table tbody tr:hover {
+      background-color: #f1f5f9;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body class="flex flex-col min-h-screen font-formal bg-slate-100 text-slate-800">
+
+  <!-- หน้าจอเข้าสู่ระบบ (แสดงเฉพาะกรณีที่ยังไม่ได้ล็อกอินหลังบ้าน) -->
+  <div id="statsLoginScreen" class="fixed inset-0 z-50 bg-[#0f172a] hidden flex-col justify-center items-center px-4 py-8 overflow-y-auto no-print">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-[#0b1f3f] to-[#1e3a8a] p-6 text-white text-center border-b-2 border-[#d4a843]">
+        <div class="w-16 h-16 mx-auto mb-3 flex items-center justify-center p-1.5 bg-white/10 rounded-full border border-white/20">
+          <img src="assets/images/school-logo-transparent.png" class="w-full h-full object-contain" alt="ตราประจำโรงเรียน">
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-400/20 border border-amber-300/40 rounded-full text-[11px] font-bold text-amber-200 mb-2">
+          <i class="fa-solid fa-chart-pie"></i> ระบบรายงานสถิติการร้องเรียน
+        </div>
+        <h1 class="text-lg font-extrabold leading-snug">เข้าสู่ระบบดูตารางรวมสถิติการร้องเรียน</h1>
+        <p class="text-xs text-slate-200 mt-1" data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</p>
+      </div>
+      <form onsubmit="handleStatsLogin(event)" class="p-6 space-y-4 text-xs sm:text-sm">
+        <div id="statsLoginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold"></div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">ชื่อผู้ใช้งาน (Username)</label>
+          <input type="text" id="statsLoginUser" required class="gov-input w-full" placeholder="ระบุชื่อผู้ใช้งานแอดมิน หรือ ครูหัวหน้าระดับ">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
+          <input type="password" id="statsLoginPass" required class="gov-input w-full" placeholder="ระบุรหัสผ่าน">
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+          <input type="checkbox" id="statsLoginRemember" checked class="rounded text-blue-700">
+          <span>จดจำการเข้าสู่ระบบในอุปกรณ์นี้</span>
+        </label>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#143366] hover:bg-[#0b1f3f] text-white font-bold shadow cursor-pointer transition">
+          <i class="fa-solid fa-right-to-bracket mr-1.5"></i> เข้าสู่หน้าตารางรวมสถิติ
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- เนื้อหาหน้าตารางรวมสถิติการร้องเรียน -->
+  <div id="statsAppWrapper" class="hidden flex-col min-h-screen">
+
+    <!-- Header ทางการ -->
+    <header class="gov-sys-header py-3.5 px-4 sm:px-6 no-print">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <a href="admin.html?tab=reports"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition shrink-0">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>กลับหน้ารายการร้องเรียน</span>
+          </a>
+          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 p-1.5 hidden sm:flex items-center justify-center shrink-0" data-cfg-logo>
+            <img src="assets/images/school-logo-transparent.png" class="w-full h-full object-contain" alt="ตราโรงเรียน">
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-sm sm:text-lg font-extrabold leading-tight">
+                <i class="fa-solid fa-chart-pie text-amber-300 mr-1.5"></i>ตารางรวมสถิติการร้องเรียนการกระทำความผิดการเลือกตั้ง
+              </h1>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10.5px] font-bold">
+                ปีการศึกษา <span data-cfg="academicYear">2570</span>
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-300">
+              <span data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</span> • สรุปสถิติแยกตามพรรค/คณะสี ประเภทความผิด และรายบุคคล
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="window.print()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-slate-800 hover:bg-slate-100 text-xs font-bold shadow-xs cursor-pointer transition">
+            <i class="fa-solid fa-print text-[#143366]"></i>
+            <span>พิมพ์รายงาน A4</span>
+          </button>
+          <button type="button" onclick="exportStandaloneStatsExcel()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>ส่งออก Excel (.xlsx)</span>
+          </button>
+          <button type="button" onclick="openStandaloneStatsLineModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#06C755] hover:brightness-105 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+            <i class="fa-brands fa-line text-sm"></i>
+            <span>สรุปสถิติส่ง LINE</span>
+          </button>
+          <button type="button" onclick="fetchStandaloneReports(true)"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600/90 hover:bg-sky-500 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+            <i class="fa-solid fa-rotate"></i>
+            <span>อัปเดตข้อมูลล่าสุด</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- หัวกระดาษสำหรับเวลาสั่งพิมพ์ A4 -->
+    <div class="hidden print:block text-center pt-4 pb-3 border-b-2 border-slate-800 mb-4 px-6">
+      <div class="text-lg font-extrabold text-slate-900">รายงานตารางรวมสถิติการร้องเรียนการกระทำความผิดการเลือกตั้ง</div>
+      <div class="text-sm font-semibold text-slate-700">
+        <span data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</span> • ประจำปีการศึกษา <span data-cfg="academicYear">2570</span>
+      </div>
+      <div id="printTimestampLabel" class="text-xs text-slate-500 mt-0.5"></div>
+    </div>
+
+    <main class="flex-grow max-w-7xl mx-auto px-3 sm:px-6 py-5 w-full space-y-5">
+
+      <!-- การ์ดสรุปตัวเลขภาพรวม 5 สถานะ -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs print-card">
+          <div class="flex items-center justify-between text-slate-500 font-bold text-[11px]">
+            <span>เรื่องร้องเรียนทั้งหมด</span>
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 inline-flex items-center justify-center no-print">
+              <i class="fa-solid fa-folder-open"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stKpiTotal" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-none">0</span>
+            <span class="text-xs text-slate-500 font-bold">เรื่อง</span>
+          </div>
+          <div id="stKpiSubMeta" class="mt-1.5 text-[11px] text-slate-500">0 พรรค/ทีม • 0 ประเภทความผิด</div>
+        </div>
+
+        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 shadow-xs print-card">
+          <div class="flex items-center justify-between text-amber-900 font-bold text-[11px]">
+            <span>รอรับเรื่อง / รอตรวจสอบ</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 inline-flex items-center justify-center no-print">
+              <i class="fa-solid fa-clock"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stKpiPending" class="text-2xl sm:text-3xl font-extrabold text-amber-800 leading-none">0</span>
+            <span class="text-xs text-amber-700 font-bold">เรื่อง</span>
+            <span id="stKpiPendingPct" class="ml-auto text-[11px] font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">0%</span>
+          </div>
+          <div class="mt-1.5 text-[11px] text-amber-800/80">รอดำเนินการรับเรื่อง</div>
+        </div>
+
+        <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 shadow-xs print-card">
+          <div class="flex items-center justify-between text-blue-900 font-bold text-[11px]">
+            <span>กำลังตรวจสอบข้อเท็จจริง</span>
+            <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 inline-flex items-center justify-center no-print">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stKpiInvestigating" class="text-2xl sm:text-3xl font-extrabold text-blue-800 leading-none">0</span>
+            <span class="text-xs text-blue-700 font-bold">เรื่อง</span>
+            <span id="stKpiInvestigatingPct" class="ml-auto text-[11px] font-extrabold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full">0%</span>
+          </div>
+          <div class="mt-1.5 text-[11px] text-blue-800/80">อยู่ระหว่างสอบสวนโดย กกต.</div>
+        </div>
+
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 shadow-xs print-card">
+          <div class="flex items-center justify-between text-emerald-900 font-bold text-[11px]">
+            <span>ดำเนินการเรียบร้อยแล้ว</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 inline-flex items-center justify-center no-print">
+              <i class="fa-solid fa-circle-check"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stKpiResolved" class="text-2xl sm:text-3xl font-extrabold text-emerald-800 leading-none">0</span>
+            <span class="text-xs text-emerald-700 font-bold">เรื่อง</span>
+            <span id="stKpiResolvedPct" class="ml-auto text-[11px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">0%</span>
+          </div>
+          <div class="mt-1.5 text-[11px] text-emerald-800/80">ตักเตือน / พิจารณาผลแล้ว</div>
+        </div>
+
+        <div class="bg-white border border-slate-300 rounded-2xl p-4 shadow-xs col-span-2 sm:col-span-1 print-card">
+          <div class="flex items-center justify-between text-slate-700 font-bold text-[11px]">
+            <span>ยุติเรื่อง / ไม่พบมูล</span>
+            <span class="w-7 h-7 rounded-lg bg-slate-200 text-slate-600 inline-flex items-center justify-center no-print">
+              <i class="fa-solid fa-ban"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stKpiDismissed" class="text-2xl sm:text-3xl font-extrabold text-slate-700 leading-none">0</span>
+            <span class="text-xs text-slate-600 font-bold">เรื่อง</span>
+            <span id="stKpiDismissedPct" class="ml-auto text-[11px] font-extrabold text-slate-700 bg-slate-200 px-2 py-0.5 rounded-full">0%</span>
+          </div>
+          <div class="mt-1.5 text-[11px] text-slate-500">ไม่พบมูลความผิด / ยกเลิก</div>
+        </div>
+      </section>
+
+      <!-- แถบเลือกมุมมองตารางสถิติ -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 no-print">
+        <div class="inline-flex flex-wrap items-center bg-slate-100 border border-slate-200 rounded-xl p-1 gap-1 text-xs">
+          <button type="button" id="stTab_all" onclick="setStandaloneViewMode('all')"
+            class="px-3 py-1.5 rounded-lg font-bold bg-[#143366] text-white cursor-pointer transition">
+            <i class="fa-solid fa-layer-group mr-1"></i>แสดงครบทุกตาราง
+          </button>
+          <button type="button" id="stTab_party" onclick="setStandaloneViewMode('party')"
+            class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-white cursor-pointer transition">
+            <i class="fa-solid fa-flag mr-1"></i>1. แยกตามพรรค / คณะสี
+          </button>
+          <button type="button" id="stTab_category" onclick="setStandaloneViewMode('category')"
+            class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-white cursor-pointer transition">
+            <i class="fa-solid fa-triangle-exclamation mr-1"></i>2. แยกตามประเภทความผิด
+          </button>
+          <button type="button" id="stTab_person" onclick="setStandaloneViewMode('person')"
+            class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-white cursor-pointer transition">
+            <i class="fa-solid fa-user-tag mr-1"></i>3. แยกตามรายบุคคล
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <label class="inline-flex items-center gap-1.5 text-slate-700 font-semibold cursor-pointer select-none bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+            <input type="checkbox" id="stIncludeZeroChk" onchange="renderStandaloneStats()" class="rounded text-blue-700">
+            <span>แสดงรวมพรรคที่ยังไม่มีเรื่องร้องเรียน (0 เรื่อง)</span>
+          </label>
+          <span id="stLastSyncText" class="text-[11px] text-slate-500">กำลังโหลดข้อมูล...</span>
+        </div>
+      </section>
+
+      <!-- ตารางที่ 1: สถิติแยกตามพรรค / คณะสี -->
+      <section id="stPartyCard" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden print-card">
+        <div class="px-4 py-3 bg-gradient-to-r from-slate-800 to-[#143366] text-white flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-ranking-star text-amber-300"></i>
+            <span>1. ตารางรวมสถิติการร้องเรียน แยกตามพรรค / คณะสี</span>
+          </div>
+          <span class="text-[11px] text-slate-200 no-print">คลิกชื่อพรรค/คณะสี เพื่อเปิดดูรายการเรื่องร้องเรียนในหน้าจัดการ</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="gov-sys-table text-xs w-full">
+            <thead>
+              <tr>
+                <th class="w-10 text-center">ที่</th>
+                <th class="w-32 text-center">สังกัด / ประเภท</th>
+                <th>พรรค / คณะสี / กลุ่มผู้ถูกร้องเรียน</th>
+                <th>ประเด็นความผิด / ผู้ถูกร้องเรียนที่พบ</th>
+                <th class="w-20 text-center bg-amber-50/70 text-amber-900">รอรับเรื่อง</th>
+                <th class="w-24 text-center bg-blue-50/70 text-blue-900">กำลังตรวจสอบ</th>
+                <th class="w-24 text-center bg-emerald-50/70 text-emerald-900">ดำเนินการแล้ว</th>
+                <th class="w-20 text-center bg-slate-100 text-slate-700">ยุติเรื่อง</th>
+                <th class="w-24 text-center bg-rose-50/80 text-rose-900">รวม (เรื่อง)</th>
+                <th class="w-28 text-center">สัดส่วน (%)</th>
+              </tr>
+            </thead>
+            <tbody id="stByPartyBody">
+              <tr><td colspan="10" class="p-6 text-center text-slate-400">กำลังโหลดข้อมูลสถิติ...</td></tr>
+            </tbody>
+            <tfoot id="stByPartyFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ตารางที่ 2: สถิติแยกตามประเภทการกระทำความผิด -->
+      <section id="stCategoryCard" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden print-card">
+        <div class="px-4 py-3 bg-gradient-to-r from-rose-900 to-rose-700 text-white flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-scale-balanced text-amber-200"></i>
+            <span>2. ตารางรวมสถิติการร้องเรียน แยกตามประเภทการกระทำความผิด</span>
+          </div>
+          <span class="text-[11px] text-rose-100 no-print">สรุปจำนวนเรื่องร้องเรียนตามหัวข้อความผิดและระเบียบการเลือกตั้ง</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="gov-sys-table text-xs w-full">
+            <thead>
+              <tr>
+                <th class="w-10 text-center">ที่</th>
+                <th class="w-44 text-center">หมวดระเบียบ</th>
+                <th>ประเภทการกระทำความผิด / เรื่องร้องเรียน</th>
+                <th>พรรค / คณะสีที่ถูกร้องเรียนในหัวข้อนี้</th>
+                <th class="w-20 text-center bg-amber-50/70 text-amber-900">รอรับเรื่อง</th>
+                <th class="w-24 text-center bg-blue-50/70 text-blue-900">กำลังตรวจสอบ</th>
+                <th class="w-24 text-center bg-emerald-50/70 text-emerald-900">ดำเนินการแล้ว</th>
+                <th class="w-20 text-center bg-slate-100 text-slate-700">ยุติเรื่อง</th>
+                <th class="w-24 text-center bg-rose-50/80 text-rose-900">รวม (เรื่อง)</th>
+                <th class="w-28 text-center">สัดส่วน (%)</th>
+              </tr>
+            </thead>
+            <tbody id="stByCategoryBody">
+              <tr><td colspan="10" class="p-6 text-center text-slate-400">กำลังโหลดข้อมูลสถิติ...</td></tr>
+            </tbody>
+            <tfoot id="stByCategoryFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ตารางที่ 3: สถิติแยกตามรายบุคคล -->
+      <section id="stPersonCard" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden print-card">
+        <div class="px-4 py-3 bg-gradient-to-r from-slate-700 to-slate-900 text-white flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-user-shield text-amber-300"></i>
+            <span>3. ตารางรวมสถิติการร้องเรียน แยกตามรายบุคคลที่ถูกร้องเรียน</span>
+          </div>
+          <span class="text-[11px] text-slate-300 no-print">สรุปรายชื่อบุคคลที่ถูกระบุชื่อในใบแจ้งเหตุ/ร้องเรียน</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="gov-sys-table text-xs w-full">
+            <thead>
+              <tr>
+                <th class="w-10 text-center">ที่</th>
+                <th>ชื่อผู้ถูกร้องเรียน / บุคคลที่ระบุ</th>
+                <th>พรรค / คณะสีต้นสังกัด</th>
+                <th>ประเภทความผิดที่ถูกร้องเรียน</th>
+                <th class="w-20 text-center bg-amber-50/70 text-amber-900">รอรับเรื่อง</th>
+                <th class="w-24 text-center bg-blue-50/70 text-blue-900">กำลังตรวจสอบ</th>
+                <th class="w-24 text-center bg-emerald-50/70 text-emerald-900">ดำเนินการแล้ว</th>
+                <th class="w-20 text-center bg-slate-100 text-slate-700">ยุติเรื่อง</th>
+                <th class="w-24 text-center bg-rose-50/80 text-rose-900">รวม (ครั้ง)</th>
+              </tr>
+            </thead>
+            <tbody id="stByPersonBody">
+              <tr><td colspan="9" class="p-6 text-center text-slate-400">กำลังโหลดข้อมูลสถิติ...</td></tr>
+            </tbody>
+            <tfoot id="stByPersonFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="bg-slate-800 text-slate-400 text-xs py-4 border-t border-slate-700 text-center mt-auto no-print">
+      <span data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</span> • ระบบสรุปสถิติการร้องเรียนการเลือกตั้ง ประจำปีการศึกษา <span data-cfg="academicYear">2570</span>
+    </footer>
+  </div>
+
+  <!-- Modal แชร์สรุปสถิติเข้า LINE -->
+  <div id="stLineModal" onclick="if(event.target===this) closeStLineModal()"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+      <div class="p-4 rounded-xl bg-gradient-to-r from-[#0f2942] via-emerald-800 to-[#06C755] text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+            <i class="fa-brands fa-line text-2xl"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-sm sm:text-base">แชร์ตารางสรุปสถิติการร้องเรียนเข้า LINE</div>
+            <div class="text-xs text-emerald-50">แก้ไขข้อความก่อนคัดลอกหรือกดส่งแชร์เข้ากลุ่มได้ทันที</div>
+          </div>
+        </div>
+        <button type="button" onclick="closeStLineModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <textarea id="stLinePreviewText" rows="14" class="w-full p-3.5 text-xs leading-relaxed text-slate-800 bg-[#f7fdf9] border border-emerald-200 rounded-xl outline-none focus:border-emerald-500"></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="closeStLineModal()" class="gov-btn gov-btn-gray text-xs cursor-pointer">ปิด</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnStCopyLine" onclick="copyStLineText()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-300 cursor-pointer">
+            <i class="fa-regular fa-copy mr-1"></i> คัดลอกสรุปสถิติ
+          </button>
+          <button type="button" onclick="shareStLineText()"
+            class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-extrabold text-xs shadow cursor-pointer">
+            <i class="fa-brands fa-line mr-1 text-sm"></i> ส่งแชร์เข้า LINE ทันที
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast แจ้งเตือน -->
+  <div id="stToastBox" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg no-print"></div>
+
+  <script>
+    let stReportsList = [];
+    let stViewMode = 'all';
+    let _stExcelPromise = null;
+
+    function showStToast(msg) {
+      const box = document.getElementById('stToastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._stToastTimer);
+      window._stToastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function loadExcelJsStandalone() {
+      if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+      if (_stExcelPromise) return _stExcelPromise;
+      _stExcelPromise = new Promise((resolve) => {
+        const s1 = document.createElement('script');
+        s1.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+        s1.onload = () => resolve(window.ExcelJS || null);
+        s1.onerror = () => {
+          const s2 = document.createElement('script');
+          s2.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+          s2.onload = () => resolve(window.ExcelJS || null);
+          s2.onerror = () => resolve(null);
+          document.head.appendChild(s2);
+        };
+        document.head.appendChild(s1);
+      });
+      return _stExcelPromise;
+    }
+
+    function detectAffiliation(partyStr) {
+      const raw = String(partyStr || '').trim();
+      const low = raw.toLowerCase();
+      if (low.includes('สภานักเรียน')) return { label: 'สภานักเรียน', badgeCls: 'bg-indigo-100 text-indigo-900 border-indigo-300' };
+      if (low.includes('อัญชัน') || low.includes('anchan')) return { label: 'คณะสีอัญชัน', badgeCls: 'bg-blue-100 text-blue-900 border-blue-300' };
+      if (low.includes('นนทรี') || low.includes('nontri')) return { label: 'คณะสีนนทรี', badgeCls: 'bg-amber-100 text-amber-900 border-amber-300' };
+      if (low.includes('ปาริชาต') || low.includes('parichat')) return { label: 'คณะปาริชาต', badgeCls: 'bg-rose-100 text-rose-900 border-rose-300' };
+      if (low.includes('เอื้องช่อแสด') || low.includes('แสด') || low.includes('euang')) return { label: 'คณะสีเอื้องช่อแสด', badgeCls: 'bg-orange-100 text-orange-900 border-orange-300' };
+      if (low.includes('อินทนิล') || low.includes('inthanin')) return { label: 'คณะสีอินทนิล', badgeCls: 'bg-purple-100 text-purple-900 border-purple-300' };
+      if (low.includes('คณะสี')) return { label: 'คณะสี', badgeCls: 'bg-teal-100 text-teal-900 border-teal-300' };
+      return { label: 'ทั่วไป / อื่นๆ', badgeCls: 'bg-slate-100 text-slate-700 border-slate-300' };
+    }
+
+    function detectCategoryGroup(catStr) {
+      const raw = String(catStr || '').trim();
+      if (/^\d+\./.test(raw) || /โบว์|กระดุม|เข็ม|เสื้อ|กระโปรง|กางเกง|รองเท้า|หยาบคาย|โซเชียล|ชู้สาว/.test(raw)) {
+        return { label: 'ระเบียบการแต่งกาย/พฤติกรรม', badgeCls: 'bg-amber-50 text-amber-900 border-amber-300' };
+      }
+      if (/หาเสียง|ใส่ร้าย|ซื้อสิทธิ|ขายเสียง|แจกสิ่งของ|ทำลายป้าย|แอบอ้าง|ทุจริต|ไม่เป็นกลาง|เลือกตั้ง/.test(raw)) {
+        return { label: 'การหาเสียง/การเลือกตั้ง', badgeCls: 'bg-rose-50 text-rose-900 border-rose-300' };
+      }
+      return { label: 'อื่นๆ / ทั่วไป', badgeCls: 'bg-slate-100 text-slate-700 border-slate-300' };
+    }
+
+    function normStatus(s) {
+      const k = String(s || 'pending').trim();
+      return (k === 'investigating' || k === 'resolved' || k === 'dismissed') ? k : 'pending';
+    }
+
+    function normPartyToken(s) {
+      return String(s || '').toLowerCase().replace(/\(เบอร์\s*\d+\)/g, '').replace(/พรรค/g, '').replace(/\s+/g, '').trim();
+    }
+
+    function computeStats(includeZero = false) {
+      const valid = (Array.isArray(stReportsList) ? stReportsList : []).filter(Boolean);
+      const totals = { total: valid.length, pending: 0, investigating: 0, resolved: 0, dismissed: 0 };
+      const partyMap = new Map();
+      const catMap = new Map();
+      const perMap = new Map();
+
+      const ensureParty = (lbl) => {
+        const clean = String(lbl || 'ไม่ระบุพรรค / คณะสี').trim() || 'ไม่ระบุพรรค / คณะสี';
+        if (!partyMap.has(clean)) {
+          partyMap.set(clean, {
+            party: clean,
+            affil: detectAffiliation(clean),
+            pending: 0, investigating: 0, resolved: 0, dismissed: 0, total: 0,
+            categoriesMap: new Map(),
+            personsSet: new Set()
+          });
+        }
+        return partyMap.get(clean);
+      };
+
+      valid.forEach((r) => {
+        const st = normStatus(r.status);
+        totals[st] += 1;
+        const pName = String(r.targetParty || 'ไม่ระบุพรรค / คณะสี').trim() || 'ไม่ระบุพรรค / คณะสี';
+        const cName = String(r.category || 'อื่นๆ').trim() || 'อื่นๆ';
+        const perRaw = String(r.targetPerson || '').trim();
+
+        const pB = ensureParty(pName);
+        pB[st] += 1;
+        pB.total += 1;
+        pB.categoriesMap.set(cName, (pB.categoriesMap.get(cName) || 0) + 1);
+        if (perRaw) pB.personsSet.add(perRaw);
+
+        if (!catMap.has(cName)) {
+          catMap.set(cName, {
+            category: cName,
+            group: detectCategoryGroup(cName),
+            pending: 0, investigating: 0, resolved: 0, dismissed: 0, total: 0,
+            partiesMap: new Map()
+          });
+        }
+        const cB = catMap.get(cName);
+        cB[st] += 1;
+        cB.total += 1;
+        cB.partiesMap.set(pName, (cB.partiesMap.get(pName) || 0) + 1);
+
+        const perLabel = perRaw || '(ไม่ได้ระบุรายชื่อบุคคล)';
+        const perKey = `${perLabel.toLowerCase()}__${pName.toLowerCase()}`;
+        if (!perMap.has(perKey)) {
+          perMap.set(perKey, {
+            person: perLabel,
+            hasNamedPerson: Boolean(perRaw),
+            party: pName,
+            affil: detectAffiliation(pName),
+            pending: 0, investigating: 0, resolved: 0, dismissed: 0, total: 0,
+            categoriesMap: new Map()
+          });
+        }
+        const perB = perMap.get(perKey);
+        perB[st] += 1;
+        perB.total += 1;
+        perB.categoriesMap.set(cName, (perB.categoriesMap.get(cName) || 0) + 1);
+      });
+
+      if (includeZero && typeof WDSDB !== 'undefined') {
+        const existingTokens = Array.from(partyMap.keys()).map(normPartyToken);
+        const councils = WDSDB.getCouncilList ? WDSDB.getCouncilList() : [];
+        const colors = WDSDB.getColorList ? WDSDB.getColorList() : [];
+        councils.forEach((c) => {
+          if (!c) return;
+          const lbl = `สภานักเรียน: พรรค ${c.partyName || '-'}${c.candidateNumber ? ' (เบอร์ ' + c.candidateNumber + ')' : ''}`;
+          const tok = normPartyToken(lbl);
+          if (!partyMap.has(lbl) && !existingTokens.some(t => t && (t === tok || t.includes(tok) || tok.includes(t)))) {
+            ensureParty(lbl);
+          }
+        });
+        colors.forEach((k) => {
+          if (!k) return;
+          const lbl = `${k.colorName || 'คณะสี'}: ${k.partyName || '-'} (${k.leader?.fullname || '-'})`;
+          const tok = normPartyToken(lbl);
+          if (!partyMap.has(lbl) && !existingTokens.some(t => t && (t === tok || t.includes(tok) || tok.includes(t)))) {
+            ensureParty(lbl);
+          }
+        });
+      }
+
+      const denom = totals.total || 1;
+      const byParty = Array.from(partyMap.values()).map(x => ({
+        ...x,
+        pct: totals.total > 0 ? (x.total / denom) * 100 : 0,
+        categoriesSummary: Array.from(x.categoriesMap.entries()).sort((a, b) => b[1] - a[1]).map(([name, cnt]) => ({ name, cnt })),
+        personsList: Array.from(x.personsSet)
+      })).sort((a, b) => (b.total - a.total) || ((b.pending + b.investigating) - (a.pending + a.investigating)) || a.party.localeCompare(b.party, 'th'));
+
+      const byCategory = Array.from(catMap.values()).map(x => ({
+        ...x,
+        pct: totals.total > 0 ? (x.total / denom) * 100 : 0,
+        partiesSummary: Array.from(x.partiesMap.entries()).sort((a, b) => b[1] - a[1]).map(([name, cnt]) => ({ name, cnt }))
+      })).sort((a, b) => (b.total - a.total) || ((b.pending + b.investigating) - (a.pending + a.investigating)) || a.category.localeCompare(b.category, 'th'));
+
+      const byPerson = Array.from(perMap.values()).map(x => ({
+        ...x,
+        categoriesSummary: Array.from(x.categoriesMap.entries()).sort((a, b) => b[1] - a[1]).map(([name, cnt]) => ({ name, cnt }))
+      })).sort((a, b) => {
+        if (a.hasNamedPerson !== b.hasNamedPerson) return a.hasNamedPerson ? -1 : 1;
+        return (b.total - a.total) || a.person.localeCompare(b.person, 'th');
+      });
+
+      const activePartyCount = byParty.filter(p => p.total > 0).length;
+      return { totals, byParty, byCategory, byPerson, activePartyCount };
+    }
+
+    function badgeCount(val, tone) {
+      const n = Number(val || 0);
+      if (n <= 0) return '<span class="text-slate-300">-</span>';
+      const cls = {
+        amber: 'bg-amber-100 text-amber-900 border-amber-300',
+        blue: 'bg-blue-100 text-blue-900 border-blue-300',
+        emerald: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        slate: 'bg-slate-200 text-slate-700 border-slate-300',
+        rose: 'bg-rose-600 text-white border-rose-700'
+      };
+      return `<span class="inline-flex items-center justify-center min-w-[26px] px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${cls[tone] || cls.slate}">${n}</span>`;
+    }
+
+    function setStandaloneViewMode(mode) {
+      stViewMode = mode || 'all';
+      ['all', 'party', 'category', 'person'].forEach((m) => {
+        const btn = document.getElementById(`stTab_${m}`);
+        if (!btn) return;
+        btn.className = m === stViewMode
+          ? 'px-3 py-1.5 rounded-lg font-bold bg-[#143366] text-white cursor-pointer transition shadow-2xs'
+          : 'px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-white cursor-pointer transition';
+      });
+      document.getElementById('stPartyCard')?.classList.toggle('hidden', !(stViewMode === 'all' || stViewMode === 'party'));
+      document.getElementById('stCategoryCard')?.classList.toggle('hidden', !(stViewMode === 'all' || stViewMode === 'category'));
+      document.getElementById('stPersonCard')?.classList.toggle('hidden', !(stViewMode === 'all' || stViewMode === 'person'));
+    }
+
+    function renderStandaloneStats() {
+      const includeZero = Boolean(document.getElementById('stIncludeZeroChk')?.checked);
+      const { totals, byParty, byCategory, byPerson, activePartyCount } = computeStats(includeZero);
+      const fmtPct = (n) => totals.total > 0 ? `${((n / totals.total) * 100).toFixed(1).replace(/\.0$/, '')}%` : '0%';
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+      setTxt('stKpiTotal', totals.total);
+      setTxt('stKpiSubMeta', `${activePartyCount} พรรค/ทีม • ${byCategory.length} ประเภทความผิด`);
+      setTxt('stKpiPending', totals.pending);
+      setTxt('stKpiPendingPct', fmtPct(totals.pending));
+      setTxt('stKpiInvestigating', totals.investigating);
+      setTxt('stKpiInvestigatingPct', fmtPct(totals.investigating));
+      setTxt('stKpiResolved', totals.resolved);
+      setTxt('stKpiResolvedPct', fmtPct(totals.resolved));
+      setTxt('stKpiDismissed', totals.dismissed);
+      setTxt('stKpiDismissedPct', fmtPct(totals.dismissed));
+
+      const pBody = document.getElementById('stByPartyBody');
+      const pFoot = document.getElementById('stByPartyFoot');
+      if (byParty.length === 0) {
+        pBody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500">ยังไม่มีข้อมูลสถิติการร้องเรียนแยกตามพรรค / คณะสี</td></tr>';
+        pFoot.innerHTML = '';
+      } else {
+        pBody.innerHTML = byParty.map((p, idx) => {
+          const pctStr = totals.total > 0 ? `${p.pct.toFixed(1).replace(/\.0$/, '')}%` : '0%';
+          const barW = Math.min(100, Math.max(0, Math.round(p.pct)));
+          const chips = p.categoriesSummary.length > 0
+            ? `<div class="flex flex-wrap gap-1">${p.categoriesSummary.map(c => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 text-[10.5px] font-semibold">${escapeHTML(c.name)}${c.cnt > 1 ? ` <strong>×${c.cnt}</strong>` : ''}</span>`).join('')}</div>`
+            : '<span class="text-emerald-700 text-[11px] italic"><i class="fa-solid fa-check mr-1"></i>ไม่มีประวัติถูกร้องเรียน</span>';
+          const persons = p.personsList.length > 0
+            ? `<div class="text-[10.5px] text-slate-600 mt-1"><i class="fa-solid fa-user text-rose-600 mr-1"></i><strong>บุคคลที่ระบุ:</strong> ${escapeHTML(p.personsList.join(' • '))}</div>`
+            : '';
+          const linkHref = `admin.html?tab=reports&party=${encodeURIComponent(p.party)}`;
+          return `
+            <tr class="${p.total === 0 ? 'opacity-65' : ''}">
+              <td class="text-center font-bold">${idx + 1}</td>
+              <td class="text-center"><span class="inline-block px-2 py-0.5 rounded-full text-[10.5px] font-bold border whitespace-nowrap ${p.affil.badgeCls}">${escapeHTML(p.affil.label)}</span></td>
+              <td><a href="${linkHref}" class="font-bold text-[#0f2942] hover:text-rose-700 hover:underline">${escapeHTML(p.party)}</a></td>
+              <td>${chips}${persons}</td>
+              <td class="text-center">${badgeCount(p.pending, 'amber')}</td>
+              <td class="text-center">${badgeCount(p.investigating, 'blue')}</td>
+              <td class="text-center">${badgeCount(p.resolved, 'emerald')}</td>
+              <td class="text-center">${badgeCount(p.dismissed, 'slate')}</td>
+              <td class="text-center font-extrabold">${p.total > 0 ? badgeCount(p.total, 'rose') : '<span class="text-emerald-700 font-bold">0</span>'}</td>
+              <td class="text-center">
+                <div class="flex items-center gap-1.5 justify-end">
+                  <div class="w-12 h-1.5 bg-slate-200 rounded-full overflow-hidden shrink-0 no-print"><div class="h-full bg-rose-600 rounded-full" style="width:${barW}%"></div></div>
+                  <span class="font-bold text-slate-700 text-[11px] w-10 text-right">${pctStr}</span>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        pFoot.innerHTML = `
+          <tr class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300">
+            <td colspan="4" class="text-right px-3 py-2.5">รวมสถิติทั้งสิ้น (${activePartyCount} พรรค/ทีมที่มีเรื่องร้องเรียน)</td>
+            <td class="text-center text-amber-800">${totals.pending}</td>
+            <td class="text-center text-blue-800">${totals.investigating}</td>
+            <td class="text-center text-emerald-800">${totals.resolved}</td>
+            <td class="text-center text-slate-700">${totals.dismissed}</td>
+            <td class="text-center text-rose-700 text-sm">${totals.total}</td>
+            <td class="text-center">${totals.total > 0 ? '100%' : '0%'}</td>
+          </tr>
+        `;
+      }
+
+      const cBody = document.getElementById('stByCategoryBody');
+      const cFoot = document.getElementById('stByCategoryFoot');
+      if (byCategory.length === 0) {
+        cBody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500">ยังไม่มีข้อมูลสถิติแยกตามประเภทการกระทำความผิด</td></tr>';
+        cFoot.innerHTML = '';
+      } else {
+        cBody.innerHTML = byCategory.map((c, idx) => {
+          const pctStr = totals.total > 0 ? `${c.pct.toFixed(1).replace(/\.0$/, '')}%` : '0%';
+          const barW = Math.min(100, Math.max(0, Math.round(c.pct)));
+          const partiesHtml = c.partiesSummary.map(p => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200 text-[10.5px]">${escapeHTML(p.name)}${p.cnt > 1 ? ` <strong>×${p.cnt}</strong>` : ''}</span>`).join(' ');
+          const linkHref = `admin.html?tab=reports&category=${encodeURIComponent(c.category)}`;
+          return `
+            <tr>
+              <td class="text-center font-bold">${idx + 1}</td>
+              <td class="text-center"><span class="inline-block px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${c.group.badgeCls}">${escapeHTML(c.group.label)}</span></td>
+              <td><a href="${linkHref}" class="font-bold text-rose-900 hover:text-rose-600 hover:underline">${escapeHTML(c.category)}</a></td>
+              <td><div class="flex flex-wrap gap-1">${partiesHtml}</div></td>
+              <td class="text-center">${badgeCount(c.pending, 'amber')}</td>
+              <td class="text-center">${badgeCount(c.investigating, 'blue')}</td>
+              <td class="text-center">${badgeCount(c.resolved, 'emerald')}</td>
+              <td class="text-center">${badgeCount(c.dismissed, 'slate')}</td>
+              <td class="text-center font-extrabold">${badgeCount(c.total, 'rose')}</td>
+              <td class="text-center">
+                <div class="flex items-center gap-1.5 justify-end">
+                  <div class="w-12 h-1.5 bg-slate-200 rounded-full overflow-hidden shrink-0 no-print"><div class="h-full bg-rose-600 rounded-full" style="width:${barW}%"></div></div>
+                  <span class="font-bold text-slate-700 text-[11px] w-10 text-right">${pctStr}</span>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        cFoot.innerHTML = `
+          <tr class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300">
+            <td colspan="4" class="text-right px-3 py-2.5">รวมทุกประเภทความผิดทั้งสิ้น (${byCategory.length} ประเภท)</td>
+            <td class="text-center text-amber-800">${totals.pending}</td>
+            <td class="text-center text-blue-800">${totals.investigating}</td>
+            <td class="text-center text-emerald-800">${totals.resolved}</td>
+            <td class="text-center text-slate-700">${totals.dismissed}</td>
+            <td class="text-center text-rose-700 text-sm">${totals.total}</td>
+            <td class="text-center">${totals.total > 0 ? '100%' : '0%'}</td>
+          </tr>
+        `;
+      }
+
+      const perBody = document.getElementById('stByPersonBody');
+      const perFoot = document.getElementById('stByPersonFoot');
+      if (byPerson.length === 0) {
+        perBody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-500">ยังไม่มีข้อมูลสถิติรายบุคคลที่ถูกร้องเรียน</td></tr>';
+        perFoot.innerHTML = '';
+      } else {
+        perBody.innerHTML = byPerson.map((per, idx) => {
+          const catsHtml = per.categoriesSummary.map(c => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 text-[10.5px] font-semibold">${escapeHTML(c.name)}${c.cnt > 1 ? ` <strong>×${c.cnt}</strong>` : ''}</span>`).join(' ');
+          return `
+            <tr>
+              <td class="text-center font-bold">${idx + 1}</td>
+              <td class="font-bold ${per.hasNamedPerson ? 'text-rose-800' : 'text-slate-500 italic'}"><i class="fa-solid fa-user mr-1 text-xs"></i>${escapeHTML(per.person)}</td>
+              <td>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${per.affil.badgeCls}">${escapeHTML(per.affil.label)}</span>
+                  <span class="font-semibold text-slate-800">${escapeHTML(per.party)}</span>
+                </div>
+              </td>
+              <td><div class="flex flex-wrap gap-1">${catsHtml}</div></td>
+              <td class="text-center">${badgeCount(per.pending, 'amber')}</td>
+              <td class="text-center">${badgeCount(per.investigating, 'blue')}</td>
+              <td class="text-center">${badgeCount(per.resolved, 'emerald')}</td>
+              <td class="text-center">${badgeCount(per.dismissed, 'slate')}</td>
+              <td class="text-center font-extrabold">${badgeCount(per.total, 'rose')}</td>
+            </tr>
+          `;
+        }).join('');
+        perFoot.innerHTML = `
+          <tr class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300">
+            <td colspan="4" class="text-right px-3 py-2.5">รวมทั้งสิ้น (${byPerson.length} รายการบุคคล/กลุ่ม)</td>
+            <td class="text-center text-amber-800">${totals.pending}</td>
+            <td class="text-center text-blue-800">${totals.investigating}</td>
+            <td class="text-center text-emerald-800">${totals.resolved}</td>
+            <td class="text-center text-slate-700">${totals.dismissed}</td>
+            <td class="text-center text-rose-700 text-sm">${totals.total}</td>
+          </tr>
+        `;
+      }
+
+      setStandaloneViewMode(stViewMode);
+    }
+
+    async function fetchStandaloneReports(showMsg = false) {
+      try {
+        if (typeof WDSDB !== 'undefined' && typeof WDSDB.syncApplicationsFromCloud === 'function') {
+          WDSDB.syncApplicationsFromCloud().catch(() => {});
+        }
+        const res = await fetch(`/api/storage?type=reports&_cb=${Date.now()}`, { cache: 'no-store' });
+        const j = await res.json().catch(() => ({}));
+        if (res.ok && j.ok && Array.isArray(j.data)) {
+          stReportsList = j.data;
+          renderStandaloneStats();
+          const nowTxt = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' น.';
+          const syncEl = document.getElementById('stLastSyncText');
+          if (syncEl) syncEl.textContent = `อัปเดตล่าสุด: ${nowTxt}`;
+          const printTs = document.getElementById('printTimestampLabel');
+          if (printTs) printTs.textContent = `ข้อมูล ณ วันที่ ${nowTxt}`;
+          if (showMsg) showStToast(`✅ อัปเดตสถิติล่าสุดแล้ว (${stReportsList.length} เรื่อง)`);
+        }
+      } catch (e) {
+        if (showMsg) showStToast('ไม่สามารถดึงข้อมูลล่าสุดได้');
+      }
+    }
+
+    function openStandaloneStatsLineModal() {
+      const { totals, byParty, byCategory } = computeStats(false);
+      if (totals.total === 0) {
+        showStToast('ยังไม่มีข้อมูลเรื่องร้องเรียนสำหรับสรุปส่ง LINE');
+        return;
+      }
+      const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+      const todayStr = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+
+      const partyLines = byParty.map((p, i) => {
+        const sub = [
+          p.pending ? `รอรับเรื่อง ${p.pending}` : null,
+          p.investigating ? `กำลังตรวจ ${p.investigating}` : null,
+          p.resolved ? `ดำเนินการแล้ว ${p.resolved}` : null,
+          p.dismissed ? `ยุติเรื่อง ${p.dismissed}` : null
+        ].filter(Boolean).join(' | ');
+        const perTxt = p.personsList.length ? `\n   • บุคคลที่ระบุ: ${p.personsList.join(', ')}` : '';
+        return `${i + 1}. ${p.party} — รวม ${p.total} เรื่อง (${p.pct.toFixed(1).replace(/\.0$/, '')}%)\n   • สถานะ: ${sub}${perTxt}`;
+      });
+
+      const catLines = byCategory.map((c, i) =>
+        `${i + 1}. ${c.category}: ${c.total} เรื่อง (${c.pct.toFixed(1).replace(/\.0$/, '')}%)`
+      );
+
+      const msg = [
+        `📊 [สรุปสถิติการร้องเรียนการกระทำความผิดการเลือกตั้ง]`,
+        `🏫 ${cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต'} (ปีการศึกษา ${cfg.academicYear || '2570'})`,
+        `📅 ข้อมูล ณ วันที่: ${todayStr}`,
+        ``,
+        `📌 ภาพรวมทั้งหมด: ${totals.total} เรื่อง`,
+        `• รอรับเรื่อง / รอตรวจสอบ: ${totals.pending} เรื่อง`,
+        `• กำลังตรวจสอบข้อเท็จจริง: ${totals.investigating} เรื่อง`,
+        `• ดำเนินการเรียบร้อยแล้ว: ${totals.resolved} เรื่อง`,
+        `• ยุติเรื่อง / ไม่พบมูล: ${totals.dismissed} เรื่อง`,
+        ``,
+        `🏛️ สถิติแยกตามพรรค / คณะสี (${byParty.length} พรรค/ทีม):`,
+        ...partyLines,
+        ``,
+        `⚠️ สถิติแยกตามประเภทความผิด (${byCategory.length} ประเภท):`,
+        ...catLines,
+        ``,
+        `🔗 ดูหน้าตารางรวมสถิติแยกเต็มจอ: https://wts-studentcouncil.com/report-stats.html`
+      ].join('\n');
+
+      document.getElementById('stLinePreviewText').value = msg;
+      const m = document.getElementById('stLineModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeStLineModal() {
+      const m = document.getElementById('stLineModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function copyStLineText() {
+      const msg = document.getElementById('stLinePreviewText')?.value || '';
+      if (!msg.trim()) return;
+      try {
+        await navigator.clipboard.writeText(msg);
+        showStToast('✅ คัดลอกสรุปสถิติสำหรับส่ง LINE แล้ว');
+      } catch (e) {
+        showStToast('กรุณากด Ctrl+C ในช่องข้อความ');
+      }
+    }
+
+    function shareStLineText() {
+      const msg = document.getElementById('stLinePreviewText')?.value || '';
+      if (!msg.trim()) return;
+      window.open(`https://line.me/R/share?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    async function exportStandaloneStatsExcel() {
+      const ExcelJS = await loadExcelJsStandalone();
+      const includeZero = Boolean(document.getElementById('stIncludeZeroChk')?.checked);
+      const { totals, byParty, byCategory, byPerson } = computeStats(includeZero);
+      if (!ExcelJS) {
+        showStToast('ไม่สามารถโหลดไลบรารี ExcelJS ได้');
+        return;
+      }
+      if (totals.total === 0 && byParty.length === 0) {
+        showStToast('ยังไม่มีข้อมูลสถิติสำหรับส่งออก Excel');
+        return;
+      }
+
+      const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+      const schoolName = cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต';
+      const academicYear = cfg.academicYear || '2570';
+      const todayStr = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+      const wb = new ExcelJS.Workbook();
+      const border = {
+        top: { style: 'thin', color: { argb: 'FF000000' } },
+        left: { style: 'thin', color: { argb: 'FF000000' } },
+        bottom: { style: 'thin', color: { argb: 'FF000000' } },
+        right: { style: 'thin', color: { argb: 'FF000000' } }
+      };
+
+      const styleHead = (row, argb) => {
+        row.height = 26;
+        row.eachCell((cell) => {
+          cell.font = { name: 'TH SarabunPSK', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = border;
+        });
+      };
+
+      const styleFoot = (row, cols) => {
+        row.height = 25;
+        for (let c = 1; c <= cols; c++) {
+          const cell = row.getCell(c);
+          cell.font = { name: 'TH SarabunPSK', size: 15, bold: true };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+          cell.border = border;
+          cell.alignment = { horizontal: c <= 4 ? 'right' : 'center', vertical: 'middle' };
+        }
+      };
+
+      // Sheet 1
+      const ws1 = wb.addWorksheet('สถิติแยกตามพรรค_คณะสี');
+      ws1.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+      ws1.columns = [{ width: 7 }, { width: 18 }, { width: 34 }, { width: 36 }, { width: 12 }, { width: 14 }, { width: 14 }, { width: 12 }, { width: 14 }, { width: 13 }];
+      const t1 = ws1.addRow([`${schoolName} — ตารางรวมสถิติการร้องเรียน แยกตามพรรคและคณะสี (ปีการศึกษา ${academicYear}) | ณ ${todayStr}`]);
+      ws1.mergeCells(t1.number, 1, t1.number, 10);
+      t1.height = 26;
+      t1.getCell(1).font = { name: 'TH SarabunPSK', size: 17, bold: true };
+      t1.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+      styleHead(ws1.addRow(['ที่', 'สังกัด / ประเภท', 'พรรค / คณะสี / กลุ่มผู้ถูกร้องเรียน', 'ประเด็นความผิด / บุคคลที่ระบุ', 'รอรับเรื่อง', 'กำลังตรวจสอบ', 'ดำเนินการแล้ว', 'ยุติเรื่อง', 'รวม (เรื่อง)', 'สัดส่วน (%)']), 'FF143366');
+      byParty.forEach((p, idx) => {
+        const det = [p.categoriesSummary.map(c => `${c.name}${c.cnt > 1 ? ` (×${c.cnt})` : ''}`).join(', '), p.personsList.length ? `บุคคล: ${p.personsList.join(', ')}` : ''].filter(Boolean).join(' | ') || '-';
+        const r = ws1.addRow([idx + 1, p.affil.label, p.party, det, p.pending, p.investigating, p.resolved, p.dismissed, p.total, totals.total > 0 ? `${p.pct.toFixed(1)}%` : '0%']);
+        r.height = 24;
+        r.eachCell({ includeEmpty: true }, (cell, col) => {
+          if (col > 10) return;
+          cell.font = { name: 'TH SarabunPSK', size: 14, bold: col === 9 };
+          cell.border = border;
+          cell.alignment = { horizontal: [1, 2, 5, 6, 7, 8, 9, 10].includes(col) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+        });
+      });
+      const f1 = ws1.addRow(['', '', '', 'รวมสถิติทั้งสิ้น', totals.pending, totals.investigating, totals.resolved, totals.dismissed, totals.total, totals.total > 0 ? '100%' : '0%']);
+      ws1.mergeCells(f1.number, 1, f1.number, 4);
+      styleFoot(f1, 10);
+
+      // Sheet 2
+      const ws2 = wb.addWorksheet('สถิติแยกตามประเภทความผิด');
+      ws2.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+      ws2.columns = [{ width: 7 }, { width: 24 }, { width: 38 }, { width: 34 }, { width: 12 }, { width: 14 }, { width: 14 }, { width: 12 }, { width: 14 }, { width: 13 }];
+      const t2 = ws2.addRow([`${schoolName} — ตารางรวมสถิติการร้องเรียน แยกตามประเภทความผิด (ปีการศึกษา ${academicYear})`]);
+      ws2.mergeCells(t2.number, 1, t2.number, 10);
+      t2.height = 26;
+      t2.getCell(1).font = { name: 'TH SarabunPSK', size: 17, bold: true };
+      t2.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+      styleHead(ws2.addRow(['ที่', 'หมวดระเบียบ', 'ประเภทการกระทำความผิด / เรื่องร้องเรียน', 'พรรค / คณะสีที่เกี่ยวข้อง', 'รอรับเรื่อง', 'กำลังตรวจสอบ', 'ดำเนินการแล้ว', 'ยุติเรื่อง', 'รวม (เรื่อง)', 'สัดส่วน (%)']), 'FF9F1239');
+      byCategory.forEach((c, idx) => {
+        const r = ws2.addRow([idx + 1, c.group.label, c.category, c.partiesSummary.map(p => `${p.name}${p.cnt > 1 ? ` (×${p.cnt})` : ''}`).join(', ') || '-', c.pending, c.investigating, c.resolved, c.dismissed, c.total, totals.total > 0 ? `${c.pct.toFixed(1)}%` : '0%']);
+        r.height = 24;
+        r.eachCell({ includeEmpty: true }, (cell, col) => {
+          if (col > 10) return;
+          cell.font = { name: 'TH SarabunPSK', size: 14, bold: col === 9 };
+          cell.border = border;
+          cell.alignment = { horizontal: [1, 2, 5, 6, 7, 8, 9, 10].includes(col) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+        });
+      });
+      const f2 = ws2.addRow(['', '', '', 'รวมทุกประเภทความผิดทั้งสิ้น', totals.pending, totals.investigating, totals.resolved, totals.dismissed, totals.total, totals.total > 0 ? '100%' : '0%']);
+      ws2.mergeCells(f2.number, 1, f2.number, 4);
+      styleFoot(f2, 10);
+
+      // Sheet 3
+      const ws3 = wb.addWorksheet('สถิติแยกตามรายบุคคล');
+      ws3.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+      ws3.columns = [{ width: 7 }, { width: 28 }, { width: 34 }, { width: 36 }, { width: 12 }, { width: 14 }, { width: 14 }, { width: 12 }, { width: 14 }];
+      const t3 = ws3.addRow([`${schoolName} — ตารางรวมสถิติการร้องเรียน แยกตามรายบุคคล (ปีการศึกษา ${academicYear})`]);
+      ws3.mergeCells(t3.number, 1, t3.number, 9);
+      t3.height = 26;
+      t3.getCell(1).font = { name: 'TH SarabunPSK', size: 17, bold: true };
+      t3.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+      styleHead(ws3.addRow(['ที่', 'ชื่อผู้ถูกร้องเรียน (รายบุคคล)', 'พรรค / คณะสีต้นสังกัด', 'ประเภทความผิดที่ถูกร้องเรียน', 'รอรับเรื่อง', 'กำลังตรวจสอบ', 'ดำเนินการแล้ว', 'ยุติเรื่อง', 'รวม (ครั้ง)']), 'FF1E293B');
+      byPerson.forEach((per, idx) => {
+        const r = ws3.addRow([idx + 1, per.person, per.party, per.categoriesSummary.map(c => `${c.name}${c.cnt > 1 ? ` (×${c.cnt})` : ''}`).join(', ') || '-', per.pending, per.investigating, per.resolved, per.dismissed, per.total]);
+        r.height = 24;
+        r.eachCell({ includeEmpty: true }, (cell, col) => {
+          if (col > 9) return;
+          cell.font = { name: 'TH SarabunPSK', size: 14, bold: col === 9 };
+          cell.border = border;
+          cell.alignment = { horizontal: [1, 5, 6, 7, 8, 9].includes(col) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+        });
+      });
+      const f3 = ws3.addRow(['', '', '', 'รวมทั้งสิ้น', totals.pending, totals.investigating, totals.resolved, totals.dismissed, totals.total]);
+      ws3.mergeCells(f3.number, 1, f3.number, 4);
+      styleFoot(f3, 9);
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ตารางรวมสถิติการร้องเรียน_${academicYear}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      showStToast('✅ ดาวน์โหลดไฟล์ Excel ตารางรวมสถิติสำเร็จ!');
+    }
+
+    function unlockStatsPage() {
+      const loginEl = document.getElementById('statsLoginScreen');
+      const appEl = document.getElementById('statsAppWrapper');
+      if (loginEl) {
+        loginEl.classList.add('hidden');
+        loginEl.classList.remove('flex');
+      }
+      if (appEl) {
+        appEl.classList.remove('hidden');
+        appEl.classList.add('flex');
+      }
+      fetchStandaloneReports(false);
+    }
+
+    async function handleStatsLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('statsLoginUser')?.value || '';
+      const p = document.getElementById('statsLoginPass')?.value || '';
+      const rem = Boolean(document.getElementById('statsLoginRemember')?.checked);
+      const errBox = document.getElementById('statsLoginError');
+
+      try {
+        if (typeof WDSDB !== 'undefined' && typeof WDSDB.syncConfigFromCloud === 'function') {
+          await WDSDB.syncConfigFromCloud();
+        }
+      } catch (_) {}
+
+      const res = (typeof WDSDB !== 'undefined' && WDSDB.loginAdmin)
+        ? WDSDB.loginAdmin(u, p, rem)
+        : { success: false, message: 'ระบบยืนยันตัวตนไม่พร้อมใช้งาน' };
+
+      if (res && res.success) {
+        if (errBox) errBox.classList.add('hidden');
+        unlockStatsPage();
+      } else if (errBox) {
+        errBox.textContent = res?.message || 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง';
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (typeof applySiteConfig === 'function') applySiteConfig();
+      if (typeof WDSDB !== 'undefined' && WDSDB.isAdminLoggedIn && WDSDB.isAdminLoggedIn()) {
+        unlockStatsPage();
+      } else {
+        const loginEl = document.getElementById('statsLoginScreen');
+        if (loginEl) {
+          loginEl.classList.remove('hidden');
+          loginEl.classList.add('flex');
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>

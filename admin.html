@@ -641,6 +641,11 @@
               <span>แจ้งเหตุ / ร้องเรียน</span>
               <span id="adminReportsPendingBadge" class="hidden bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
             </button>
+            <button onclick="switchTab('report_stats')" id="tabReportStatsBtn"
+              class="gov-tab-inactive px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-chart-pie text-indigo-600"></i>
+              <span>สรุปรวมยอดสถิติร้องเรียน</span>
+            </button>
             <button onclick="switchTab('behavior')" id="tabBehaviorBtn"
               class="gov-tab-inactive px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-star-half-stroke text-emerald-600"></i>
@@ -2699,30 +2704,30 @@
 
         </div>
 
-        <!-- VIEW 6: ศูนย์รับแจ้งเหตุ / ร้องเรียนการกระทำความผิด -->
+        <!-- VIEW 6: ศูนย์รับแจ้งเหตุ / ร้องเรียนการกระทำความผิด (แสดงเฉพาะทะเบียนรายเรื่อง ไม่ปนกับหน้าสรุปรวมยอด) -->
         <div id="viewReports" class="hidden">
-          <!-- แถบหัวข้อหลักและปุ่มเครื่องมือ -->
-          <div class="p-4 sm:p-5 bg-gradient-to-r from-rose-50/90 via-white to-amber-50/50 border-b border-rose-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 text-xs">
-            <div class="space-y-1">
-              <div class="font-extrabold text-slate-900 text-sm sm:text-base flex flex-wrap items-center gap-2">
-                <span class="w-8 h-8 rounded-xl bg-rose-600 text-white inline-flex items-center justify-center shadow-sm shrink-0">
-                  <i class="fa-solid fa-shield-halved"></i>
-                </span>
-                <span>ศูนย์รับแจ้งเหตุและตารางรวมสถิติการร้องเรียนการกระทำความผิด</span>
-              </div>
-              <p class="text-slate-600 text-xs leading-relaxed">
-                สรุปสถิติเรื่องร้องเรียนแยกตาม<strong>พรรค/คณะสี</strong> <strong>ประเภทความผิด</strong> และ<strong>รายบุคคล</strong> แบบเรียลไทม์ พร้อมส่งออกรายงาน Excel (.xlsx) และแจ้งเตือนทาง LINE
-              </p>
+          <div class="p-3.5 sm:p-4 bg-slate-50 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-slate-800 flex items-center gap-1.5 text-xs sm:text-sm">
+                <i class="fa-solid fa-list-check text-rose-600"></i>
+                <span>ทะเบียนรายการแจ้งเหตุ / ร้องเรียนรายเรื่อง</span>
+                <span id="adminReportsFilteredCountBadge" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">0 เรื่อง</span>
+              </span>
+              <button type="button" id="btnResetAdminReportFilters" onclick="resetAdminReportFilters()"
+                class="hidden px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer transition">
+                <i class="fa-solid fa-filter-circle-xmark mr-1"></i>ล้างตัวกรองทั้งหมด
+              </button>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button type="button" onclick="exportReportsStatsExcel()"
-                class="gov-btn gov-btn-green font-bold text-xs cursor-pointer shadow-xs">
-                <i class="fa-solid fa-file-excel mr-1.5"></i> ส่งออกสถิติ Excel (.xlsx)
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="switchTab('report_stats')"
+                class="gov-btn bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs cursor-pointer shadow-xs">
+                <i class="fa-solid fa-chart-pie mr-1.5"></i> ไปหน้าสรุปรวมยอดสถิติ
               </button>
-              <button type="button" onclick="openReportsStatsLineModal()"
-                class="gov-btn bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs cursor-pointer shadow-xs">
-                <i class="fa-solid fa-chart-simple mr-1"></i> สรุปสถิติส่ง LINE
-              </button>
+              <a href="report-stats.html" target="_blank"
+                class="gov-btn bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-300 font-bold text-xs shadow-2xs">
+                <i class="fa-solid fa-up-right-from-square mr-1"></i> เปิดหน้าสรุปสถิติแยกแท็บใหม่
+              </a>
               <button type="button" onclick="openReportsLineShareModal()"
                 class="gov-btn bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-bold text-xs cursor-pointer shadow-sm">
                 <i class="fa-brands fa-line mr-1.5 text-sm"></i> แจ้งเตือนทาง LINE
@@ -2736,7 +2741,85 @@
             </div>
           </div>
 
-          <!-- การ์ดสรุปภาพรวมสถิติการร้องเรียน (คลิกเพื่อกรองสถานะได้ทันที) -->
+          <!-- แถบกรองและค้นหารายการแจ้งเหตุ / ร้องเรียนรายเรื่อง -->
+          <div id="adminReportsDetailSection" class="p-3 bg-white border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            <select id="adminReportStatusFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs">
+              <option value="all">ทุกสถานะการดำเนินการ</option>
+              <option value="pending">รอรับเรื่อง / รอตรวจสอบ</option>
+              <option value="investigating">กำลังตรวจสอบข้อเท็จจริง</option>
+              <option value="resolved">ดำเนินการเรียบร้อยแล้ว</option>
+              <option value="dismissed">ยุติเรื่อง / ไม่พบมูลความผิด</option>
+            </select>
+            <select id="adminReportPartyFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs">
+              <option value="all">ทุกพรรค / ทุกคณะสี</option>
+            </select>
+            <select id="adminReportCategoryFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs">
+              <option value="all">ทุกประเภทความผิด</option>
+            </select>
+            <input type="text" id="adminReportSearchInput" oninput="renderAdminReportsTable()"
+              placeholder="ค้นหารหัส, ชื่อผู้ถูกร้องเรียน, สถานที่..."
+              class="gov-input text-xs">
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="gov-sys-table text-xs w-full">
+              <thead>
+                <tr>
+                  <th class="w-10 text-center">ที่</th>
+                  <th class="w-32 text-center">รหัสเรื่อง</th>
+                  <th>ประเภทความผิด</th>
+                  <th>ผู้ถูกร้องเรียน</th>
+                  <th>วัน-เวลา / สถานที่</th>
+                  <th>ผู้แจ้ง</th>
+                  <th class="w-28 text-center">สถานะ</th>
+                  <th class="w-32 text-center">วันที่แจ้ง</th>
+                  <th class="w-28 text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="adminReportsTableBody">
+                <tr><td colspan="9" class="p-6 text-center text-slate-500">กำลังโหลดข้อมูล...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VIEW 6.5: หน้าสรุปรวมยอดสถิติการร้องเรียน (แยกเป็นหน้าเฉพาะ ไม่ปนกับทะเบียนรายเรื่อง) -->
+        <div id="viewReportStats" class="hidden">
+          <div class="p-4 sm:p-5 bg-gradient-to-r from-indigo-50/90 via-white to-rose-50/60 border-b border-indigo-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 text-xs">
+            <div class="space-y-1">
+              <div class="font-extrabold text-slate-900 text-sm sm:text-base flex flex-wrap items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-indigo-700 text-white inline-flex items-center justify-center shadow-sm shrink-0">
+                  <i class="fa-solid fa-chart-pie"></i>
+                </span>
+                <span>หน้าสรุปรวมยอดสถิติการร้องเรียนการกระทำความผิดการเลือกตั้ง</span>
+              </div>
+              <p class="text-slate-600 text-xs leading-relaxed">
+                สรุปยอดรวมเรื่องร้องเรียนแยกตาม<strong>พรรค/คณะสี</strong> <strong>ประเภทความผิด</strong> และ<strong>รายบุคคล</strong> แยกออกจากหน้าทะเบียนรายเรื่องอย่างชัดเจน
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <a href="report-stats.html" target="_blank"
+                class="gov-btn bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs shadow-xs">
+                <i class="fa-solid fa-up-right-from-square mr-1.5"></i> เปิดหน้าสรุปสถิติแยกเต็มจอ / พิมพ์ A4
+              </a>
+              <button type="button" onclick="exportReportsStatsExcel()"
+                class="gov-btn gov-btn-green font-bold text-xs cursor-pointer shadow-xs">
+                <i class="fa-solid fa-file-excel mr-1.5"></i> ส่งออกสถิติ Excel (.xlsx)
+              </button>
+              <button type="button" onclick="openReportsStatsLineModal()"
+                class="gov-btn bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-bold text-xs cursor-pointer shadow-sm">
+                <i class="fa-brands fa-line mr-1.5 text-sm"></i> สรุปสถิติส่ง LINE
+              </button>
+              <button type="button" onclick="loadAdminReports(true)" class="gov-btn gov-btn-navy text-xs cursor-pointer">
+                <i class="fa-solid fa-rotate mr-1"></i> อัปเดตยอดล่าสุด
+              </button>
+              <button type="button" onclick="switchTab('reports')" class="gov-btn gov-btn-gray text-xs cursor-pointer">
+                <i class="fa-solid fa-list-check mr-1"></i> ไปหน้าทะเบียนรายเรื่อง
+              </button>
+            </div>
+          </div>
+
+          <!-- การ์ดสรุปภาพรวมสถิติการร้องเรียน 5 สถานะ -->
           <div class="p-3.5 sm:p-4 bg-slate-50/90 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
             <button type="button" onclick="filterReportsByStatusCard('all')"
               class="text-left bg-white hover:bg-slate-50 border border-slate-200/90 rounded-xl p-3 shadow-2xs transition cursor-pointer group">
@@ -2766,7 +2849,7 @@
                 <span class="text-[11px] text-amber-700 font-semibold">เรื่อง</span>
                 <span id="repKpiPendingPct" class="ml-auto text-[10.5px] font-bold text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded">0%</span>
               </div>
-              <div class="mt-1 text-[10.5px] text-amber-800/80">คลิกเพื่อกรองรายการรอรับเรื่อง</div>
+              <div class="mt-1 text-[10.5px] text-amber-800/80">คลิกเพื่อดูรายการรอรับเรื่อง</div>
             </button>
 
             <button type="button" onclick="filterReportsByStatusCard('investigating')"
@@ -2818,55 +2901,43 @@
             </button>
           </div>
 
-          <!-- ส่วนตารางรวมสถิติการร้องเรียน -->
-          <div class="p-3.5 sm:p-5 bg-[#f8fafc] border-b border-slate-200 space-y-4">
+          <!-- ตัวเลือกมุมมองตารางสถิติ -->
+          <div class="p-3.5 sm:p-5 bg-[#f8fafc] space-y-4">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-extrabold text-slate-900 text-xs sm:text-sm flex items-center gap-1.5">
-                  <i class="fa-solid fa-chart-pie text-rose-600"></i>
-                  <span>ตารางรวมสถิติการร้องเรียน</span>
-                </span>
-                <div class="inline-flex flex-wrap items-center bg-white border border-slate-200 rounded-xl p-1 gap-1 shadow-2xs text-[11px]">
-                  <button type="button" id="repStatsTab_all" onclick="setReportsStatsViewMode('all')"
-                    class="px-2.5 py-1 rounded-lg font-bold bg-[#143366] text-white cursor-pointer transition">
-                    <i class="fa-solid fa-layer-group mr-1"></i>แสดงครบทุกตาราง
-                  </button>
-                  <button type="button" id="repStatsTab_party" onclick="setReportsStatsViewMode('party')"
-                    class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition">
-                    <i class="fa-solid fa-flag mr-1"></i>แยกตามพรรค / คณะสี
-                  </button>
-                  <button type="button" id="repStatsTab_category" onclick="setReportsStatsViewMode('category')"
-                    class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition">
-                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>แยกตามประเภทความผิด
-                  </button>
-                  <button type="button" id="repStatsTab_person" onclick="setReportsStatsViewMode('person')"
-                    class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition">
-                    <i class="fa-solid fa-user-tag mr-1"></i>แยกตามรายบุคคล
-                  </button>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-3 text-xs">
-                <label class="inline-flex items-center gap-1.5 text-slate-700 font-semibold cursor-pointer select-none bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 shadow-2xs">
-                  <input type="checkbox" id="repIncludeZeroPartiesChk" onchange="renderAdminReportsStats()" class="rounded text-blue-700">
-                  <span>แสดงรวมพรรคที่ไม่มีเรื่องร้องเรียน (0 เรื่อง)</span>
-                </label>
-                <button type="button" id="btnToggleReportsStatsBody" onclick="toggleReportsStatsBody()"
-                  class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-bold border border-slate-200 shadow-2xs cursor-pointer transition text-[11px]">
-                  <i class="fa-solid fa-chevron-up mr-1"></i>พับเก็บตารางสถิติ
+              <div class="inline-flex flex-wrap items-center bg-white border border-slate-200 rounded-xl p-1 gap-1 shadow-2xs text-[11px]">
+                <button type="button" id="repStatsTab_all" onclick="setReportsStatsViewMode('all')"
+                  class="px-3 py-1.5 rounded-lg font-bold bg-[#143366] text-white cursor-pointer transition">
+                  <i class="fa-solid fa-layer-group mr-1"></i>แสดงครบทุกตาราง
+                </button>
+                <button type="button" id="repStatsTab_party" onclick="setReportsStatsViewMode('party')"
+                  class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition">
+                  <i class="fa-solid fa-flag mr-1"></i>1. แยกตามพรรค / คณะสี
+                </button>
+                <button type="button" id="repStatsTab_category" onclick="setReportsStatsViewMode('category')"
+                  class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition">
+                  <i class="fa-solid fa-triangle-exclamation mr-1"></i>2. แยกตามประเภทความผิด
+                </button>
+                <button type="button" id="repStatsTab_person" onclick="setReportsStatsViewMode('person')"
+                  class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition">
+                  <i class="fa-solid fa-user-tag mr-1"></i>3. แยกตามรายบุคคล
                 </button>
               </div>
+
+              <label class="inline-flex items-center gap-1.5 text-slate-700 font-semibold cursor-pointer select-none bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs text-xs">
+                <input type="checkbox" id="repIncludeZeroPartiesChk" onchange="renderAdminReportsStats()" class="rounded text-blue-700">
+                <span>แสดงรวมพรรคที่ไม่มีเรื่องร้องเรียน (0 เรื่อง)</span>
+              </label>
             </div>
 
-            <div id="reportsStatsTablesBody" class="space-y-4">
+            <div id="reportsStatsTablesBody" class="space-y-5">
               <!-- ตารางที่ 1: สถิติแยกตามพรรค / คณะสี -->
               <div id="repStatsPartyCard" class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
                 <div class="px-3.5 py-2.5 bg-gradient-to-r from-slate-800 to-[#143366] text-white flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div class="font-bold flex items-center gap-2">
                     <i class="fa-solid fa-ranking-star text-amber-300"></i>
-                    <span>1. ตารางรวมสถิติการร้องเรียน แยกตามพรรค / คณะสี</span>
+                    <span>1. ตารางสรุปรวมยอดการร้องเรียน แยกตามพรรค / คณะสี</span>
                   </div>
-                  <span class="text-[11px] text-slate-200">คลิกชื่อพรรค/คณะสี เพื่อกรองดูรายการร้องเรียนด้านล่าง</span>
+                  <span class="text-[11px] text-slate-200">คลิกชื่อพรรค/คณะสี เพื่อเปิดดูรายการเรื่องร้องเรียนของพรรคนั้น</span>
                 </div>
                 <div class="overflow-x-auto">
                   <table class="gov-sys-table text-xs w-full">
@@ -2897,9 +2968,9 @@
                 <div class="px-3.5 py-2.5 bg-gradient-to-r from-rose-900 to-rose-700 text-white flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div class="font-bold flex items-center gap-2">
                     <i class="fa-solid fa-scale-balanced text-amber-200"></i>
-                    <span>2. ตารางรวมสถิติการร้องเรียน แยกตามประเภทการกระทำความผิด</span>
+                    <span>2. ตารางสรุปรวมยอดการร้องเรียน แยกตามประเภทการกระทำความผิด</span>
                   </div>
-                  <span class="text-[11px] text-rose-100">คลิกประเภทความผิด เพื่อกรองดูรายการร้องเรียนด้านล่าง</span>
+                  <span class="text-[11px] text-rose-100">คลิกประเภทความผิด เพื่อเปิดดูรายการเรื่องร้องเรียนในหัวข้อนั้น</span>
                 </div>
                 <div class="overflow-x-auto">
                   <table class="gov-sys-table text-xs w-full">
@@ -2930,7 +3001,7 @@
                 <div class="px-3.5 py-2.5 bg-gradient-to-r from-slate-700 to-slate-900 text-white flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div class="font-bold flex items-center gap-2">
                     <i class="fa-solid fa-user-shield text-amber-300"></i>
-                    <span>3. ตารางรวมสถิติการร้องเรียน แยกตามรายบุคคลที่ถูกร้องเรียน</span>
+                    <span>3. ตารางสรุปรวมยอดการร้องเรียน แยกตามรายบุคคลที่ถูกร้องเรียน</span>
                   </div>
                   <span class="text-[11px] text-slate-300">สรุปรายชื่อบุคคลที่ถูกระบุชื่อในใบแจ้งเหตุ/ร้องเรียน</span>
                 </div>
@@ -2957,61 +3028,6 @@
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- แถบกรองและค้นหารายการแจ้งเหตุ / ร้องเรียนรายเรื่อง -->
-          <div id="adminReportsDetailSection" class="p-3.5 bg-white border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-slate-800 flex items-center gap-1.5">
-                <i class="fa-solid fa-list-check text-rose-600"></i>
-                <span>ทะเบียนรายการแจ้งเหตุ / ร้องเรียนรายเรื่อง</span>
-                <span id="adminReportsFilteredCountBadge" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">0 เรื่อง</span>
-              </span>
-              <button type="button" id="btnResetAdminReportFilters" onclick="resetAdminReportFilters()"
-                class="hidden px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer transition">
-                <i class="fa-solid fa-filter-circle-xmark mr-1"></i>ล้างตัวกรองทั้งหมด
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 w-full lg:w-auto lg:min-w-[640px]">
-              <select id="adminReportStatusFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs">
-                <option value="all">ทุกสถานะการดำเนินการ</option>
-                <option value="pending">รอรับเรื่อง / รอตรวจสอบ</option>
-                <option value="investigating">กำลังตรวจสอบข้อเท็จจริง</option>
-                <option value="resolved">ดำเนินการเรียบร้อยแล้ว</option>
-                <option value="dismissed">ยุติเรื่อง / ไม่พบมูลความผิด</option>
-              </select>
-              <select id="adminReportPartyFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs">
-                <option value="all">ทุกพรรค / ทุกคณะสี</option>
-              </select>
-              <select id="adminReportCategoryFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs">
-                <option value="all">ทุกประเภทความผิด</option>
-              </select>
-              <input type="text" id="adminReportSearchInput" oninput="renderAdminReportsTable()"
-                placeholder="ค้นหารหัส, ชื่อผู้ถูกร้องเรียน, สถานที่..."
-                class="gov-input text-xs">
-            </div>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="gov-sys-table text-xs w-full">
-              <thead>
-                <tr>
-                  <th class="w-10 text-center">ที่</th>
-                  <th class="w-32 text-center">รหัสเรื่อง</th>
-                  <th>ประเภทความผิด</th>
-                  <th>ผู้ถูกร้องเรียน</th>
-                  <th>วัน-เวลา / สถานที่</th>
-                  <th>ผู้แจ้ง</th>
-                  <th class="w-28 text-center">สถานะ</th>
-                  <th class="w-32 text-center">วันที่แจ้ง</th>
-                  <th class="w-28 text-center">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody id="adminReportsTableBody">
-                <tr><td colspan="9" class="p-6 text-center text-slate-500">กำลังโหลดข้อมูล...</td></tr>
-              </tbody>
-            </table>
           </div>
         </div>
 
@@ -3679,7 +3695,7 @@
 
     function switchTab(tab) {
       const isTeacherRole = (typeof WDSDB !== 'undefined' && typeof WDSDB.getAdminRole === 'function') && WDSDB.getAdminRole() === 'teacher';
-      if (isTeacherRole && tab !== 'reports' && tab !== 'behavior') {
+      if (isTeacherRole && tab !== 'reports' && tab !== 'report_stats' && tab !== 'behavior') {
         tab = 'behavior';
       }
       activeTab = tab;
@@ -3689,12 +3705,14 @@
       const aBtn = document.getElementById('tabApplyBtn');
       const pBtn = document.getElementById('tabPositionsBtn');
       const rBtn = document.getElementById('tabReportsBtn');
+      const rsBtn = document.getElementById('tabReportStatsBtn');
       const bBtn = document.getElementById('tabBehaviorBtn');
       const viewReg = document.getElementById('viewRegistries');
       const viewSet = document.getElementById('viewSettings');
       const viewApply = document.getElementById('viewApplyManager');
       const viewPos = document.getElementById('viewPositions');
       const viewRep = document.getElementById('viewReports');
+      const viewRepStats = document.getElementById('viewReportStats');
       const viewBeh = document.getElementById('viewBehaviorTracking');
       const exportGrp = document.getElementById('toolbarExportGroup');
 
@@ -3704,6 +3722,7 @@
       if (aBtn) aBtn.className = 'gov-tab-inactive px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap cursor-pointer' + (isTeacherRole ? ' hidden' : '');
       if (pBtn) pBtn.className = 'gov-tab-inactive px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap cursor-pointer' + (isTeacherRole ? ' hidden' : '');
       if (rBtn) rBtn.className = 'gov-tab-inactive px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 cursor-pointer';
+      if (rsBtn) rsBtn.className = 'gov-tab-inactive px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 cursor-pointer';
       if (bBtn) bBtn.className = 'gov-tab-inactive px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 cursor-pointer';
 
       updateStatsDashboard();
@@ -3720,6 +3739,7 @@
       }
 
       if (viewRep) viewRep.classList.add('hidden');
+      if (viewRepStats) viewRepStats.classList.add('hidden');
       if (viewBeh) viewBeh.classList.add('hidden');
 
       if (tab === 'settings') {
@@ -3759,6 +3779,16 @@
         if (viewRep) viewRep.classList.remove('hidden');
         if (exportGrp) exportGrp.classList.add('hidden');
         renderAdminReportsTable();
+        loadAdminReports(false);
+      } else if (tab === 'report_stats') {
+        if (rsBtn) rsBtn.className = 'gov-tab-active px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 cursor-pointer';
+        if (viewReg) viewReg.classList.add('hidden');
+        if (viewSet) viewSet.classList.add('hidden');
+        if (viewApply) viewApply.classList.add('hidden');
+        if (viewPos) viewPos.classList.add('hidden');
+        if (viewRepStats) viewRepStats.classList.remove('hidden');
+        if (exportGrp) exportGrp.classList.add('hidden');
+        renderAdminReportsStats();
         loadAdminReports(false);
       } else if (tab === 'behavior') {
         if (bBtn) bBtn.className = 'gov-tab-active px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 cursor-pointer';
@@ -9578,7 +9608,7 @@
         try {
           const urlParams = new URLSearchParams(window.location.search);
           let tabParam = urlParams.get('tab') || (role === 'teacher' ? 'behavior' : 'settings');
-          if (role === 'teacher' && !['reports', 'behavior'].includes(tabParam)) {
+          if (role === 'teacher' && !['reports', 'report_stats', 'behavior'].includes(tabParam)) {
             tabParam = 'behavior';
           }
           switchTab(tabParam);
@@ -10558,6 +10588,7 @@
     let adminReportsList = [];
     let currentReportsStatsViewMode = 'all';
     let isReportsStatsBodyCollapsed = false;
+    let _appliedInitialReportUrlFilter = false;
 
     async function loadAdminReports(showToastMsg = false) {
       try {
@@ -10566,7 +10597,24 @@
         if (res.ok && j.ok && Array.isArray(j.data)) {
           adminReportsList = j.data;
           updateAdminReportsBadge();
-          if (activeTab === 'reports') renderAdminReportsTable();
+          if (!_appliedInitialReportUrlFilter && adminReportsList.length > 0) {
+            _appliedInitialReportUrlFilter = true;
+            try {
+              const qp = new URLSearchParams(window.location.search);
+              const qParty = qp.get('party');
+              const qCat = qp.get('category');
+              if (qParty || qCat) {
+                renderAdminReportsStats();
+                const pSel = document.getElementById('adminReportPartyFilter');
+                const cSel = document.getElementById('adminReportCategoryFilter');
+                if (qParty && pSel) pSel.value = qParty;
+                if (qCat && cSel) cSel.value = qCat;
+              }
+            } catch (_) {}
+          }
+          if (activeTab === 'reports' || activeTab === 'report_stats') {
+            renderAdminReportsTable();
+          }
           if (showToastMsg) showToast(`ดึงข้อมูลแจ้งเหตุ/ร้องเรียนล่าสุดแล้ว (${adminReportsList.length} เรื่อง)`, 'success');
         }
       } catch (e) {
@@ -10826,10 +10874,12 @@
 
     function filterReportsByStatusCard(status) {
       const sel = document.getElementById('adminReportStatusFilter');
-      if (!sel) return;
-      sel.value = status || 'all';
-      renderAdminReportsTable();
-      document.getElementById('adminReportsDetailSection')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (sel) sel.value = status || 'all';
+      if (activeTab !== 'reports') {
+        switchTab('reports');
+      } else {
+        renderAdminReportsTable();
+      }
     }
 
     function filterReportsFromStatBtn(el) {
@@ -10838,6 +10888,7 @@
       const val = el.getAttribute('data-filter-val') || '';
       const partyVal = el.getAttribute('data-filter-party') || '';
 
+      renderAdminReportsStats();
       const statusSel = document.getElementById('adminReportStatusFilter');
       const partySel = document.getElementById('adminReportPartyFilter');
       const catSel = document.getElementById('adminReportCategoryFilter');
@@ -10858,8 +10909,11 @@
         if (searchInp) searchInp.value = val === '(ไม่ได้ระบุรายชื่อบุคคล)' ? '' : val;
       }
 
-      renderAdminReportsTable();
-      document.getElementById('adminReportsDetailSection')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (activeTab !== 'reports') {
+        switchTab('reports');
+      } else {
+        renderAdminReportsTable();
+      }
     }
 
     function resetAdminReportFilters() {
@@ -11226,7 +11280,7 @@
         `⚠️ สถิติแยกตามประเภทความผิด (${byCategory.length} ประเภท):`,
         ...catLines,
         ``,
-        `🔗 ดูตารางสถิติและจัดการในระบบหลังบ้าน: https://wts-studentcouncil.com/admin.html?tab=reports`
+        `🔗 ดูหน้าตารางสรุปรวมยอดสถิติ: https://wts-studentcouncil.com/report-stats.html`
       ].join('\n');
 
       content.innerHTML = `
