@@ -10,7 +10,7 @@
   <title>ตารางรวมสถิติการร้องเรียนการเลือกตั้ง | โรงเรียนวชิรธรรมสาธิต</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css?v=257102">
+  <link rel="stylesheet" href="css/style.css?v=257210">
   <script src="js/data.js?v=257208"></script>
   <script src="js/app.js?v=257208"></script>
   <style>
@@ -55,6 +55,9 @@
       .no-print {
         display: none !important;
       }
+      .print-only-table {
+        display: block !important;
+      }
       body {
         background: #ffffff !important;
       }
@@ -79,10 +82,10 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-400/20 border border-amber-300/40 rounded-full text-[11px] font-bold text-amber-200 mb-2">
           <i class="fa-solid fa-chart-pie"></i> ระบบรายงานสถิติการร้องเรียน
         </div>
-        <h1 class="text-lg font-extrabold leading-snug">เข้าสู่ระบบดูตารางรวมสถิติการร้องเรียน</h1>
+        <h1 class="text-base sm:text-lg font-extrabold leading-snug">เข้าสู่ระบบดูตารางรวมสถิติการร้องเรียน</h1>
         <p class="text-xs text-slate-200 mt-1" data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</p>
       </div>
-      <form onsubmit="handleStatsLogin(event)" class="p-6 space-y-4 text-xs sm:text-sm">
+      <form onsubmit="handleStatsLogin(event)" class="p-5 sm:p-6 space-y-4 text-xs sm:text-sm">
         <div id="statsLoginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold"></div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">ชื่อผู้ใช้งาน (Username)</label>
@@ -106,53 +109,53 @@
   <!-- เนื้อหาหน้าตารางรวมสถิติการร้องเรียน -->
   <div id="statsAppWrapper" class="hidden flex-col min-h-screen">
 
-    <!-- Header ทางการ -->
-    <header class="gov-sys-header py-3.5 px-4 sm:px-6 no-print">
+    <!-- Header ทางการ รองรับมือถือทุกรุ่น -->
+    <header class="gov-sys-header py-3.5 px-3.5 sm:px-6 no-print">
       <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
+        <div class="flex items-start sm:items-center gap-2.5 sm:gap-3">
           <a href="admin.html?tab=reports"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition shrink-0">
+            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition shrink-0 min-h-[38px]">
             <i class="fa-solid fa-arrow-left"></i>
-            <span>กลับหน้ารายการร้องเรียน</span>
+            <span class="hidden xs:inline sm:inline">กลับหน้าจัดการ</span>
           </a>
           <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 p-1.5 hidden sm:flex items-center justify-center shrink-0" data-cfg-logo>
             <img src="assets/images/school-logo-transparent.png" class="w-full h-full object-contain" alt="ตราโรงเรียน">
           </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-sm sm:text-lg font-extrabold leading-tight">
-                <i class="fa-solid fa-chart-pie text-amber-300 mr-1.5"></i>ตารางรวมสถิติการร้องเรียนการกระทำความผิดการเลือกตั้ง
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h1 class="text-sm sm:text-lg font-extrabold leading-snug">
+                <i class="fa-solid fa-chart-pie text-amber-300 mr-1.5"></i>ตารางรวมสถิติการร้องเรียนการเลือกตั้ง
               </h1>
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10.5px] font-bold">
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] sm:text-[10.5px] font-bold">
                 ปีการศึกษา <span data-cfg="academicYear">2570</span>
               </span>
             </div>
-            <p class="text-[11px] sm:text-xs text-slate-300">
-              <span data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</span> • สรุปสถิติแยกตามพรรค/คณะสี ประเภทความผิด และรายบุคคล
+            <p class="text-[11px] sm:text-xs text-slate-300 leading-snug mt-0.5">
+              <span data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</span> • สรุปยอดแยกตามพรรค/คณะสี ประเภทความผิด และรายบุคคล
             </p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
           <button type="button" onclick="window.print()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-slate-800 hover:bg-slate-100 text-xs font-bold shadow-xs cursor-pointer transition">
+            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white text-slate-800 hover:bg-slate-100 text-xs font-bold shadow-xs cursor-pointer transition min-h-[40px]">
             <i class="fa-solid fa-print text-[#143366]"></i>
-            <span>พิมพ์รายงาน A4</span>
+            <span>พิมพ์ A4</span>
           </button>
           <button type="button" onclick="exportStandaloneStatsExcel()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs cursor-pointer transition min-h-[40px]">
             <i class="fa-solid fa-file-excel"></i>
-            <span>ส่งออก Excel (.xlsx)</span>
+            <span>ส่งออก Excel</span>
           </button>
           <button type="button" onclick="openStandaloneStatsLineModal()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#06C755] hover:brightness-105 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-[#06C755] hover:brightness-105 text-white text-xs font-bold shadow-xs cursor-pointer transition min-h-[40px]">
             <i class="fa-brands fa-line text-sm"></i>
-            <span>สรุปสถิติส่ง LINE</span>
+            <span>ส่งสรุป LINE</span>
           </button>
           <button type="button" onclick="fetchStandaloneReports(true)"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600/90 hover:bg-sky-500 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-sky-600/90 hover:bg-sky-500 text-white text-xs font-bold shadow-xs cursor-pointer transition min-h-[40px]">
             <i class="fa-solid fa-rotate"></i>
-            <span>อัปเดตข้อมูลล่าสุด</span>
+            <span>อัปเดตล่าสุด</span>
           </button>
         </div>
       </div>
@@ -167,14 +170,14 @@
       <div id="printTimestampLabel" class="text-xs text-slate-500 mt-0.5"></div>
     </div>
 
-    <main class="flex-grow max-w-7xl mx-auto px-3 sm:px-6 py-5 w-full space-y-5">
+    <main class="flex-grow max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 w-full space-y-4 sm:space-y-5">
 
       <!-- การ์ดสรุปตัวเลขภาพรวม 5 สถานะ -->
-      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs print-card">
-          <div class="flex items-center justify-between text-slate-500 font-bold text-[11px]">
-            <span>เรื่องร้องเรียนทั้งหมด</span>
-            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 inline-flex items-center justify-center no-print">
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 text-xs">
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-xs print-card">
+          <div class="flex items-center justify-between text-slate-500 font-bold text-[11px] gap-1">
+            <span class="leading-tight">เรื่องร้องเรียนทั้งหมด</span>
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 inline-flex items-center justify-center shrink-0 no-print">
               <i class="fa-solid fa-folder-open"></i>
             </span>
           </div>
@@ -182,110 +185,113 @@
             <span id="stKpiTotal" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-none">0</span>
             <span class="text-xs text-slate-500 font-bold">เรื่อง</span>
           </div>
-          <div id="stKpiSubMeta" class="mt-1.5 text-[11px] text-slate-500">0 พรรค/ทีม • 0 ประเภทความผิด</div>
+          <div id="stKpiSubMeta" class="mt-1.5 text-[10.5px] sm:text-[11px] text-slate-500 leading-snug">0 พรรค/ทีม • 0 ประเภทความผิด</div>
         </div>
 
-        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 shadow-xs print-card">
-          <div class="flex items-center justify-between text-amber-900 font-bold text-[11px]">
-            <span>รอรับเรื่อง / รอตรวจสอบ</span>
-            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 inline-flex items-center justify-center no-print">
+        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 sm:p-4 shadow-xs print-card">
+          <div class="flex items-center justify-between text-amber-900 font-bold text-[11px] gap-1">
+            <span class="leading-tight">รอรับเรื่อง / รอตรวจสอบ</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0 no-print">
               <i class="fa-solid fa-clock"></i>
             </span>
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
             <span id="stKpiPending" class="text-2xl sm:text-3xl font-extrabold text-amber-800 leading-none">0</span>
             <span class="text-xs text-amber-700 font-bold">เรื่อง</span>
-            <span id="stKpiPendingPct" class="ml-auto text-[11px] font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">0%</span>
+            <span id="stKpiPendingPct" class="ml-auto text-[10.5px] sm:text-[11px] font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">0%</span>
           </div>
-          <div class="mt-1.5 text-[11px] text-amber-800/80">รอดำเนินการรับเรื่อง</div>
+          <div class="mt-1.5 text-[10.5px] sm:text-[11px] text-amber-800/80">รอดำเนินการรับเรื่อง</div>
         </div>
 
-        <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 shadow-xs print-card">
-          <div class="flex items-center justify-between text-blue-900 font-bold text-[11px]">
-            <span>กำลังตรวจสอบข้อเท็จจริง</span>
-            <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 inline-flex items-center justify-center no-print">
+        <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-3.5 sm:p-4 shadow-xs print-card">
+          <div class="flex items-center justify-between text-blue-900 font-bold text-[11px] gap-1">
+            <span class="leading-tight">กำลังตรวจสอบข้อเท็จจริง</span>
+            <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 inline-flex items-center justify-center shrink-0 no-print">
               <i class="fa-solid fa-magnifying-glass"></i>
             </span>
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
             <span id="stKpiInvestigating" class="text-2xl sm:text-3xl font-extrabold text-blue-800 leading-none">0</span>
             <span class="text-xs text-blue-700 font-bold">เรื่อง</span>
-            <span id="stKpiInvestigatingPct" class="ml-auto text-[11px] font-extrabold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full">0%</span>
+            <span id="stKpiInvestigatingPct" class="ml-auto text-[10.5px] sm:text-[11px] font-extrabold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full">0%</span>
           </div>
-          <div class="mt-1.5 text-[11px] text-blue-800/80">อยู่ระหว่างสอบสวนโดย กกต.</div>
+          <div class="mt-1.5 text-[10.5px] sm:text-[11px] text-blue-800/80">อยู่ระหว่างสอบสวนโดย กกต.</div>
         </div>
 
-        <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 shadow-xs print-card">
-          <div class="flex items-center justify-between text-emerald-900 font-bold text-[11px]">
-            <span>ดำเนินการเรียบร้อยแล้ว</span>
-            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 inline-flex items-center justify-center no-print">
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 sm:p-4 shadow-xs print-card">
+          <div class="flex items-center justify-between text-emerald-900 font-bold text-[11px] gap-1">
+            <span class="leading-tight">ดำเนินการเรียบร้อยแล้ว</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0 no-print">
               <i class="fa-solid fa-circle-check"></i>
             </span>
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
             <span id="stKpiResolved" class="text-2xl sm:text-3xl font-extrabold text-emerald-800 leading-none">0</span>
             <span class="text-xs text-emerald-700 font-bold">เรื่อง</span>
-            <span id="stKpiResolvedPct" class="ml-auto text-[11px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">0%</span>
+            <span id="stKpiResolvedPct" class="ml-auto text-[10.5px] sm:text-[11px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">0%</span>
           </div>
-          <div class="mt-1.5 text-[11px] text-emerald-800/80">ตักเตือน / พิจารณาผลแล้ว</div>
+          <div class="mt-1.5 text-[10.5px] sm:text-[11px] text-emerald-800/80">ตักเตือน / พิจารณาผลแล้ว</div>
         </div>
 
-        <div class="bg-white border border-slate-300 rounded-2xl p-4 shadow-xs col-span-2 sm:col-span-1 print-card">
-          <div class="flex items-center justify-between text-slate-700 font-bold text-[11px]">
-            <span>ยุติเรื่อง / ไม่พบมูล</span>
-            <span class="w-7 h-7 rounded-lg bg-slate-200 text-slate-600 inline-flex items-center justify-center no-print">
+        <div class="bg-white border border-slate-300 rounded-2xl p-3.5 sm:p-4 shadow-xs col-span-2 sm:col-span-1 print-card">
+          <div class="flex items-center justify-between text-slate-700 font-bold text-[11px] gap-1">
+            <span class="leading-tight">ยุติเรื่อง / ไม่พบมูล</span>
+            <span class="w-7 h-7 rounded-lg bg-slate-200 text-slate-600 inline-flex items-center justify-center shrink-0 no-print">
               <i class="fa-solid fa-ban"></i>
             </span>
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
             <span id="stKpiDismissed" class="text-2xl sm:text-3xl font-extrabold text-slate-700 leading-none">0</span>
             <span class="text-xs text-slate-600 font-bold">เรื่อง</span>
-            <span id="stKpiDismissedPct" class="ml-auto text-[11px] font-extrabold text-slate-700 bg-slate-200 px-2 py-0.5 rounded-full">0%</span>
+            <span id="stKpiDismissedPct" class="ml-auto text-[10.5px] sm:text-[11px] font-extrabold text-slate-700 bg-slate-200 px-2 py-0.5 rounded-full">0%</span>
           </div>
-          <div class="mt-1.5 text-[11px] text-slate-500">ไม่พบมูลความผิด / ยกเลิก</div>
+          <div class="mt-1.5 text-[10.5px] sm:text-[11px] text-slate-500">ไม่พบมูลความผิด / ยกเลิก</div>
         </div>
       </section>
 
-      <!-- แถบเลือกมุมมองตารางสถิติ -->
-      <section class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 no-print">
-        <div class="inline-flex flex-wrap items-center bg-slate-100 border border-slate-200 rounded-xl p-1 gap-1 text-xs">
+      <!-- แถบเลือกมุมมองตารางสถิติ (2x2 บนมือถือ / แถวเดียวบนจอใหญ่) -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-3.5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 no-print">
+        <div class="grid grid-cols-2 sm:inline-flex sm:flex-wrap items-center bg-slate-100 border border-slate-200 rounded-xl p-1 gap-1 text-xs w-full sm:w-auto">
           <button type="button" id="stTab_all" onclick="setStandaloneViewMode('all')"
-            class="px-3 py-1.5 rounded-lg font-bold bg-[#143366] text-white cursor-pointer transition">
+            class="px-2.5 py-2 sm:py-1.5 rounded-lg font-bold bg-[#143366] text-white cursor-pointer transition text-center justify-center">
             <i class="fa-solid fa-layer-group mr-1"></i>แสดงครบทุกตาราง
           </button>
           <button type="button" id="stTab_party" onclick="setStandaloneViewMode('party')"
-            class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-white cursor-pointer transition">
-            <i class="fa-solid fa-flag mr-1"></i>1. แยกตามพรรค / คณะสี
+            class="px-2.5 py-2 sm:py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-white cursor-pointer transition text-center justify-center">
+            <i class="fa-solid fa-flag mr-1"></i>1. แยกตามพรรค/สี
           </button>
           <button type="button" id="stTab_category" onclick="setStandaloneViewMode('category')"
-            class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-white cursor-pointer transition">
-            <i class="fa-solid fa-triangle-exclamation mr-1"></i>2. แยกตามประเภทความผิด
+            class="px-2.5 py-2 sm:py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-white cursor-pointer transition text-center justify-center">
+            <i class="fa-solid fa-triangle-exclamation mr-1"></i>2. แยกตามความผิด
           </button>
           <button type="button" id="stTab_person" onclick="setStandaloneViewMode('person')"
-            class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-white cursor-pointer transition">
-            <i class="fa-solid fa-user-tag mr-1"></i>3. แยกตามรายบุคคล
+            class="px-2.5 py-2 sm:py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-white cursor-pointer transition text-center justify-center">
+            <i class="fa-solid fa-user-tag mr-1"></i>3. แยกตามบุคคล
           </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 text-xs">
-          <label class="inline-flex items-center gap-1.5 text-slate-700 font-semibold cursor-pointer select-none bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
-            <input type="checkbox" id="stIncludeZeroChk" onchange="renderStandaloneStats()" class="rounded text-blue-700">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <label class="inline-flex items-center gap-2 text-slate-700 font-semibold cursor-pointer select-none bg-slate-50 px-3 py-2 sm:py-1.5 rounded-xl border border-slate-200">
+            <input type="checkbox" id="stIncludeZeroChk" onchange="renderStandaloneStats()" class="rounded text-blue-700 shrink-0">
             <span>แสดงรวมพรรคที่ยังไม่มีเรื่องร้องเรียน (0 เรื่อง)</span>
           </label>
-          <span id="stLastSyncText" class="text-[11px] text-slate-500">กำลังโหลดข้อมูล...</span>
+          <span id="stLastSyncText" class="text-[11px] text-slate-500 text-right">กำลังโหลดข้อมูล...</span>
         </div>
       </section>
 
       <!-- ตารางที่ 1: สถิติแยกตามพรรค / คณะสี -->
       <section id="stPartyCard" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden print-card">
-        <div class="px-4 py-3 bg-gradient-to-r from-slate-800 to-[#143366] text-white flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="px-3.5 sm:px-4 py-3 bg-gradient-to-r from-slate-800 to-[#143366] text-white flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
           <div class="font-extrabold flex items-center gap-2">
-            <i class="fa-solid fa-ranking-star text-amber-300"></i>
-            <span>1. ตารางรวมสถิติการร้องเรียน แยกตามพรรค / คณะสี</span>
+            <i class="fa-solid fa-ranking-star text-amber-300 shrink-0"></i>
+            <span>1. ตารางสรุปรวมยอดการร้องเรียน แยกตามพรรค / คณะสี</span>
           </div>
-          <span class="text-[11px] text-slate-200 no-print">คลิกชื่อพรรค/คณะสี เพื่อเปิดดูรายการเรื่องร้องเรียนในหน้าจัดการ</span>
+          <span class="text-[11px] text-slate-200 no-print">แตะชื่อพรรค/คณะสี เพื่อเปิดดูรายการในหน้าจัดการ</span>
         </div>
-        <div class="overflow-x-auto">
+        <div id="stByPartyMobile" class="md:hidden no-print p-3 space-y-2.5 bg-slate-50/70">
+          <div class="p-5 text-center text-slate-400 text-xs bg-white rounded-xl border border-slate-200">กำลังโหลดข้อมูลสถิติ...</div>
+        </div>
+        <div class="hidden md:block print-only-table overflow-x-auto">
           <table class="gov-sys-table text-xs w-full">
             <thead>
               <tr>
@@ -311,14 +317,17 @@
 
       <!-- ตารางที่ 2: สถิติแยกตามประเภทการกระทำความผิด -->
       <section id="stCategoryCard" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden print-card">
-        <div class="px-4 py-3 bg-gradient-to-r from-rose-900 to-rose-700 text-white flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="px-3.5 sm:px-4 py-3 bg-gradient-to-r from-rose-900 to-rose-700 text-white flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
           <div class="font-extrabold flex items-center gap-2">
-            <i class="fa-solid fa-scale-balanced text-amber-200"></i>
-            <span>2. ตารางรวมสถิติการร้องเรียน แยกตามประเภทการกระทำความผิด</span>
+            <i class="fa-solid fa-scale-balanced text-amber-200 shrink-0"></i>
+            <span>2. ตารางสรุปรวมยอดการร้องเรียน แยกตามประเภทการกระทำความผิด</span>
           </div>
-          <span class="text-[11px] text-rose-100 no-print">สรุปจำนวนเรื่องร้องเรียนตามหัวข้อความผิดและระเบียบการเลือกตั้ง</span>
+          <span class="text-[11px] text-rose-100 no-print">สรุปจำนวนเรื่องร้องเรียนตามหัวข้อความผิดและระเบียบ</span>
         </div>
-        <div class="overflow-x-auto">
+        <div id="stByCategoryMobile" class="md:hidden no-print p-3 space-y-2.5 bg-slate-50/70">
+          <div class="p-5 text-center text-slate-400 text-xs bg-white rounded-xl border border-slate-200">กำลังโหลดข้อมูลสถิติ...</div>
+        </div>
+        <div class="hidden md:block print-only-table overflow-x-auto">
           <table class="gov-sys-table text-xs w-full">
             <thead>
               <tr>
@@ -344,14 +353,17 @@
 
       <!-- ตารางที่ 3: สถิติแยกตามรายบุคคล -->
       <section id="stPersonCard" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden print-card">
-        <div class="px-4 py-3 bg-gradient-to-r from-slate-700 to-slate-900 text-white flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="px-3.5 sm:px-4 py-3 bg-gradient-to-r from-slate-700 to-slate-900 text-white flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
           <div class="font-extrabold flex items-center gap-2">
-            <i class="fa-solid fa-user-shield text-amber-300"></i>
-            <span>3. ตารางรวมสถิติการร้องเรียน แยกตามรายบุคคลที่ถูกร้องเรียน</span>
+            <i class="fa-solid fa-user-shield text-amber-300 shrink-0"></i>
+            <span>3. ตารางสรุปรวมยอดการร้องเรียน แยกตามรายบุคคลที่ถูกร้องเรียน</span>
           </div>
           <span class="text-[11px] text-slate-300 no-print">สรุปรายชื่อบุคคลที่ถูกระบุชื่อในใบแจ้งเหตุ/ร้องเรียน</span>
         </div>
-        <div class="overflow-x-auto">
+        <div id="stByPersonMobile" class="md:hidden no-print p-3 space-y-2.5 bg-slate-50/70">
+          <div class="p-5 text-center text-slate-400 text-xs bg-white rounded-xl border border-slate-200">กำลังโหลดข้อมูลสถิติ...</div>
+        </div>
+        <div class="hidden md:block print-only-table overflow-x-auto">
           <table class="gov-sys-table text-xs w-full">
             <thead>
               <tr>
@@ -376,42 +388,42 @@
 
     </main>
 
-    <footer class="bg-slate-800 text-slate-400 text-xs py-4 border-t border-slate-700 text-center mt-auto no-print">
+    <footer class="bg-slate-800 text-slate-400 text-xs py-4 px-3 border-t border-slate-700 text-center mt-auto no-print">
       <span data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</span> • ระบบสรุปสถิติการร้องเรียนการเลือกตั้ง ประจำปีการศึกษา <span data-cfg="academicYear">2570</span>
     </footer>
   </div>
 
   <!-- Modal แชร์สรุปสถิติเข้า LINE -->
   <div id="stLineModal" onclick="if(event.target===this) closeStLineModal()"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 no-print">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
-      <div class="p-4 rounded-xl bg-gradient-to-r from-[#0f2942] via-emerald-800 to-[#06C755] text-white flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-            <i class="fa-brands fa-line text-2xl"></i>
+    class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4 bg-black/70 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-5 space-y-4 shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+      <div class="p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-[#0f2942] via-emerald-800 to-[#06C755] text-white flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+            <i class="fa-brands fa-line text-xl sm:text-2xl"></i>
           </div>
           <div>
-            <div class="font-extrabold text-sm sm:text-base">แชร์ตารางสรุปสถิติการร้องเรียนเข้า LINE</div>
-            <div class="text-xs text-emerald-50">แก้ไขข้อความก่อนคัดลอกหรือกดส่งแชร์เข้ากลุ่มได้ทันที</div>
+            <div class="font-extrabold text-xs sm:text-base">แชร์ตารางสรุปสถิติการร้องเรียนเข้า LINE</div>
+            <div class="text-[11px] sm:text-xs text-emerald-50">แก้ไขข้อความก่อนคัดลอกหรือกดส่งแชร์เข้ากลุ่มได้ทันที</div>
           </div>
         </div>
-        <button type="button" onclick="closeStLineModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer">
+        <button type="button" onclick="closeStLineModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white shrink-0 cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <textarea id="stLinePreviewText" rows="14" class="w-full p-3.5 text-xs leading-relaxed text-slate-800 bg-[#f7fdf9] border border-emerald-200 rounded-xl outline-none focus:border-emerald-500"></textarea>
+      <textarea id="stLinePreviewText" rows="12" class="w-full p-3 text-xs leading-relaxed text-slate-800 bg-[#f7fdf9] border border-emerald-200 rounded-xl outline-none focus:border-emerald-500"></textarea>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
-        <button type="button" onclick="closeStLineModal()" class="gov-btn gov-btn-gray text-xs cursor-pointer">ปิด</button>
-        <div class="flex items-center gap-2">
+      <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="closeStLineModal()" class="gov-btn gov-btn-gray text-xs justify-center cursor-pointer">ปิด</button>
+        <div class="grid grid-cols-2 sm:flex items-center gap-2">
           <button type="button" id="btnStCopyLine" onclick="copyStLineText()"
-            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-300 cursor-pointer">
-            <i class="fa-regular fa-copy mr-1"></i> คัดลอกสรุปสถิติ
+            class="px-3 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-300 text-center justify-center cursor-pointer">
+            <i class="fa-regular fa-copy mr-1"></i> คัดลอก
           </button>
           <button type="button" onclick="shareStLineText()"
-            class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-extrabold text-xs shadow cursor-pointer">
-            <i class="fa-brands fa-line mr-1 text-sm"></i> ส่งแชร์เข้า LINE ทันที
+            class="px-4 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-extrabold text-xs shadow text-center justify-center cursor-pointer">
+            <i class="fa-brands fa-line mr-1 text-sm"></i> แชร์เข้า LINE
           </button>
         </div>
       </div>
@@ -419,7 +431,7 @@
   </div>
 
   <!-- Toast แจ้งเตือน -->
-  <div id="stToastBox" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg no-print"></div>
+  <div id="stToastBox" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg text-center no-print"></div>
 
   <script>
     let stReportsList = [];
@@ -619,8 +631,8 @@
         const btn = document.getElementById(`stTab_${m}`);
         if (!btn) return;
         btn.className = m === stViewMode
-          ? 'px-3 py-1.5 rounded-lg font-bold bg-[#143366] text-white cursor-pointer transition shadow-2xs'
-          : 'px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-white cursor-pointer transition';
+          ? 'px-2.5 py-2 sm:py-1.5 rounded-lg font-bold bg-[#143366] text-white cursor-pointer transition shadow-2xs text-center justify-center'
+          : 'px-2.5 py-2 sm:py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-white cursor-pointer transition text-center justify-center';
       });
       document.getElementById('stPartyCard')?.classList.toggle('hidden', !(stViewMode === 'all' || stViewMode === 'party'));
       document.getElementById('stCategoryCard')?.classList.toggle('hidden', !(stViewMode === 'all' || stViewMode === 'category'));
@@ -644,11 +656,37 @@
       setTxt('stKpiDismissed', totals.dismissed);
       setTxt('stKpiDismissedPct', fmtPct(totals.dismissed));
 
+      const miniStatusGrid = (item) => `
+        <div class="grid grid-cols-4 gap-1.5 text-center text-[10.5px] pt-1">
+          <div class="bg-amber-50 border border-amber-200/80 rounded-lg py-1 px-1"><div class="text-amber-800/80 text-[9.5px]">รอรับเรื่อง</div><div class="font-extrabold text-amber-900 text-xs">${item.pending}</div></div>
+          <div class="bg-blue-50 border border-blue-200/80 rounded-lg py-1 px-1"><div class="text-blue-800/80 text-[9.5px]">กำลังตรวจ</div><div class="font-extrabold text-blue-900 text-xs">${item.investigating}</div></div>
+          <div class="bg-emerald-50 border border-emerald-200/80 rounded-lg py-1 px-1"><div class="text-emerald-800/80 text-[9.5px]">ดำเนินการ</div><div class="font-extrabold text-emerald-900 text-xs">${item.resolved}</div></div>
+          <div class="bg-slate-100 border border-slate-200 rounded-lg py-1 px-1"><div class="text-slate-500 text-[9.5px]">ยุติเรื่อง</div><div class="font-extrabold text-slate-700 text-xs">${item.dismissed}</div></div>
+        </div>
+      `;
+
+      const mobileTotalCard = (lbl) => `
+        <div class="bg-slate-800 text-white rounded-xl p-3 space-y-2 text-xs shadow-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-200">${lbl}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-extrabold text-xs">รวม ${totals.total} เรื่อง (${totals.total > 0 ? '100%' : '0%'})</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-center text-[10.5px]">
+            <div class="bg-white/10 rounded-lg py-1"><div class="text-amber-200 text-[9.5px]">รอรับเรื่อง</div><div class="font-extrabold">${totals.pending}</div></div>
+            <div class="bg-white/10 rounded-lg py-1"><div class="text-sky-200 text-[9.5px]">กำลังตรวจ</div><div class="font-extrabold">${totals.investigating}</div></div>
+            <div class="bg-white/10 rounded-lg py-1"><div class="text-emerald-200 text-[9.5px]">ดำเนินการ</div><div class="font-extrabold">${totals.resolved}</div></div>
+            <div class="bg-white/10 rounded-lg py-1"><div class="text-slate-300 text-[9.5px]">ยุติเรื่อง</div><div class="font-extrabold">${totals.dismissed}</div></div>
+          </div>
+        </div>
+      `;
+
       const pBody = document.getElementById('stByPartyBody');
       const pFoot = document.getElementById('stByPartyFoot');
+      const pMob = document.getElementById('stByPartyMobile');
       if (byParty.length === 0) {
         pBody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500">ยังไม่มีข้อมูลสถิติการร้องเรียนแยกตามพรรค / คณะสี</td></tr>';
         pFoot.innerHTML = '';
+        if (pMob) pMob.innerHTML = '<div class="p-5 text-center text-slate-500 text-xs bg-white rounded-xl border border-slate-200">ยังไม่มีข้อมูลสถิติการร้องเรียนแยกตามพรรค / คณะสี</div>';
       } else {
         pBody.innerHTML = byParty.map((p, idx) => {
           const pctStr = totals.total > 0 ? `${p.pct.toFixed(1).replace(/\.0$/, '')}%` : '0%';
@@ -691,13 +729,44 @@
             <td class="text-center">${totals.total > 0 ? '100%' : '0%'}</td>
           </tr>
         `;
+        if (pMob) {
+          pMob.innerHTML = byParty.map((p, idx) => {
+            const pctStr = totals.total > 0 ? `${p.pct.toFixed(1).replace(/\.0$/, '')}%` : '0%';
+            const barW = Math.min(100, Math.max(0, Math.round(p.pct)));
+            const chips = p.categoriesSummary.length > 0
+              ? `<div class="flex flex-wrap gap-1">${p.categoriesSummary.map(c => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-semibold">${escapeHTML(c.name)}${c.cnt > 1 ? ` <strong>×${c.cnt}</strong>` : ''}</span>`).join('')}</div>`
+              : '<div class="text-emerald-700 text-[11px] italic"><i class="fa-solid fa-check mr-1"></i>ไม่มีประวัติถูกร้องเรียน</div>';
+            const persons = p.personsList.length > 0
+              ? `<div class="text-[11px] text-slate-700 bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5"><i class="fa-solid fa-user text-rose-600 mr-1"></i><strong>บุคคลที่ระบุ:</strong> ${escapeHTML(p.personsList.join(' • '))}</div>`
+              : '';
+            const linkHref = `admin.html?tab=reports&party=${encodeURIComponent(p.party)}`;
+            return `
+              <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs space-y-2 text-xs ${p.total === 0 ? 'opacity-70' : ''}">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-6 h-6 rounded-full bg-[#143366] text-white text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <span class="inline-block px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${p.affil.badgeCls}">${escapeHTML(p.affil.label)}</span>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full ${p.total > 0 ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-800'} font-extrabold text-[11px] shrink-0">รวม ${p.total} เรื่อง (${pctStr})</span>
+                </div>
+                <a href="${linkHref}" class="block font-extrabold text-sm text-[#0f2942] hover:text-rose-700 leading-snug">${escapeHTML(p.party)}</a>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-rose-600 rounded-full" style="width:${barW}%"></div></div>
+                ${chips}
+                ${persons}
+                ${miniStatusGrid(p)}
+              </div>
+            `;
+          }).join('') + mobileTotalCard(`รวมทั้งสิ้น (${activePartyCount} พรรค/ทีม)`);
+        }
       }
 
       const cBody = document.getElementById('stByCategoryBody');
       const cFoot = document.getElementById('stByCategoryFoot');
+      const cMob = document.getElementById('stByCategoryMobile');
       if (byCategory.length === 0) {
         cBody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500">ยังไม่มีข้อมูลสถิติแยกตามประเภทการกระทำความผิด</td></tr>';
         cFoot.innerHTML = '';
+        if (cMob) cMob.innerHTML = '<div class="p-5 text-center text-slate-500 text-xs bg-white rounded-xl border border-slate-200">ยังไม่มีข้อมูลสถิติแยกตามประเภทการกระทำความผิด</div>';
       } else {
         cBody.innerHTML = byCategory.map((c, idx) => {
           const pctStr = totals.total > 0 ? `${c.pct.toFixed(1).replace(/\.0$/, '')}%` : '0%';
@@ -735,13 +804,38 @@
             <td class="text-center">${totals.total > 0 ? '100%' : '0%'}</td>
           </tr>
         `;
+        if (cMob) {
+          cMob.innerHTML = byCategory.map((c, idx) => {
+            const pctStr = totals.total > 0 ? `${c.pct.toFixed(1).replace(/\.0$/, '')}%` : '0%';
+            const barW = Math.min(100, Math.max(0, Math.round(c.pct)));
+            const partiesHtml = c.partiesSummary.map(p => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 border border-slate-200 text-[11px]">${escapeHTML(p.name)}${p.cnt > 1 ? ` <strong>×${p.cnt}</strong>` : ''}</span>`).join('');
+            const linkHref = `admin.html?tab=reports&category=${encodeURIComponent(c.category)}`;
+            return `
+              <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-6 h-6 rounded-full bg-rose-800 text-white text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <span class="inline-block px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${c.group.badgeCls}">${escapeHTML(c.group.label)}</span>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-extrabold text-[11px] shrink-0">${c.total} เรื่อง (${pctStr})</span>
+                </div>
+                <a href="${linkHref}" class="block font-extrabold text-sm text-rose-900 hover:text-rose-600 leading-snug">${escapeHTML(c.category)}</a>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-rose-600 rounded-full" style="width:${barW}%"></div></div>
+                <div class="flex flex-wrap gap-1">${partiesHtml}</div>
+                ${miniStatusGrid(c)}
+              </div>
+            `;
+          }).join('') + mobileTotalCard(`รวมทุกประเภทความผิด (${byCategory.length} หัวข้อ)`);
+        }
       }
 
       const perBody = document.getElementById('stByPersonBody');
       const perFoot = document.getElementById('stByPersonFoot');
+      const perMob = document.getElementById('stByPersonMobile');
       if (byPerson.length === 0) {
         perBody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-500">ยังไม่มีข้อมูลสถิติรายบุคคลที่ถูกร้องเรียน</td></tr>';
         perFoot.innerHTML = '';
+        if (perMob) perMob.innerHTML = '<div class="p-5 text-center text-slate-500 text-xs bg-white rounded-xl border border-slate-200">ยังไม่มีข้อมูลสถิติรายบุคคลที่ถูกร้องเรียน</div>';
       } else {
         perBody.innerHTML = byPerson.map((per, idx) => {
           const catsHtml = per.categoriesSummary.map(c => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 text-[10.5px] font-semibold">${escapeHTML(c.name)}${c.cnt > 1 ? ` <strong>×${c.cnt}</strong>` : ''}</span>`).join(' ');
@@ -774,6 +868,26 @@
             <td class="text-center text-rose-700 text-sm">${totals.total}</td>
           </tr>
         `;
+        if (perMob) {
+          perMob.innerHTML = byPerson.map((per, idx) => {
+            const catsHtml = per.categoriesSummary.map(c => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-semibold">${escapeHTML(c.name)}${c.cnt > 1 ? ` <strong>×${c.cnt}</strong>` : ''}</span>`).join('');
+            return `
+              <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <span class="inline-block px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${per.affil.badgeCls}">${escapeHTML(per.affil.label)}</span>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-extrabold text-[11px] shrink-0">รวม ${per.total} ครั้ง</span>
+                </div>
+                <div class="font-extrabold text-sm ${per.hasNamedPerson ? 'text-rose-800' : 'text-slate-500 italic'} leading-snug"><i class="fa-solid fa-user mr-1.5"></i>${escapeHTML(per.person)}</div>
+                <div class="text-[11.5px] font-semibold text-slate-700">${escapeHTML(per.party)}</div>
+                <div class="flex flex-wrap gap-1">${catsHtml}</div>
+                ${miniStatusGrid(per)}
+              </div>
+            `;
+          }).join('') + mobileTotalCard(`รวมทั้งสิ้น (${byPerson.length} รายการ)`);
+        }
       }
 
       setStandaloneViewMode(stViewMode);
@@ -920,7 +1034,6 @@
         }
       };
 
-      // Sheet 1
       const ws1 = wb.addWorksheet('สถิติแยกตามพรรค_คณะสี');
       ws1.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
       ws1.columns = [{ width: 7 }, { width: 18 }, { width: 34 }, { width: 36 }, { width: 12 }, { width: 14 }, { width: 14 }, { width: 12 }, { width: 14 }, { width: 13 }];
@@ -945,7 +1058,6 @@
       ws1.mergeCells(f1.number, 1, f1.number, 4);
       styleFoot(f1, 10);
 
-      // Sheet 2
       const ws2 = wb.addWorksheet('สถิติแยกตามประเภทความผิด');
       ws2.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
       ws2.columns = [{ width: 7 }, { width: 24 }, { width: 38 }, { width: 34 }, { width: 12 }, { width: 14 }, { width: 14 }, { width: 12 }, { width: 14 }, { width: 13 }];
@@ -969,7 +1081,6 @@
       ws2.mergeCells(f2.number, 1, f2.number, 4);
       styleFoot(f2, 10);
 
-      // Sheet 3
       const ws3 = wb.addWorksheet('สถิติแยกตามรายบุคคล');
       ws3.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
       ws3.columns = [{ width: 7 }, { width: 28 }, { width: 34 }, { width: 36 }, { width: 12 }, { width: 14 }, { width: 14 }, { width: 12 }, { width: 14 }];

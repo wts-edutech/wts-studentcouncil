@@ -9,7 +9,7 @@
   <title>แจ้งเหตุ / ร้องเรียนการกระทำความผิดการเลือกตั้ง | โรงเรียนวชิรธรรมสาธิต</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css?v=257102">
+  <link rel="stylesheet" href="css/style.css?v=257210">
 </head>
 <body class="flex flex-col min-h-screen font-formal bg-slate-100">
 
@@ -154,9 +154,9 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block font-bold text-slate-800 mb-1">3. วัน-เวลา ที่พบเหตุการณ์</label>
-              <div class="grid grid-cols-5 gap-2">
-                <input type="date" id="repIncidentDateOnly" class="gov-input col-span-3 cursor-pointer" title="เลือกวันที่พบเหตุการณ์">
-                <input type="time" id="repIncidentTimeOnly" class="gov-input col-span-2 cursor-pointer" title="เลือกเวลาที่พบเหตุการณ์">
+              <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                <input type="date" id="repIncidentDateOnly" class="gov-input w-full sm:col-span-3 cursor-pointer" title="เลือกวันที่พบเหตุการณ์">
+                <input type="time" id="repIncidentTimeOnly" class="gov-input w-full sm:col-span-2 cursor-pointer" title="เลือกเวลาที่พบเหตุการณ์">
               </div>
             </div>
             <div>
@@ -210,7 +210,7 @@
 
           <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
             <span class="text-[11px] text-slate-500">* กรุณาแจ้งข้อมูลตามความเป็นจริง เพื่อความบริสุทธิ์ยุติธรรมในการเลือกตั้ง</span>
-            <button type="submit" id="btnSubmitReport" class="gov-btn bg-rose-600 hover:bg-rose-700 text-white font-bold px-6 py-2.5 shadow cursor-pointer">
+            <button type="submit" id="btnSubmitReport" class="w-full sm:w-auto justify-center gov-btn bg-rose-600 hover:bg-rose-700 text-white font-bold px-6 py-2.5 shadow cursor-pointer">
               <i class="fa-solid fa-paper-plane mr-1.5"></i> ส่งเรื่องแจ้งเหตุ / ร้องเรียน
             </button>
           </div>

@@ -13,7 +13,7 @@
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="css/style.css?v=257102">
+  <link rel="stylesheet" href="css/style.css?v=257210">
   <script src="js/data.js?v=257208"></script>
   <script src="js/app.js?v=257208"></script>
   <script>
@@ -381,10 +381,10 @@
             </div>
           </div>
           <div class="min-w-0">
-            <h1 id="adminHeaderTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+            <h1 id="adminHeaderTitle" class="text-sm sm:text-lg font-extrabold tracking-tight text-white leading-snug sm:truncate">
               ระบบบริหารจัดการหลังบ้าน (CMS)
             </h1>
-            <p class="text-xs text-sky-100/85 flex items-center gap-1.5 truncate">
+            <p class="text-[11px] sm:text-xs text-sky-100/85 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
               <span data-cfg="schoolName">โรงเรียนวชิรธรรมสาธิต</span>
               <span class="text-amber-300">•</span>
               <span class="text-amber-200 font-semibold">ปีการศึกษา <span data-cfg="academicYear">2570</span></span>
@@ -613,8 +613,8 @@
 
         <!-- แถบเมนูนำทางหลักของระบบหลังบ้าน -->
         <nav
-          class="flex flex-wrap items-center justify-between border-b border-slate-200 bg-white px-3 sm:px-5 pt-1 gap-2">
-          <div class="flex flex-wrap items-center gap-1 w-full">
+          class="flex flex-wrap items-center justify-between border-b border-slate-200 bg-white px-2 sm:px-5 pt-1 gap-2">
+          <div class="mobile-tab-strip sm:flex-wrap items-center gap-1 w-full">
             <button onclick="switchTab('settings')" id="tabSettingsBtn"
               class="gov-tab-active px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap cursor-pointer">
               <i class="fa-solid fa-gear mr-1.5 text-amber-600"></i> <span>ตั้งค่าข้อมูลระบบ (CMS)</span>
@@ -2406,7 +2406,8 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto p-4">
+          <div id="adminRegistryMobileCards" class="md:hidden p-3 space-y-3 bg-slate-50/70"></div>
+          <div class="hidden md:block overflow-x-auto p-4">
             <table class="gov-sys-table">
               <thead>
                 <tr>
@@ -2708,7 +2709,7 @@
         <div id="viewReports" class="hidden">
           <div class="p-3.5 sm:p-4 bg-slate-50 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-3 text-xs">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-slate-800 flex items-center gap-1.5 text-xs sm:text-sm">
+              <span class="font-bold text-slate-800 flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
                 <i class="fa-solid fa-list-check text-rose-600"></i>
                 <span>ทะเบียนรายการแจ้งเหตุ / ร้องเรียนรายเรื่อง</span>
                 <span id="adminReportsFilteredCountBadge" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">0 เรื่อง</span>
@@ -2719,49 +2720,57 @@
               </button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto">
               <button type="button" onclick="switchTab('report_stats')"
-                class="gov-btn bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs cursor-pointer shadow-xs">
+                class="col-span-2 sm:col-span-1 gov-btn bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs cursor-pointer shadow-xs justify-center text-center">
                 <i class="fa-solid fa-chart-pie mr-1.5"></i> ไปหน้าสรุปรวมยอดสถิติ
               </button>
               <a href="report-stats.html" target="_blank"
-                class="gov-btn bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-300 font-bold text-xs shadow-2xs">
-                <i class="fa-solid fa-up-right-from-square mr-1"></i> เปิดหน้าสรุปสถิติแยกแท็บใหม่
+                class="gov-btn bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-300 font-bold text-xs shadow-2xs justify-center text-center">
+                <i class="fa-solid fa-up-right-from-square mr-1"></i> หน้าสถิติเต็มจอ
               </a>
               <button type="button" onclick="openReportsLineShareModal()"
-                class="gov-btn bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-bold text-xs cursor-pointer shadow-sm">
-                <i class="fa-brands fa-line mr-1.5 text-sm"></i> แจ้งเตือนทาง LINE
+                class="gov-btn bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-bold text-xs cursor-pointer shadow-sm justify-center text-center">
+                <i class="fa-brands fa-line mr-1.5 text-sm"></i> แจ้งเตือน LINE
               </button>
-              <button type="button" onclick="loadAdminReports(true)" class="gov-btn gov-btn-navy text-xs cursor-pointer">
-                <i class="fa-solid fa-rotate mr-1"></i> ดึงข้อมูลร้องเรียนล่าสุด
+              <button type="button" onclick="loadAdminReports(true)"
+                class="gov-btn gov-btn-navy text-xs cursor-pointer justify-center text-center">
+                <i class="fa-solid fa-rotate mr-1"></i> ดึงข้อมูลล่าสุด
               </button>
-              <a href="report.html" target="_blank" class="gov-btn bg-rose-600 hover:bg-rose-700 text-white text-xs">
-                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> เปิดหน้าแจ้งเหตุ (หน้าบ้าน)
+              <a href="report.html" target="_blank"
+                class="gov-btn bg-rose-600 hover:bg-rose-700 text-white text-xs justify-center text-center">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> หน้าแจ้งเหตุ
               </a>
             </div>
           </div>
 
           <!-- แถบกรองและค้นหารายการแจ้งเหตุ / ร้องเรียนรายเรื่อง -->
           <div id="adminReportsDetailSection" class="p-3 bg-white border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
-            <select id="adminReportStatusFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs">
+            <select id="adminReportStatusFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs w-full">
               <option value="all">ทุกสถานะการดำเนินการ</option>
               <option value="pending">รอรับเรื่อง / รอตรวจสอบ</option>
               <option value="investigating">กำลังตรวจสอบข้อเท็จจริง</option>
               <option value="resolved">ดำเนินการเรียบร้อยแล้ว</option>
               <option value="dismissed">ยุติเรื่อง / ไม่พบมูลความผิด</option>
             </select>
-            <select id="adminReportPartyFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs">
+            <select id="adminReportPartyFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs w-full">
               <option value="all">ทุกพรรค / ทุกคณะสี</option>
             </select>
-            <select id="adminReportCategoryFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs">
+            <select id="adminReportCategoryFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs w-full">
               <option value="all">ทุกประเภทความผิด</option>
             </select>
             <input type="text" id="adminReportSearchInput" oninput="renderAdminReportsTable()"
               placeholder="ค้นหารหัส, ชื่อผู้ถูกร้องเรียน, สถานที่..."
-              class="gov-input text-xs">
+              class="gov-input text-xs w-full">
           </div>
 
-          <div class="overflow-x-auto">
+          <!-- มุมมองการ์ดสำหรับมือถือทุกรุ่น (< 768px) อ่านง่าย ไม่ถูกบีบคอลัมน์ -->
+          <div id="adminReportsMobileCards" class="md:hidden p-3 space-y-3 bg-slate-50/80">
+            <div class="p-6 text-center text-slate-500 text-xs bg-white rounded-xl border border-slate-200">กำลังโหลดข้อมูล...</div>
+          </div>
+
+          <!-- มุมมองตารางสำหรับแท็บเล็ตและคอมพิวเตอร์ (>= 768px) -->
+          <div class="hidden md:block overflow-x-auto">
             <table class="gov-sys-table text-xs w-full">
               <thead>
                 <tr>
@@ -2785,47 +2794,49 @@
 
         <!-- VIEW 6.5: หน้าสรุปรวมยอดสถิติการร้องเรียน (แยกเป็นหน้าเฉพาะ ไม่ปนกับทะเบียนรายเรื่อง) -->
         <div id="viewReportStats" class="hidden">
-          <div class="p-4 sm:p-5 bg-gradient-to-r from-indigo-50/90 via-white to-rose-50/60 border-b border-indigo-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 text-xs">
+          <div class="p-3.5 sm:p-5 bg-gradient-to-r from-indigo-50/90 via-white to-rose-50/60 border-b border-indigo-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 text-xs">
             <div class="space-y-1">
-              <div class="font-extrabold text-slate-900 text-sm sm:text-base flex flex-wrap items-center gap-2">
+              <div class="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
                 <span class="w-8 h-8 rounded-xl bg-indigo-700 text-white inline-flex items-center justify-center shadow-sm shrink-0">
                   <i class="fa-solid fa-chart-pie"></i>
                 </span>
-                <span>หน้าสรุปรวมยอดสถิติการร้องเรียนการกระทำความผิดการเลือกตั้ง</span>
+                <span class="leading-snug">หน้าสรุปรวมยอดสถิติการร้องเรียนการกระทำความผิดการเลือกตั้ง</span>
               </div>
               <p class="text-slate-600 text-xs leading-relaxed">
                 สรุปยอดรวมเรื่องร้องเรียนแยกตาม<strong>พรรค/คณะสี</strong> <strong>ประเภทความผิด</strong> และ<strong>รายบุคคล</strong> แยกออกจากหน้าทะเบียนรายเรื่องอย่างชัดเจน
               </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
               <a href="report-stats.html" target="_blank"
-                class="gov-btn bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs shadow-xs">
+                class="col-span-2 sm:col-span-1 gov-btn bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs shadow-xs justify-center text-center">
                 <i class="fa-solid fa-up-right-from-square mr-1.5"></i> เปิดหน้าสรุปสถิติแยกเต็มจอ / พิมพ์ A4
               </a>
               <button type="button" onclick="exportReportsStatsExcel()"
-                class="gov-btn gov-btn-green font-bold text-xs cursor-pointer shadow-xs">
-                <i class="fa-solid fa-file-excel mr-1.5"></i> ส่งออกสถิติ Excel (.xlsx)
+                class="gov-btn gov-btn-green font-bold text-xs cursor-pointer shadow-xs justify-center text-center">
+                <i class="fa-solid fa-file-excel mr-1.5"></i> ส่งออก Excel (.xlsx)
               </button>
               <button type="button" onclick="openReportsStatsLineModal()"
-                class="gov-btn bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-bold text-xs cursor-pointer shadow-sm">
+                class="gov-btn bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-bold text-xs cursor-pointer shadow-sm justify-center text-center">
                 <i class="fa-brands fa-line mr-1.5 text-sm"></i> สรุปสถิติส่ง LINE
               </button>
-              <button type="button" onclick="loadAdminReports(true)" class="gov-btn gov-btn-navy text-xs cursor-pointer">
+              <button type="button" onclick="loadAdminReports(true)"
+                class="gov-btn gov-btn-navy text-xs cursor-pointer justify-center text-center">
                 <i class="fa-solid fa-rotate mr-1"></i> อัปเดตยอดล่าสุด
               </button>
-              <button type="button" onclick="switchTab('reports')" class="gov-btn gov-btn-gray text-xs cursor-pointer">
+              <button type="button" onclick="switchTab('reports')"
+                class="gov-btn gov-btn-gray text-xs cursor-pointer justify-center text-center">
                 <i class="fa-solid fa-list-check mr-1"></i> ไปหน้าทะเบียนรายเรื่อง
               </button>
             </div>
           </div>
 
           <!-- การ์ดสรุปภาพรวมสถิติการร้องเรียน 5 สถานะ -->
-          <div class="p-3.5 sm:p-4 bg-slate-50/90 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
+          <div class="p-3 sm:p-4 bg-slate-50/90 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
             <button type="button" onclick="filterReportsByStatusCard('all')"
               class="text-left bg-white hover:bg-slate-50 border border-slate-200/90 rounded-xl p-3 shadow-2xs transition cursor-pointer group">
-              <div class="flex items-center justify-between text-slate-500 font-semibold text-[11px]">
-                <span>เรื่องร้องเรียนทั้งหมด</span>
-                <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 inline-flex items-center justify-center group-hover:bg-slate-800 group-hover:text-white transition">
+              <div class="flex items-center justify-between text-slate-500 font-semibold text-[11px] gap-1">
+                <span class="leading-tight">เรื่องร้องเรียนทั้งหมด</span>
+                <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 inline-flex items-center justify-center shrink-0 group-hover:bg-slate-800 group-hover:text-white transition">
                   <i class="fa-solid fa-folder-open text-xs"></i>
                 </span>
               </div>
@@ -2833,14 +2844,14 @@
                 <span id="repKpiTotal" class="text-2xl font-extrabold text-slate-900 leading-none">0</span>
                 <span class="text-[11px] text-slate-500 font-semibold">เรื่อง</span>
               </div>
-              <div id="repKpiSubMeta" class="mt-1 text-[10.5px] text-slate-500 truncate">0 พรรค/ทีม • 0 ประเภทความผิด</div>
+              <div id="repKpiSubMeta" class="mt-1 text-[10.5px] text-slate-500 leading-snug">0 พรรค/ทีม • 0 ประเภทความผิด</div>
             </button>
 
             <button type="button" onclick="filterReportsByStatusCard('pending')"
               class="text-left bg-amber-50/60 hover:bg-amber-50 border border-amber-200 rounded-xl p-3 shadow-2xs transition cursor-pointer group">
-              <div class="flex items-center justify-between text-amber-900 font-semibold text-[11px]">
-                <span>รอรับเรื่อง / รอตรวจสอบ</span>
-                <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 inline-flex items-center justify-center">
+              <div class="flex items-center justify-between text-amber-900 font-semibold text-[11px] gap-1">
+                <span class="leading-tight">รอรับเรื่อง / รอตรวจสอบ</span>
+                <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0">
                   <i class="fa-solid fa-clock text-xs"></i>
                 </span>
               </div>
@@ -2854,9 +2865,9 @@
 
             <button type="button" onclick="filterReportsByStatusCard('investigating')"
               class="text-left bg-blue-50/60 hover:bg-blue-50 border border-blue-200 rounded-xl p-3 shadow-2xs transition cursor-pointer group">
-              <div class="flex items-center justify-between text-blue-900 font-semibold text-[11px]">
-                <span>กำลังตรวจสอบข้อเท็จจริง</span>
-                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 inline-flex items-center justify-center">
+              <div class="flex items-center justify-between text-blue-900 font-semibold text-[11px] gap-1">
+                <span class="leading-tight">กำลังตรวจสอบข้อเท็จจริง</span>
+                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 inline-flex items-center justify-center shrink-0">
                   <i class="fa-solid fa-magnifying-glass text-xs"></i>
                 </span>
               </div>
@@ -2870,9 +2881,9 @@
 
             <button type="button" onclick="filterReportsByStatusCard('resolved')"
               class="text-left bg-emerald-50/60 hover:bg-emerald-50 border border-emerald-200 rounded-xl p-3 shadow-2xs transition cursor-pointer group">
-              <div class="flex items-center justify-between text-emerald-900 font-semibold text-[11px]">
-                <span>ดำเนินการเรียบร้อยแล้ว</span>
-                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 inline-flex items-center justify-center">
+              <div class="flex items-center justify-between text-emerald-900 font-semibold text-[11px] gap-1">
+                <span class="leading-tight">ดำเนินการเรียบร้อยแล้ว</span>
+                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0">
                   <i class="fa-solid fa-circle-check text-xs"></i>
                 </span>
               </div>
@@ -2886,9 +2897,9 @@
 
             <button type="button" onclick="filterReportsByStatusCard('dismissed')"
               class="text-left bg-slate-100/80 hover:bg-slate-200/60 border border-slate-300/80 rounded-xl p-3 shadow-2xs transition cursor-pointer group col-span-2 sm:col-span-1">
-              <div class="flex items-center justify-between text-slate-700 font-semibold text-[11px]">
-                <span>ยุติเรื่อง / ไม่พบมูล</span>
-                <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-600 inline-flex items-center justify-center">
+              <div class="flex items-center justify-between text-slate-700 font-semibold text-[11px] gap-1">
+                <span class="leading-tight">ยุติเรื่อง / ไม่พบมูล</span>
+                <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-600 inline-flex items-center justify-center shrink-0">
                   <i class="fa-solid fa-ban text-xs"></i>
                 </span>
               </div>
@@ -2902,29 +2913,29 @@
           </div>
 
           <!-- ตัวเลือกมุมมองตารางสถิติ -->
-          <div class="p-3.5 sm:p-5 bg-[#f8fafc] space-y-4">
+          <div class="p-3 sm:p-5 bg-[#f8fafc] space-y-4">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div class="inline-flex flex-wrap items-center bg-white border border-slate-200 rounded-xl p-1 gap-1 shadow-2xs text-[11px]">
+              <div class="grid grid-cols-2 sm:inline-flex sm:flex-wrap items-center bg-white border border-slate-200 rounded-xl p-1 gap-1 shadow-2xs text-[11px] w-full sm:w-auto">
                 <button type="button" id="repStatsTab_all" onclick="setReportsStatsViewMode('all')"
-                  class="px-3 py-1.5 rounded-lg font-bold bg-[#143366] text-white cursor-pointer transition">
+                  class="px-2.5 py-2 sm:py-1.5 rounded-lg font-bold bg-[#143366] text-white cursor-pointer transition text-center justify-center">
                   <i class="fa-solid fa-layer-group mr-1"></i>แสดงครบทุกตาราง
                 </button>
                 <button type="button" id="repStatsTab_party" onclick="setReportsStatsViewMode('party')"
-                  class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition">
-                  <i class="fa-solid fa-flag mr-1"></i>1. แยกตามพรรค / คณะสี
+                  class="px-2.5 py-2 sm:py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition text-center justify-center">
+                  <i class="fa-solid fa-flag mr-1"></i>1. แยกตามพรรค/สี
                 </button>
                 <button type="button" id="repStatsTab_category" onclick="setReportsStatsViewMode('category')"
-                  class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition">
-                  <i class="fa-solid fa-triangle-exclamation mr-1"></i>2. แยกตามประเภทความผิด
+                  class="px-2.5 py-2 sm:py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition text-center justify-center">
+                  <i class="fa-solid fa-triangle-exclamation mr-1"></i>2. แยกตามความผิด
                 </button>
                 <button type="button" id="repStatsTab_person" onclick="setReportsStatsViewMode('person')"
-                  class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition">
-                  <i class="fa-solid fa-user-tag mr-1"></i>3. แยกตามรายบุคคล
+                  class="px-2.5 py-2 sm:py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition text-center justify-center">
+                  <i class="fa-solid fa-user-tag mr-1"></i>3. แยกตามบุคคล
                 </button>
               </div>
 
-              <label class="inline-flex items-center gap-1.5 text-slate-700 font-semibold cursor-pointer select-none bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs text-xs">
-                <input type="checkbox" id="repIncludeZeroPartiesChk" onchange="renderAdminReportsStats()" class="rounded text-blue-700">
+              <label class="inline-flex items-center gap-2 text-slate-700 font-semibold cursor-pointer select-none bg-white px-3 py-2 sm:py-1.5 rounded-xl border border-slate-200 shadow-2xs text-xs w-full sm:w-auto">
+                <input type="checkbox" id="repIncludeZeroPartiesChk" onchange="renderAdminReportsStats()" class="rounded text-blue-700 shrink-0">
                 <span>แสดงรวมพรรคที่ไม่มีเรื่องร้องเรียน (0 เรื่อง)</span>
               </label>
             </div>
@@ -2934,12 +2945,13 @@
               <div id="repStatsPartyCard" class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
                 <div class="px-3.5 py-2.5 bg-gradient-to-r from-slate-800 to-[#143366] text-white flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div class="font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-ranking-star text-amber-300"></i>
+                    <i class="fa-solid fa-ranking-star text-amber-300 shrink-0"></i>
                     <span>1. ตารางสรุปรวมยอดการร้องเรียน แยกตามพรรค / คณะสี</span>
                   </div>
-                  <span class="text-[11px] text-slate-200">คลิกชื่อพรรค/คณะสี เพื่อเปิดดูรายการเรื่องร้องเรียนของพรรคนั้น</span>
+                  <span class="text-[11px] text-slate-200">แตะชื่อพรรค/คณะสี เพื่อเปิดดูรายการเรื่องร้องเรียน</span>
                 </div>
-                <div class="overflow-x-auto">
+                <div id="adminReportsStatsByPartyMobile" class="md:hidden p-3 space-y-2.5 bg-slate-50/70"></div>
+                <div class="hidden md:block overflow-x-auto">
                   <table class="gov-sys-table text-xs w-full">
                     <thead>
                       <tr>
@@ -2967,12 +2979,13 @@
               <div id="repStatsCategoryCard" class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
                 <div class="px-3.5 py-2.5 bg-gradient-to-r from-rose-900 to-rose-700 text-white flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div class="font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-scale-balanced text-amber-200"></i>
+                    <i class="fa-solid fa-scale-balanced text-amber-200 shrink-0"></i>
                     <span>2. ตารางสรุปรวมยอดการร้องเรียน แยกตามประเภทการกระทำความผิด</span>
                   </div>
-                  <span class="text-[11px] text-rose-100">คลิกประเภทความผิด เพื่อเปิดดูรายการเรื่องร้องเรียนในหัวข้อนั้น</span>
+                  <span class="text-[11px] text-rose-100">แตะประเภทความผิด เพื่อเปิดดูรายการในหัวข้อนั้น</span>
                 </div>
-                <div class="overflow-x-auto">
+                <div id="adminReportsStatsByCategoryMobile" class="md:hidden p-3 space-y-2.5 bg-slate-50/70"></div>
+                <div class="hidden md:block overflow-x-auto">
                   <table class="gov-sys-table text-xs w-full">
                     <thead>
                       <tr>
@@ -3000,12 +3013,13 @@
               <div id="repStatsPersonCard" class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
                 <div class="px-3.5 py-2.5 bg-gradient-to-r from-slate-700 to-slate-900 text-white flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div class="font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-user-shield text-amber-300"></i>
+                    <i class="fa-solid fa-user-shield text-amber-300 shrink-0"></i>
                     <span>3. ตารางสรุปรวมยอดการร้องเรียน แยกตามรายบุคคลที่ถูกร้องเรียน</span>
                   </div>
                   <span class="text-[11px] text-slate-300">สรุปรายชื่อบุคคลที่ถูกระบุชื่อในใบแจ้งเหตุ/ร้องเรียน</span>
                 </div>
-                <div class="overflow-x-auto">
+                <div id="adminReportsStatsByPersonMobile" class="md:hidden p-3 space-y-2.5 bg-slate-50/70"></div>
+                <div class="hidden md:block overflow-x-auto">
                   <table class="gov-sys-table text-xs w-full">
                     <thead>
                       <tr>
@@ -3048,16 +3062,16 @@
                 ครูหัวหน้าระดับสามารถกรอก<strong>คะแนนพฤติกรรมปัจจุบัน</strong>ของนักเรียนในแต่ละครั้ง (ครั้งที่ 1–3) พร้อมพิมพ์หมายเหตุเพิ่มเติมได้ทันที ระบบจะอัปเดตคะแนนล่าสุดขึ้นคลาวด์แบบเรียลไทม์อัตโนมัติ
               </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
               <button type="button" onclick="openBehaviorLineReminderModal()"
-                class="gov-btn bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-bold text-xs cursor-pointer shadow-sm">
+                class="col-span-2 sm:col-span-1 gov-btn bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-bold text-xs cursor-pointer shadow-sm justify-center">
                 <i class="fa-brands fa-line mr-1.5 text-sm"></i> แจ้งเตือนทาง LINE
               </button>
-              <button type="button" onclick="loadBehaviorTrackingData(true)" class="gov-btn gov-btn-navy text-xs cursor-pointer">
+              <button type="button" onclick="loadBehaviorTrackingData(true)" class="gov-btn gov-btn-navy text-xs cursor-pointer justify-center">
                 <i class="fa-solid fa-rotate mr-1.5"></i> ดึงข้อมูลล่าสุด
               </button>
-              <button type="button" onclick="exportBehaviorExcel()" class="gov-btn gov-btn-green text-xs cursor-pointer">
-                <i class="fa-solid fa-file-excel mr-1.5"></i> ส่งออก Excel (3 ครั้ง)
+              <button type="button" onclick="exportBehaviorExcel()" class="gov-btn gov-btn-green text-xs cursor-pointer justify-center">
+                <i class="fa-solid fa-file-excel mr-1.5"></i> ส่งออก Excel
               </button>
             </div>
           </div>
@@ -3081,7 +3095,11 @@
             </div>
           </div>
 
-          <div id="behaviorPartiesContainer" class="p-4 sm:p-5 space-y-5 bg-[#f4f7fb]">
+          <div class="md:hidden px-3.5 py-2 bg-emerald-50 border-b border-emerald-200/80 text-[11px] text-emerald-900 flex items-center gap-2">
+            <i class="fa-solid fa-hand-pointer text-emerald-600 shrink-0"></i>
+            <span>บนมือถือสามารถ<strong>ปัดตารางซ้าย-ขวา</strong>เพื่อดูครบ 3 ครั้ง หรือกดปุ่ม <strong>"ขยาย"</strong> ในแต่ละช่องเพื่อกรอกคะแนนแบบเต็มจอ</span>
+          </div>
+          <div id="behaviorPartiesContainer" class="p-2.5 sm:p-5 space-y-4 sm:space-y-5 bg-[#f4f7fb]">
             <div class="p-8 text-center text-slate-500 text-xs">กำลังโหลดข้อมูลรายชื่อนักเรียนและคะแนนพฤติกรรม...</div>
           </div>
         </div>
@@ -3225,19 +3243,19 @@
     </div>
 
     <!-- Review Modal -->
-    <div id="reviewModal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3 hidden">
+    <div id="reviewModal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-2 sm:p-3 hidden">
       <div
-        class="bg-white rounded border border-slate-300 max-w-5xl w-full max-h-[94vh] flex flex-col shadow-lg overflow-hidden font-formal">
-        <div class="bg-slate-800 text-white p-3 flex items-center justify-between flex-shrink-0 text-xs">
-          <h4 class="font-bold flex items-center">
-            <i class="fa-solid fa-clipboard-check mr-2 text-amber-400"></i>
-            ตรวจสอบคุณสมบัติ & แก้ไขข้อมูลผู้สมัครรับเลือกตั้ง ประจำปีการศึกษา <span data-cfg="academicYear">2570</span>
+        class="bg-white rounded-xl border border-slate-300 max-w-5xl w-full max-h-[92vh] max-h-[92dvh] flex flex-col shadow-xl overflow-hidden font-formal">
+        <div class="bg-slate-800 text-white px-3.5 py-3 flex items-center justify-between gap-2 flex-shrink-0 text-xs">
+          <h4 class="font-bold flex items-center leading-snug">
+            <i class="fa-solid fa-clipboard-check mr-2 text-amber-400 shrink-0"></i>
+            <span>จัดการข้อมูลระบบเลือกตั้ง • ปีการศึกษา <span data-cfg="academicYear">2570</span></span>
           </h4>
-          <button onclick="closeReviewModal()" class="text-slate-300 hover:text-white px-2">
+          <button onclick="closeReviewModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 cursor-pointer">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
-        <div id="reviewModalContent" class="p-5 overflow-y-auto flex-grow space-y-4 text-xs"></div>
+        <div id="reviewModalContent" class="p-3.5 sm:p-5 overflow-y-auto flex-grow space-y-4 text-xs"></div>
       </div>
     </div>
 
@@ -6700,6 +6718,7 @@
         });
       }
 
+      const mobileCardsEl = document.getElementById('adminRegistryMobileCards');
       if (list.length === 0) {
         tbody.innerHTML = `
           <tr>
@@ -6708,6 +6727,9 @@
             </td>
           </tr>
         `;
+        if (mobileCardsEl) {
+          mobileCardsEl.innerHTML = '<div class="p-6 text-center text-slate-500 text-xs bg-white rounded-xl border border-slate-200">ไม่พบข้อมูลในระบบ</div>';
+        }
         return;
       }
 
@@ -6772,6 +6794,62 @@
           </tr>
         `;
       }).join('');
+
+      if (mobileCardsEl) {
+        mobileCardsEl.innerHTML = list.map((item, idx) => {
+          const leader = activeTab === 'council' ? item.members?.president : item.leader;
+          const leaderName = leader?.fullname || '-';
+          const leaderRoom = leader?.room ? `ม.4/${leader.room}` : '-';
+          const leaderId = leader?.studentId || '-';
+          const gpax = leader?.gpax || '-';
+          const behaviorScore = leader?.behaviorScore !== undefined ? leader.behaviorScore : '-';
+          let statusBadge = '<span class="badge-pending">รอการตรวจสอบ</span>';
+          if (item.status === 'approved') statusBadge = '<span class="badge-approved">ผ่านคุณสมบัติ</span>';
+          else if (item.status === 'rejected') statusBadge = '<span class="badge-rejected">เอกสารต้องแก้ไข</span>';
+          const candidateNum = item.candidateNumber
+            ? `<span class="font-bold text-blue-900 bg-blue-100 px-2 py-0.5 rounded border border-blue-200 text-[11px]">เบอร์ ${escapeHTML(item.candidateNumber)}</span>`
+            : '';
+          let colorTag = '';
+          if (activeTab === 'color' && item.colorName) {
+            colorTag = `<span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10.5px] font-bold">${escapeHTML(item.colorName)}</span>`;
+          }
+          return `
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-[11px] font-extrabold inline-flex items-center justify-center">${idx + 1}</span>
+                  <span class="font-mono font-bold text-slate-600 text-[11px]">${escapeHTML(item.id)}</span>
+                  ${candidateNum}
+                </div>
+                <div>${statusBadge}</div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${colorTag}
+                  <span class="font-extrabold text-slate-900 text-sm">${escapeHTML(item.partyName || '-')}</span>
+                </div>
+                <div class="text-slate-700 font-semibold"><i class="fa-solid fa-user-tie text-blue-700 mr-1.5"></i>${escapeHTML(leaderName)} (${escapeHTML(leaderRoom)})</div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl p-2 text-center text-[11px]">
+                <div><div class="text-slate-400 text-[10px]">รหัสนักเรียน</div><div class="font-mono font-bold text-slate-800">${escapeHTML(leaderId)}</div></div>
+                <div><div class="text-slate-400 text-[10px]">GPAX</div><div class="font-bold text-slate-800">${escapeHTML(gpax)}</div></div>
+                <div><div class="text-slate-400 text-[10px]">พฤติกรรม</div><div class="font-extrabold ${Number(behaviorScore) < 70 ? 'text-rose-600' : 'text-emerald-700'}">${escapeHTML(behaviorScore)}</div></div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" onclick="openReviewModal('${escapeHTML(item.id)}')" class="flex-1 gov-btn gov-btn-navy font-bold text-xs justify-center cursor-pointer">
+                  <i class="fa-solid fa-clipboard-check mr-1.5"></i> ตรวจ / แก้ไข
+                </button>
+                <a href="print-application.html?type=${activeTab}&id=${encodeURIComponent(item.id)}&from=admin" target="_blank" class="gov-btn gov-btn-gray text-xs justify-center">
+                  <i class="fa-solid fa-print mr-1"></i> พิมพ์
+                </a>
+                <button type="button" onclick="deleteApp('${escapeHTML(item.id)}')" class="w-9 h-9 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center justify-center cursor-pointer" title="ลบรายการ">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function cleanAdminStudentPhoto(raw) {
@@ -10842,9 +10920,9 @@
         const btn = document.getElementById(`repStatsTab_${m}`);
         if (!btn) return;
         if (m === currentReportsStatsViewMode) {
-          btn.className = 'px-2.5 py-1 rounded-lg font-bold bg-[#143366] text-white cursor-pointer transition shadow-2xs';
+          btn.className = 'px-2.5 py-2 sm:py-1.5 rounded-lg font-bold bg-[#143366] text-white cursor-pointer transition shadow-2xs text-center justify-center';
         } else {
-          btn.className = 'px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition';
+          btn.className = 'px-2.5 py-2 sm:py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition text-center justify-center';
         }
       });
 
@@ -10978,13 +11056,51 @@
         catSel.value = byCategory.some(c => c.category === prevCat) ? prevCat : 'all';
       }
 
+      const renderMiniMobileStatusGrid = (item) => `
+        <div class="grid grid-cols-4 gap-1.5 text-center text-[10.5px] pt-1">
+          <div class="bg-amber-50 border border-amber-200/80 rounded-lg py-1 px-1">
+            <div class="text-amber-800/80 text-[9.5px]">รอรับเรื่อง</div>
+            <div class="font-extrabold text-amber-900 text-xs">${item.pending}</div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200/80 rounded-lg py-1 px-1">
+            <div class="text-blue-800/80 text-[9.5px]">กำลังตรวจ</div>
+            <div class="font-extrabold text-blue-900 text-xs">${item.investigating}</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200/80 rounded-lg py-1 px-1">
+            <div class="text-emerald-800/80 text-[9.5px]">ดำเนินการ</div>
+            <div class="font-extrabold text-emerald-900 text-xs">${item.resolved}</div>
+          </div>
+          <div class="bg-slate-100 border border-slate-200 rounded-lg py-1 px-1">
+            <div class="text-slate-500 text-[9.5px]">ยุติเรื่อง</div>
+            <div class="font-extrabold text-slate-700 text-xs">${item.dismissed}</div>
+          </div>
+        </div>
+      `;
+
+      const renderMobileTotalFooterCard = (label) => `
+        <div class="bg-slate-800 text-white rounded-xl p-3 space-y-2 text-xs shadow-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-200">${label}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-extrabold text-xs">รวม ${totals.total} เรื่อง (${totals.total > 0 ? '100%' : '0%'})</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-center text-[10.5px]">
+            <div class="bg-white/10 rounded-lg py-1"><div class="text-amber-200 text-[9.5px]">รอรับเรื่อง</div><div class="font-extrabold">${totals.pending}</div></div>
+            <div class="bg-white/10 rounded-lg py-1"><div class="text-sky-200 text-[9.5px]">กำลังตรวจ</div><div class="font-extrabold">${totals.investigating}</div></div>
+            <div class="bg-white/10 rounded-lg py-1"><div class="text-emerald-200 text-[9.5px]">ดำเนินการ</div><div class="font-extrabold">${totals.resolved}</div></div>
+            <div class="bg-white/10 rounded-lg py-1"><div class="text-slate-300 text-[9.5px]">ยุติเรื่อง</div><div class="font-extrabold">${totals.dismissed}</div></div>
+          </div>
+        </div>
+      `;
+
       // 3) Render Table 1: By Party / Color Team
       const pBody = document.getElementById('adminReportsStatsByPartyBody');
       const pFoot = document.getElementById('adminReportsStatsByPartyFoot');
+      const pMob = document.getElementById('adminReportsStatsByPartyMobile');
       if (pBody && pFoot) {
         if (byParty.length === 0) {
           pBody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500">ยังไม่มีข้อมูลสถิติการร้องเรียนแยกตามพรรค / คณะสี</td></tr>';
           pFoot.innerHTML = '';
+          if (pMob) pMob.innerHTML = '<div class="p-5 text-center text-slate-500 text-xs bg-white rounded-xl border border-slate-200">ยังไม่มีข้อมูลสถิติการร้องเรียนแยกตามพรรค / คณะสี</div>';
         } else {
           pBody.innerHTML = byParty.map((p, idx) => {
             const pctStr = totals.total > 0 ? `${p.pct.toFixed(1).replace(/\.0$/, '')}%` : '0%';
@@ -11039,16 +11155,55 @@
               <td class="text-center text-slate-800">${totals.total > 0 ? '100%' : '0%'}</td>
             </tr>
           `;
+
+          if (pMob) {
+            pMob.innerHTML = byParty.map((p, idx) => {
+              const pctStr = totals.total > 0 ? `${p.pct.toFixed(1).replace(/\.0$/, '')}%` : '0%';
+              const barWidth = Math.min(100, Math.max(0, Math.round(p.pct)));
+              const catChips = p.categoriesSummary.length > 0
+                ? `<div class="flex flex-wrap gap-1">${p.categoriesSummary.map(c =>
+                    `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200/80 text-[11px] font-semibold">${escapeHTML(c.name)}${c.cnt > 1 ? ` <strong>×${c.cnt}</strong>` : ''}</span>`
+                  ).join('')}</div>`
+                : '<div class="text-emerald-700 text-[11px] italic"><i class="fa-solid fa-check mr-1"></i>ไม่มีประวัติถูกร้องเรียน</div>';
+              const personLine = p.personsList.length > 0
+                ? `<div class="text-[11px] text-slate-700 bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5"><i class="fa-solid fa-user text-rose-600 mr-1"></i><strong>บุคคลที่ระบุ:</strong> ${escapeHTML(p.personsList.join(' • '))}</div>`
+                : '';
+              return `
+                <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs space-y-2 text-xs ${p.total === 0 ? 'opacity-70' : ''}">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="w-6 h-6 rounded-full bg-[#143366] text-white text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">${idx + 1}</span>
+                      <span class="inline-block px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${p.affil.badgeCls}">${escapeHTML(p.affil.label)}</span>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full ${p.total > 0 ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-800'} font-extrabold text-[11px] shrink-0">รวม ${p.total} เรื่อง (${pctStr})</span>
+                  </div>
+                  <button type="button" onclick="filterReportsFromStatBtn(this)"
+                    data-filter-type="party" data-filter-val="${escapeHTML(p.party)}"
+                    class="text-left font-extrabold text-sm text-[#0f2942] hover:text-rose-700 leading-snug cursor-pointer block w-full">
+                    ${escapeHTML(p.party)}
+                  </button>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-rose-600 rounded-full" style="width:${barWidth}%"></div>
+                  </div>
+                  ${catChips}
+                  ${personLine}
+                  ${renderMiniMobileStatusGrid(p)}
+                </div>
+              `;
+            }).join('') + renderMobileTotalFooterCard(`รวมทั้งสิ้น (${activePartyCount} พรรค/ทีม)`);
+          }
         }
       }
 
       // 4) Render Table 2: By Violation Category
       const cBody = document.getElementById('adminReportsStatsByCategoryBody');
       const cFoot = document.getElementById('adminReportsStatsByCategoryFoot');
+      const cMob = document.getElementById('adminReportsStatsByCategoryMobile');
       if (cBody && cFoot) {
         if (byCategory.length === 0) {
           cBody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500">ยังไม่มีข้อมูลสถิติแยกตามประเภทการกระทำความผิด</td></tr>';
           cFoot.innerHTML = '';
+          if (cMob) cMob.innerHTML = '<div class="p-5 text-center text-slate-500 text-xs bg-white rounded-xl border border-slate-200">ยังไม่มีข้อมูลสถิติแยกตามประเภทการกระทำความผิด</div>';
         } else {
           cBody.innerHTML = byCategory.map((c, idx) => {
             const pctStr = totals.total > 0 ? `${c.pct.toFixed(1).replace(/\.0$/, '')}%` : '0%';
@@ -11098,16 +11253,49 @@
               <td class="text-center text-slate-800">${totals.total > 0 ? '100%' : '0%'}</td>
             </tr>
           `;
+
+          if (cMob) {
+            cMob.innerHTML = byCategory.map((c, idx) => {
+              const pctStr = totals.total > 0 ? `${c.pct.toFixed(1).replace(/\.0$/, '')}%` : '0%';
+              const barWidth = Math.min(100, Math.max(0, Math.round(c.pct)));
+              const partiesHtml = c.partiesSummary.map(p =>
+                `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 border border-slate-200 text-[11px]">${escapeHTML(p.name)}${p.cnt > 1 ? ` <strong>×${p.cnt}</strong>` : ''}</span>`
+              ).join('');
+              return `
+                <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs space-y-2 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="w-6 h-6 rounded-full bg-rose-800 text-white text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">${idx + 1}</span>
+                      <span class="inline-block px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${c.group.badgeCls}">${escapeHTML(c.group.label)}</span>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-extrabold text-[11px] shrink-0">${c.total} เรื่อง (${pctStr})</span>
+                  </div>
+                  <button type="button" onclick="filterReportsFromStatBtn(this)"
+                    data-filter-type="category" data-filter-val="${escapeHTML(c.category)}"
+                    class="text-left font-extrabold text-sm text-rose-900 hover:text-rose-600 leading-snug cursor-pointer block w-full">
+                    ${escapeHTML(c.category)}
+                  </button>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-rose-600 rounded-full" style="width:${barWidth}%"></div>
+                  </div>
+                  <div class="flex flex-wrap gap-1">${partiesHtml}</div>
+                  ${renderMiniMobileStatusGrid(c)}
+                </div>
+              `;
+            }).join('') + renderMobileTotalFooterCard(`รวมทุกประเภทความผิด (${byCategory.length} หัวข้อ)`);
+          }
         }
       }
 
       // 5) Render Table 3: By Individual Person
       const perBody = document.getElementById('adminReportsStatsByPersonBody');
       const perFoot = document.getElementById('adminReportsStatsByPersonFoot');
+      const perMob = document.getElementById('adminReportsStatsByPersonMobile');
       if (perBody && perFoot) {
         if (byPerson.length === 0) {
           perBody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-500">ยังไม่มีข้อมูลสถิติรายบุคคลที่ถูกร้องเรียน</td></tr>';
           perFoot.innerHTML = '';
+          if (perMob) perMob.innerHTML = '<div class="p-5 text-center text-slate-500 text-xs bg-white rounded-xl border border-slate-200">ยังไม่มีข้อมูลสถิติรายบุคคลที่ถูกร้องเรียน</div>';
         } else {
           perBody.innerHTML = byPerson.map((per, idx) => {
             const catListHtml = per.categoriesSummary.map(c =>
@@ -11149,6 +11337,33 @@
               <td class="text-center text-rose-700 text-sm">${totals.total}</td>
             </tr>
           `;
+
+          if (perMob) {
+            perMob.innerHTML = byPerson.map((per, idx) => {
+              const catListHtml = per.categoriesSummary.map(c =>
+                `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200/80 text-[11px] font-semibold">${escapeHTML(c.name)}${c.cnt > 1 ? ` <strong>×${c.cnt}</strong>` : ''}</span>`
+              ).join('');
+              return `
+                <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs space-y-2 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">${idx + 1}</span>
+                      <span class="inline-block px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${per.affil.badgeCls}">${escapeHTML(per.affil.label)}</span>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-extrabold text-[11px] shrink-0">รวม ${per.total} ครั้ง</span>
+                  </div>
+                  <button type="button" onclick="filterReportsFromStatBtn(this)"
+                    data-filter-type="person" data-filter-val="${escapeHTML(per.person)}" data-filter-party="${escapeHTML(per.party)}"
+                    class="text-left font-extrabold text-sm ${per.hasNamedPerson ? 'text-rose-800' : 'text-slate-500 italic'} leading-snug cursor-pointer block w-full">
+                    <i class="fa-solid fa-user mr-1.5"></i>${escapeHTML(per.person)}
+                  </button>
+                  <div class="text-[11.5px] font-semibold text-slate-700">${escapeHTML(per.party)}</div>
+                  <div class="flex flex-wrap gap-1">${catListHtml}</div>
+                  ${renderMiniMobileStatusGrid(per)}
+                </div>
+              `;
+            }).join('') + renderMobileTotalFooterCard(`รวมทั้งสิ้น (${byPerson.length} รายการ)`);
+          }
         }
       }
 
@@ -11159,6 +11374,7 @@
       renderAdminReportsStats();
 
       const tbody = document.getElementById('adminReportsTableBody');
+      const mobileCardsEl = document.getElementById('adminReportsMobileCards');
       if (!tbody) return;
       const statusFilter = document.getElementById('adminReportStatusFilter')?.value || 'all';
       const partyFilter = document.getElementById('adminReportPartyFilter')?.value || 'all';
@@ -11196,7 +11412,11 @@
       }
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-500">${hasActiveFilter ? 'ไม่พบรายการร้องเรียนตามเงื่อนไขตัวกรองที่เลือก' : 'ยังไม่มีรายการแจ้งเหตุ / ร้องเรียนในระบบ'}</td></tr>`;
+        const emptyMsg = hasActiveFilter ? 'ไม่พบรายการร้องเรียนตามเงื่อนไขตัวกรองที่เลือก' : 'ยังไม่มีรายการแจ้งเหตุ / ร้องเรียนในระบบ';
+        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-500">${emptyMsg}</td></tr>`;
+        if (mobileCardsEl) {
+          mobileCardsEl.innerHTML = `<div class="p-6 text-center text-slate-500 text-xs bg-white rounded-xl border border-slate-200">${emptyMsg}</div>`;
+        }
         return;
       }
 
@@ -11231,6 +11451,60 @@
           </td>
         </tr>
       `).join('');
+
+      if (mobileCardsEl) {
+        mobileCardsEl.innerHTML = list.map((r, idx) => {
+          const whenWhere = [r.incidentDate, r.incidentLocation].filter(Boolean).join(' • ') || '-';
+          const reporterTxt = r.isAnonymous
+            ? 'ไม่ประสงค์ออกนาม'
+            : `${r.reporterName || '-'}${r.reporterClass ? ' (' + r.reporterClass + ')' : ''}`;
+          return `
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">${idx + 1}</span>
+                  <span class="font-mono font-bold text-slate-700 text-[11.5px] truncate">${escapeHTML(r.id)}</span>
+                </div>
+                <div class="shrink-0">${statusBadgeMap[r.status] || statusBadgeMap.pending}</div>
+              </div>
+
+              <div class="font-extrabold text-rose-800 text-sm leading-snug">
+                ${escapeHTML(r.category)}
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1">
+                <div class="font-bold text-slate-800 leading-snug">${escapeHTML(r.targetParty)}</div>
+                ${r.targetPerson ? `<div class="text-xs font-bold text-rose-700"><i class="fa-solid fa-user mr-1"></i>${escapeHTML(r.targetPerson)}</div>` : ''}
+              </div>
+
+              <div class="space-y-1 text-[11.5px] text-slate-600">
+                <div><i class="fa-solid fa-location-dot text-slate-400 w-4"></i><strong>วัน-เวลา/สถานที่:</strong> ${escapeHTML(whenWhere)}</div>
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span><i class="fa-solid fa-user-secret text-slate-400 w-4"></i><strong>ผู้แจ้ง:</strong> ${escapeHTML(reporterTxt)}</span>
+                  <span class="text-[11px] text-slate-400">${escapeHTML(r.submittedAt || '-')}</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1.5 border-t border-slate-100">
+                <button type="button" onclick="openReportDetailModal('${escapeHTML(r.id)}')"
+                  class="flex-1 gov-btn gov-btn-navy font-bold text-xs justify-center cursor-pointer">
+                  <i class="fa-solid fa-magnifying-glass-plus mr-1.5"></i> ดู / จัดการเรื่อง
+                </button>
+                <button type="button" onclick="openReportsLineShareModal('${escapeHTML(r.id)}')"
+                  class="px-3 min-h-[40px] rounded-lg bg-[#06C755] hover:bg-[#05b34c] text-white text-sm font-bold inline-flex items-center justify-center cursor-pointer shadow-2xs"
+                  title="แชร์เรื่องนี้เข้า LINE">
+                  <i class="fa-brands fa-line text-base"></i>
+                </button>
+                <button type="button" onclick="deleteAdminReport('${escapeHTML(r.id)}')"
+                  class="w-10 min-h-[40px] rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center justify-center cursor-pointer"
+                  title="ลบเรื่องนี้">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function openReportsStatsLineModal() {
