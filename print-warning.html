@@ -248,20 +248,20 @@
         <!-- แถวที่ 5: ผู้ลงนามออกหนังสือ -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">ชื่อผู้ลงนาม (กรรมการ / ผู้แจ้งเตือน)</label>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อผู้ลงนาม (ผู้แจ้งเตือน)</label>
             <input type="text" id="inpReviewerName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างเพื่อให้แสดงเส้นประ">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">ตำแหน่งผู้แจ้งเตือน</label>
-            <input type="text" id="inpReviewerRole" oninput="renderDocument()" class="gov-input w-full text-xs" value="หัวหน้างานสภานักเรียน / กรรมการจัดการเลือกตั้ง">
+            <input type="text" id="inpReviewerRole" oninput="renderDocument()" class="gov-input w-full text-xs" value="คณะกรรมการการจัดการเลือกตั้ง">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">ชื่อประธานกรรมการ / ผู้เห็นชอบ</label>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อผู้ลงนาม (ผู้เห็นชอบ)</label>
             <input type="text" id="inpSignerName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างเพื่อให้แสดงเส้นประ">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">ตำแหน่งประธานกรรมการ / ผู้เห็นชอบ</label>
-            <input type="text" id="inpSignerRole" oninput="renderDocument()" class="gov-input w-full text-xs" value="รองผู้อำนวยการกลุ่มบริหารกิจการนักเรียน">
+            <label class="block font-bold text-slate-700 mb-1">ตำแหน่งผู้เห็นชอบ</label>
+            <input type="text" id="inpSignerRole" oninput="renderDocument()" class="gov-input w-full text-xs" value="คณะกรรมการการจัดการเลือกตั้ง">
           </div>
         </div>
 
@@ -394,7 +394,7 @@
         stepLabel: 'ขั้นที่ 3 : ทำผิดร้ายแรง หรือครบ 3 ครั้ง',
         subjectTag: 'ระดับใบแดง (ตัดสิทธิ์การลงสมัครรับเลือกตั้ง)',
         offenseDefault: 'ครั้งที่ 3 / ความผิดร้ายแรง',
-        defaultOrder: 'คณะกรรมการจัดการเลือกตั้งมีมติเป็นเอกฉันท์ให้ "ตัดสิทธิ์การลงสมัครรับเลือกตั้ง" ประจำปีการศึกษา 2570 เนื่องจากเป็นการกระทำผิดระเบียบอย่างร้ายแรง หรือกระทำผิดสะสมครบ 3 ครั้ง ตามประกาศหลักเกณฑ์การจัดการเลือกตั้ง โดยให้ยุติกิจกรรมการหาเสียงทั้งหมดทันที',
+        defaultOrder: 'คณะกรรมการการจัดการเลือกตั้งมีมติเป็นเอกฉันท์ให้ "ตัดสิทธิ์การลงสมัครรับเลือกตั้ง" ประจำปีการศึกษา 2570 เนื่องจากเป็นการกระทำผิดระเบียบอย่างร้ายแรง หรือกระทำผิดสะสมครบ 3 ครั้ง ตามประกาศหลักเกณฑ์การจัดการเลือกตั้ง โดยให้ยุติกิจกรรมการหาเสียงทั้งหมดทันที',
         defaultDeadline: 'มีผลตัดสิทธิ์ทันที นับตั้งแต่วันที่ออกหนังสือ',
         boxBg: '#fee2e2',
         boxBorder: '#dc2626',
@@ -743,9 +743,9 @@
         deadline: document.getElementById('inpDeadline')?.value.trim() || '',
         pointDeduct: document.getElementById('inpPointDeduct')?.value.trim() || '',
         reviewerName: document.getElementById('inpReviewerName')?.value.trim() || '',
-        reviewerRole: document.getElementById('inpReviewerRole')?.value.trim() || 'หัวหน้างานสภานักเรียน / กรรมการจัดการเลือกตั้ง',
+        reviewerRole: document.getElementById('inpReviewerRole')?.value.trim() || 'คณะกรรมการการจัดการเลือกตั้ง',
         signerName: document.getElementById('inpSignerName')?.value.trim() || '',
-        signerRole: document.getElementById('inpSignerRole')?.value.trim() || 'รองผู้อำนวยการกลุ่มบริหารกิจการนักเรียน'
+        signerRole: document.getElementById('inpSignerRole')?.value.trim() || 'คณะกรรมการการจัดการเลือกตั้ง'
       };
     }
 
@@ -824,7 +824,7 @@
               </div>
               <div>
                 <h1 class="text-[16px] font-bold leading-tight text-black">${escapeHTML(schoolName)}</h1>
-                <p class="text-[11.5px] font-semibold text-slate-800">คณะกรรมการจัดการเลือกตั้งสภานักเรียนและประธานคณะสี ประจำปีการศึกษา ${escapeHTML(year)}</p>
+                <p class="text-[11.5px] font-semibold text-slate-800">คณะกรรมการการจัดการเลือกตั้งสภานักเรียนและประธานคณะสี ประจำปีการศึกษา ${escapeHTML(year)}</p>
                 <p class="text-[11px] text-slate-700">${escapeHTML(deptName)} • สำนักงานเขตพื้นที่การศึกษามัธยมศึกษากรุงเทพมหานคร เขต 2</p>
               </div>
             </div>
@@ -864,7 +864,7 @@
 
         <!-- ย่อหน้าความนำ -->
         <p class="text-[12px] text-justify mb-2" style="text-indent: 2.2rem;">
-          ตามที่คณะกรรมการจัดการเลือกตั้งสภานักเรียนและประธานคณะสี ${escapeHTML(schoolName)} ได้กำหนดหลักเกณฑ์การหาเสียง ขั้นตอนการตักเตือน และการพิจารณาโทษ ประจำปีการศึกษา ${escapeHTML(year)} เพื่อให้การเลือกตั้งเป็นไปด้วยความเรียบร้อย สุจริต โปร่งใส และเป็นธรรมกับทุกพรรคนั้น บัดนี้ คณะกรรมการจัดการเลือกตั้งได้ตรวจสอบข้อเท็จจริงและพยานหลักฐานแล้ว พบการกระทำที่ฝ่าฝืนระเบียบ ดังนี้
+          ตามที่คณะกรรมการการจัดการเลือกตั้งสภานักเรียนและประธานคณะสี ${escapeHTML(schoolName)} ได้กำหนดหลักเกณฑ์การหาเสียง ขั้นตอนการตักเตือน และการพิจารณาโทษ ประจำปีการศึกษา ${escapeHTML(year)} เพื่อให้การเลือกตั้งเป็นไปด้วยความเรียบร้อย สุจริต โปร่งใส และเป็นธรรมกับทุกพรรคนั้น บัดนี้ คณะกรรมการการจัดการเลือกตั้งได้ตรวจสอบข้อเท็จจริงและพยานหลักฐานแล้ว พบการกระทำที่ฝ่าฝืนระเบียบ ดังนี้
         </p>
 
         <!-- ส่วนที่ 1: ตารางข้อเท็จจริงที่ตรวจพบ -->
@@ -900,7 +900,7 @@
 
         <!-- ส่วนที่ 2: หลักเกณฑ์การพิจารณาโทษและมติคำสั่ง -->
         <div class="mb-2.5">
-          <div class="font-bold text-[12px] mb-1 text-black">๒. มติคณะกรรมการจัดการเลือกตั้ง ตามประกาศหลักเกณฑ์การตักเตือนและบทลงโทษ</div>
+          <div class="font-bold text-[12px] mb-1 text-black">๒. มติคณะกรรมการการจัดการเลือกตั้ง ตามประกาศหลักเกณฑ์การตักเตือนและบทลงโทษ</div>
           <div class="text-[11.3px] space-y-1">
             <div class="warn-tier-row ${!blank && v.level === 'yellow' ? 'font-bold border-2 border-yellow-600 bg-yellow-50' : 'bg-white'}">
               <span>${chk('yellow')}</span>
@@ -928,7 +928,7 @@
         </div>
 
         <p class="text-[11.5px] text-justify mb-2.5" style="text-indent: 2.2rem;">
-          จึงเรียนมาเพื่อทราบและปฏิบัติตามคำสั่งอย่างเคร่งครัด ขอให้ทุกพรรคช่วยกันกำกับดูแลความเรียบร้อยภายในพรรคของตนเอง หากมีข้อสงสัยสามารถติดต่อสอบถามคุณครูคณะกรรมการจัดการเลือกตั้ง (${escapeHTML(deptName)}) ได้โดยตรง
+          จึงเรียนมาเพื่อทราบและปฏิบัติตามคำสั่งอย่างเคร่งครัด ขอให้ทุกพรรคช่วยกันกำกับดูแลความเรียบร้อยภายในพรรคของตนเอง หากมีข้อสงสัยสามารถติดต่อสอบถามคุณครูคณะกรรมการการจัดการเลือกตั้ง (${escapeHTML(deptName)}) ได้โดยตรง
         </p>
 
         <!-- ส่วนที่ 3: ลงนามผู้ออกหนังสือ -->
@@ -951,7 +951,7 @@
             ส่วนบันทึกรับทราบหนังสือแจ้งเตือน (สำหรับผู้สมัคร หัวหน้าพรรค และครูที่ปรึกษาพรรค)
           </div>
           <p class="text-[10.8px] mb-2 text-center">
-            ข้าพเจ้าได้รับทราบหนังสือแจ้งการตักเตือน มติคณะกรรมการจัดการเลือกตั้ง และหลักเกณฑ์บทลงโทษข้างต้นครบถ้วนแล้ว ยินดีปฏิบัติตามกติกาอย่างเคร่งครัด
+            ข้าพเจ้าได้รับทราบหนังสือแจ้งการตักเตือน มติคณะกรรมการการจัดการเลือกตั้ง และหลักเกณฑ์บทลงโทษข้างต้นครบถ้วนแล้ว ยินดีปฏิบัติตามกติกาอย่างเคร่งครัด
           </p>
           <div class="grid grid-cols-3 gap-2 text-center text-[10.5px] pt-1">
             <div class="border border-slate-400 p-1.5 rounded-xs space-y-1">
