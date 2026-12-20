@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>หนังสือแจ้งการตักเตือนและพิจารณาโทษ (ใบเตือน) | โรงเรียนวชิรธรรมสาธิต</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css?v=257211">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 10mm 14mm 10mm 14mm;
+    }
+    .print-doc {
+      font-family: 'Sarabun', sans-serif;
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: #000;
+    }
+    .dotted-line {
+      border-bottom: 1px dotted #222;
+      display: inline-block;
+      padding: 0 4px;
+      min-height: 1.15em;
+    }
+    .warn-table th,
+    .warn-table td {
+      border: 1px solid #1e293b;
+      padding: 4px 7px;
+      vertical-align: top;
+      line-height: 1.38;
+    }
+    .warn-tier-row {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 4px 7px;
+      margin-bottom: 3px;
+    }
+    @media print {
+      .a4-page {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-200 min-h-screen py-4 sm:py-6 print:py-0 print:bg-white font-formal">
+
+  <!-- แถบควบคุมหลักด้านบน (ซ่อนเมื่อสั่งพิมพ์) -->
+  <div class="no-print max-w-5xl mx-auto mb-3 px-2 sm:px-0">
+    <div class="bg-slate-900 text-white p-3 sm:p-3.5 rounded-xl flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs shadow-md">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a id="backNavBtn" href="admin.html?tab=reports" onclick="handleBackClick(event)"
+          class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-100 transition font-semibold inline-flex items-center">
+          <i class="fa-solid fa-arrow-left mr-1.5"></i> <span id="backNavLabel">กลับหน้าจัดการเรื่องร้องเรียน</span>
+        </a>
+        <div>
+          <div class="font-bold text-sm text-amber-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-file-shield"></i>
+            <span>ระบบออกหนังสือแจ้งนักเรียนเรื่องใบเตือน (ใบเหลือง • ใบส้ม • ใบแดง)</span>
+          </div>
+          <div class="text-[11px] text-slate-300">ขนาดมาตรฐานกระดาษ A4 (1 หน้ากระดาษ พร้อมส่วนลงนามรับทราบของนักเรียนและครูที่ปรึกษาพรรค)</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="toggleEditorPanel()" id="btnToggleEditor"
+          class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold transition inline-flex items-center cursor-pointer shadow-xs">
+          <i class="fa-solid fa-pen-to-square mr-1.5"></i> ตั้งค่า / แก้ไขข้อมูลในหนังสือ
+        </button>
+        <button type="button" id="btnSaveToReport" onclick="saveWarningToCloud(false)"
+          class="hidden px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition items-center cursor-pointer shadow-xs">
+          <i class="fa-solid fa-floppy-disk mr-1.5"></i> บันทึกผลใบเตือนลงระบบ
+        </button>
+        <button type="button" onclick="openLinePreviewModal()"
+          class="px-3 py-2 rounded-lg bg-[#06C755] hover:bg-[#05b34c] text-white font-bold transition inline-flex items-center cursor-pointer shadow-xs">
+          <i class="fa-brands fa-line mr-1.5 text-sm"></i> แจ้งใบเตือนทาง LINE
+        </button>
+        <button type="button" onclick="handlePrintDocument()"
+          class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-extrabold transition inline-flex items-center cursor-pointer shadow-xs">
+          <i class="fa-solid fa-print mr-1.5"></i> พิมพ์ A4 / บันทึก PDF
+        </button>
+        <button type="button" onclick="toggleBlankMode()" id="btnBlankToggle"
+          class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold transition inline-flex items-center cursor-pointer">
+          <i class="fa-regular fa-file mr-1.5"></i> สลับเป็นแบบฟอร์มเปล่า
+        </button>
+      </div>
+    </div>
+
+    <!-- แผงกรอก/แก้ไขข้อมูลหนังสือแจ้งใบเตือนแบบเรียลไทม์ (ซ่อนเมื่อสั่งพิมพ์) -->
+    <div id="warningEditorPanel" class="mt-3 bg-white border border-slate-300 rounded-xl shadow-md overflow-hidden text-xs">
+      <div class="bg-gradient-to-r from-[#16325c] to-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="font-bold flex items-center gap-2 text-xs sm:text-sm">
+          <i class="fa-solid fa-sliders text-amber-300"></i>
+          <span>กรอกหรือปรับแก้รายละเอียดในหนังสือแจ้งใบเตือน (อัปเดตตัวอย่างกระดาษ A4 ด้านล่างทันที)</span>
+        </div>
+        <button type="button" onclick="toggleEditorPanel()" class="text-slate-300 hover:text-white text-xs font-semibold cursor-pointer">
+          <i class="fa-solid fa-chevron-up mr-1"></i> ซ่อนแผงแก้ไข
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- แถวที่ 1: เลือกดึงข้อมูลจากเรื่องร้องเรียน หรือเลือกพรรค/คณะสีโดยตรง -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div>
+            <label class="block font-bold text-slate-800 mb-1">
+              <i class="fa-solid fa-folder-open text-rose-600 mr-1"></i> ดึงข้อมูลจากทะเบียนเรื่องร้องเรียน (ถ้ามี)
+            </label>
+            <select id="selReportSource" onchange="onSelectReportSource(this.value)" class="gov-select w-full text-xs">
+              <option value="">-- ออกหนังสือใบเตือนโดยไม่ผูกเรื่องร้องเรียน (กรอกเอง / เลือกพรรคด้านขวา) --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-800 mb-1">
+              <i class="fa-solid fa-users-viewfinder text-blue-700 mr-1"></i> เลือกพรรคสภานักเรียน / ทีมคณะสี (ดึงชื่อหัวหน้าพรรคและครูที่ปรึกษาอัตโนมัติ)
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select id="selApplicationParty" onchange="onSelectPartyApplication(this.value)" class="gov-select w-full text-xs">
+                <option value="">-- เลือกพรรค / คณะสีในระบบ --</option>
+              </select>
+              <select id="selApplicationMember" onchange="onSelectPartyMember(this.value)" class="gov-select w-full text-xs">
+                <option value="">-- เลือกชื่อผู้สมัครในพรรค --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- แถวที่ 2: เลือกระดับใบเตือน 3 ระดับ -->
+        <div>
+          <label class="block font-bold text-slate-800 mb-1.5">
+            1. เลือกระดับใบเตือนและบทลงโทษตามประกาศ กกต. <span class="text-red-600">*</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" onclick="setWarningLevel('yellow', true)" id="lvlBtn_yellow"
+              class="text-left p-3 rounded-xl border-2 transition cursor-pointer flex items-start gap-2.5">
+              <span class="text-xl leading-none mt-0.5">🟨</span>
+              <div>
+                <div class="font-extrabold text-slate-900 text-xs sm:text-sm">ใบเหลือง (ทำผิดครั้งแรก)</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">ตักเตือนเป็นลายลักษณ์อักษร + ให้แก้ไขภายในเวลาที่กำหนด</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="setWarningLevel('orange', true)" id="lvlBtn_orange"
+              class="text-left p-3 rounded-xl border-2 transition cursor-pointer flex items-start gap-2.5">
+              <span class="text-xl leading-none mt-0.5">🟧</span>
+              <div>
+                <div class="font-extrabold text-slate-900 text-xs sm:text-sm">ใบส้ม (ทำผิดซ้ำ / ไม่แก้ไข)</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">หักคะแนนความประพฤติ / ระงับสิทธิ์ เช่น งดหาเสียงบนเวที 1 วัน</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="setWarningLevel('red', true)" id="lvlBtn_red"
+              class="text-left p-3 rounded-xl border-2 transition cursor-pointer flex items-start gap-2.5">
+              <span class="text-xl leading-none mt-0.5">🟥</span>
+              <div>
+                <div class="font-extrabold text-slate-900 text-xs sm:text-sm">ใบแดง (ร้ายแรง / ครบ 3 ครั้ง)</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">ตัดสิทธิ์การลงสมัครรับเลือกตั้ง ประจำปีการศึกษา 2570</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- แถวที่ 3: เลขที่หนังสือ วันที่ พรรค และบุคคล -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">เลขที่หนังสือแจ้งเตือน</label>
+            <input type="text" id="inpDocNo" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น กต.วธ. 001/2570">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">วันที่ออกหนังสือ</label>
+            <input type="text" id="inpIssuedDate" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น 20 ธันวาคม 2569">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ครั้งที่กระทำผิดสะสมของพรรค</label>
+            <input type="text" id="inpOffenseCount" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น ครั้งที่ 1">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">รหัสเรื่องร้องเรียนอ้างอิง</label>
+            <input type="text" id="inpRefCode" oninput="renderDocument()" class="gov-input w-full text-xs font-mono" placeholder="เช่น REP-2570-009-K92E หรือ -">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อพรรค / คณะสี (และเบอร์)</label>
+            <input type="text" id="inpPartyName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น พรรค FutureChange (เบอร์ 4)">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อนักเรียนผู้เกี่ยวข้อง / ผู้ถูกตักเตือน</label>
+            <input type="text" id="inpStudentName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น นายอธิชนม์ วงษ์ทองดี (ม.4/6)">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อหัวหน้าพรรค / ผู้สมัครประธาน</label>
+            <input type="text" id="inpLeaderName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างเพื่อให้แสดงเส้นประ">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อครูที่ปรึกษาพรรค</label>
+            <input type="text" id="inpAdvisorName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างเพื่อให้แสดงเส้นประ">
+          </div>
+        </div>
+
+        <!-- แถวที่ 4: ข้อเท็จจริงความผิด และคำสั่ง/กำหนดเวลาแก้ไข -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ฐานความผิด / ประเด็นที่ตรวจพบ</label>
+            <input type="text" id="inpCategory" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น ฝ่าฝืนระเบียบการหาเสียง / แสดงพฤติกรรมไม่เหมาะสม">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">วัน-เวลา และสถานที่ / ช่องทางที่พบเหตุ</label>
+            <input type="text" id="inpWhenWhere" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น 20 ธ.ค. 2569 เวลา 15:04 น. • สื่อโซเชียลมีเดีย (Instagram)">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">สรุปข้อเท็จจริง / พฤติการณ์ที่ตรวจพบ (แสดงในหนังสือ)</label>
+            <textarea id="inpDetail" rows="3" oninput="renderDocument()" class="gov-input w-full text-xs"
+              placeholder="ระบุรายละเอียดพฤติการณ์หรือข้อเท็จจริงที่คณะกรรมการตรวจสอบพบ..."></textarea>
+          </div>
+          <div class="space-y-2">
+            <div>
+              <label class="block font-bold text-rose-800 mb-1">คำสั่งคณะกรรมการ / มาตรการลงโทษที่ต้องปฏิบัติ</label>
+              <textarea id="inpActionOrder" rows="2" oninput="renderDocument()" class="gov-input w-full text-xs border-amber-400 bg-amber-50/30"
+                placeholder="ระบุคำสั่งให้แก้ไข การหักคะแนนความประพฤติ การงดหาเสียง หรือการตัดสิทธิ์..."></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">กำหนดเวลาให้ดำเนินการแก้ไขเสร็จสิ้นภายใน</label>
+                <input type="text" id="inpDeadline" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น ภายใน 24 ชั่วโมง / วันที่ 21 ธ.ค. 2569 เวลา 16.00 น.">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">คะแนนความประพฤติที่หัก (กรณีใบส้ม/ถ้ามี)</label>
+                <input type="text" id="inpPointDeduct" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น 5 คะแนน หรือ -">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- แถวที่ 5: ผู้ลงนามออกหนังสือ -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อผู้ลงนาม (กรรมการ / ผู้แจ้งเตือน)</label>
+            <input type="text" id="inpReviewerName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างเพื่อให้แสดงเส้นประ">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ตำแหน่งผู้แจ้งเตือน</label>
+            <input type="text" id="inpReviewerRole" oninput="renderDocument()" class="gov-input w-full text-xs" value="หัวหน้างานสภานักเรียน / กรรมการจัดการเลือกตั้ง">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อประธานกรรมการ / ผู้เห็นชอบ</label>
+            <input type="text" id="inpSignerName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างเพื่อให้แสดงเส้นประ">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ตำแหน่งประธานกรรมการ / ผู้เห็นชอบ</label>
+            <input type="text" id="inpSignerRole" oninput="renderDocument()" class="gov-input w-full text-xs" value="รองผู้อำนวยการกลุ่มบริหารกิจการนักเรียน">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <div id="saveCloudStatusMsg" class="text-[11.5px] text-slate-500">
+            <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>ตรวจสอบข้อความในกระดาษ A4 ด้านล่าง แล้วกดปุ่ม <strong>"พิมพ์ A4 / บันทึก PDF"</strong> ได้ทันที
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnSaveAndPrint" onclick="saveWarningToCloud(true)"
+              class="hidden px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs items-center cursor-pointer shadow-xs">
+              <i class="fa-solid fa-check-double mr-1.5"></i> บันทึกผลใบเตือนลงระบบ & สั่งพิมพ์ A4
+            </button>
+            <button type="button" onclick="handlePrintDocument()"
+              class="px-4 py-2 rounded-lg bg-[#16325c] hover:bg-blue-900 text-white font-extrabold text-xs inline-flex items-center cursor-pointer shadow-xs">
+              <i class="fa-solid fa-print mr-1.5"></i> พิมพ์หนังสือฉบับนี้ (A4)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- คำแนะนำเลื่อนซ้าย-ขวาบนจอมือถือ -->
+  <div class="no-print sm:hidden mx-2 mb-2 px-3 py-1.5 rounded-lg bg-white/90 border border-slate-300 text-[11px] text-slate-700 flex items-center gap-1.5">
+    <i class="fa-solid fa-arrows-left-right text-blue-700"></i>
+    <span>เลื่อนซ้าย-ขวาเพื่อตรวจทานกระดาษ A4 หรือกดปุ่ม <strong>"พิมพ์ A4 / บันทึก PDF"</strong> ด้านบน</span>
+  </div>
+
+  <!-- กระดาษ A4 ทางการ -->
+  <div class="w-full overflow-x-auto px-2 sm:px-0">
+    <div id="printArea" class="a4-page print-doc mx-auto bg-white shadow-lg">
+      <div id="warningDocContent">
+        <div class="text-center py-20 text-slate-400">
+          <i class="fa-solid fa-spinner fa-spin text-3xl mb-2"></i>
+          <p>กำลังจัดเตรียมหนังสือแจ้งการตักเตือนขนาด A4...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ส่งข้อความแจ้งเตือนใบเตือนทาง LINE -->
+  <div id="lineShareModal" class="no-print hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-300 max-w-xl w-full shadow-2xl overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-[#06C755] to-emerald-700 text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-brands fa-line text-2xl"></i>
+          <div>
+            <div class="font-extrabold text-sm">ส่งหนังสือแจ้งเตือน / ใบเตือนเข้า LINE</div>
+            <div class="text-[11px] text-emerald-50">คัดลอกข้อความทางการหรือแชร์เข้ากลุ่มพรรค / กกต. ได้ทันที</div>
+          </div>
+        </div>
+        <button type="button" onclick="closeLinePreviewModal()" class="text-white/80 hover:text-white px-2 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <label class="block font-bold text-emerald-950">ข้อความแจ้งใบเตือนสำหรับส่ง LINE (แก้ไขเพิ่มเติมได้):</label>
+        <textarea id="lineWarningText" rows="13" class="w-full p-3 text-xs leading-relaxed bg-[#f7fdf9] border border-emerald-300 rounded-xl outline-none focus:border-emerald-600 text-slate-800"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeLinePreviewModal()" class="gov-btn gov-btn-gray text-xs cursor-pointer">ปิดหน้าต่าง</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnCopyLineWarning" onclick="copyLineWarningText()"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-regular fa-copy"></i> <span>คัดลอกข้อความ</span>
+            </button>
+            <button type="button" onclick="shareLineWarningNow()"
+              class="px-4 py-2 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white font-extrabold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-sm">
+              <i class="fa-brands fa-line text-base"></i> <span>แชร์เข้า LINE ทันที</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast แจ้งเตือน -->
+  <div id="warnToast" class="no-print hidden fixed bottom-4 right-4 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold items-center gap-2 border border-slate-700"></div>
+
+  <script src="js/data.js?v=257211"></script>
+  <script src="js/app.js?v=257211"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    let activeReportId = (urlParams.get('reportId') || '').trim();
+    let currentLevel = (urlParams.get('level') || 'yellow').trim().toLowerCase();
+    if (!['yellow', 'orange', 'red'].includes(currentLevel)) currentLevel = 'yellow';
+    let isBlankMode = urlParams.get('blank') === '1';
+
+    let allReportsCache = [];
+    let allPartiesLookup = []; // [{ key, label, partyName, candidateNumber, advisorName, leaderName, members: [{name, role, room}] }]
+
+    const LEVEL_META = {
+      yellow: {
+        key: 'yellow',
+        emoji: '🟨',
+        codePrefix: 'ล',
+        shortTitle: 'ใบเหลือง (ครั้งที่ 1)',
+        badgeTitle: 'ใบเหลือง (YELLOW CARD)',
+        stepLabel: 'ขั้นที่ 1 : ทำผิดครั้งแรก',
+        subjectTag: 'ระดับใบเหลือง (ตักเตือนและให้ดำเนินการแก้ไข)',
+        offenseDefault: 'ครั้งที่ 1',
+        defaultOrder: 'ตักเตือนเป็นลายลักษณ์อักษร และให้ผู้สมัคร/พรรคดำเนินการแก้ไข ปรับปรุง หรือลบสื่อ/พฤติกรรมที่ฝ่าฝืนระเบียบให้ถูกต้องครบถ้วนภายในระยะเวลาที่กำหนด หากเพิกเฉยหรือไม่แก้ไขภายในกำหนด คณะกรรมการฯ จะยกระดับเป็น "ใบส้ม" ทันที',
+        defaultDeadline: 'ภายใน 24 ชั่วโมง นับตั้งแต่ได้รับแจ้ง',
+        boxBg: '#fef9c3',
+        boxBorder: '#ca8a04',
+        boxText: '#713f12',
+        pillClass: 'border-yellow-500 bg-yellow-50 ring-2 ring-yellow-300'
+      },
+      orange: {
+        key: 'orange',
+        emoji: '🟧',
+        codePrefix: 'ส',
+        shortTitle: 'ใบส้ม (ทำผิดซ้ำ / ไม่แก้ไข)',
+        badgeTitle: 'ใบส้ม (ORANGE CARD)',
+        stepLabel: 'ขั้นที่ 2 : ทำผิดซ้ำ หรือไม่แก้ไขตามกำหนด',
+        subjectTag: 'ระดับใบส้ม (หักคะแนนความประพฤติและระงับสิทธิ์การหาเสียงบางส่วน)',
+        offenseDefault: 'ครั้งที่ 2 (ทำผิดซ้ำ / ไม่แก้ไข)',
+        defaultOrder: 'พิจารณาลงโทษเนื่องจากกระทำผิดซ้ำ หรือไม่ดำเนินการแก้ไขตามใบเหลือง โดยให้ระงับสิทธิ์การหาเสียงบนเวทีเป็นเวลา 1 วัน และดำเนินการหักคะแนนความประพฤติตามระเบียบ พร้อมทั้งให้แก้ไขเหตุแห่งความผิดให้เรียบร้อยทันที หากกระทำผิดซ้ำอีกครั้ง (ครบ 3 ครั้ง) จะถูกพิจารณา "ใบแดง" ตัดสิทธิ์การลงเลือกตั้ง',
+        defaultDeadline: 'มีผลบังคับใช้ทันที นับตั้งแต่วันที่ออกหนังสือ',
+        boxBg: '#ffedd5',
+        boxBorder: '#ea580c',
+        boxText: '#7c2d12',
+        pillClass: 'border-orange-500 bg-orange-50 ring-2 ring-orange-300'
+      },
+      red: {
+        key: 'red',
+        emoji: '🟥',
+        codePrefix: 'ด',
+        shortTitle: 'ใบแดง (ร้ายแรง / ครบ 3 ครั้ง)',
+        badgeTitle: 'ใบแดง (RED CARD)',
+        stepLabel: 'ขั้นที่ 3 : ทำผิดร้ายแรง หรือครบ 3 ครั้ง',
+        subjectTag: 'ระดับใบแดง (ตัดสิทธิ์การลงสมัครรับเลือกตั้ง)',
+        offenseDefault: 'ครั้งที่ 3 / ความผิดร้ายแรง',
+        defaultOrder: 'คณะกรรมการจัดการเลือกตั้งมีมติเป็นเอกฉันท์ให้ "ตัดสิทธิ์การลงสมัครรับเลือกตั้ง" ประจำปีการศึกษา 2570 เนื่องจากเป็นการกระทำผิดระเบียบอย่างร้ายแรง หรือกระทำผิดสะสมครบ 3 ครั้ง ตามประกาศหลักเกณฑ์การจัดการเลือกตั้ง โดยให้ยุติกิจกรรมการหาเสียงทั้งหมดทันที',
+        defaultDeadline: 'มีผลตัดสิทธิ์ทันที นับตั้งแต่วันที่ออกหนังสือ',
+        boxBg: '#fee2e2',
+        boxBorder: '#dc2626',
+        boxText: '#7f1d1d',
+        pillClass: 'border-red-600 bg-red-50 ring-2 ring-red-300'
+      }
+    };
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showWarnToast(msg) {
+      const el = document.getElementById('warnToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(window._warnToastTimer);
+      window._warnToastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 3000);
+    }
+
+    function handleBackClick(e) {
+      if (window.opener && !window.opener.closed) {
+        e.preventDefault();
+        window.close();
+      }
+    }
+
+    function formatThaiFullDate(d = new Date()) {
+      return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function toggleEditorPanel() {
+      const panel = document.getElementById('warningEditorPanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+    }
+
+    function toggleBlankMode() {
+      isBlankMode = !isBlankMode;
+      const btn = document.getElementById('btnBlankToggle');
+      const editor = document.getElementById('warningEditorPanel');
+      if (isBlankMode) {
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-file-pen mr-1.5"></i> กลับโหมดกรอกข้อมูล';
+        if (editor) editor.classList.add('hidden');
+      } else {
+        if (btn) btn.innerHTML = '<i class="fa-regular fa-file mr-1.5"></i> สลับเป็นแบบฟอร์มเปล่า';
+        if (editor) editor.classList.remove('hidden');
+      }
+      renderDocument();
+    }
+
+    function updateLevelButtonsUI() {
+      ['yellow', 'orange', 'red'].forEach(lvl => {
+        const btn = document.getElementById('lvlBtn_' + lvl);
+        if (!btn) return;
+        if (lvl === currentLevel) {
+          btn.className = `text-left p-3 rounded-xl border-2 transition cursor-pointer flex items-start gap-2.5 ${LEVEL_META[lvl].pillClass}`;
+        } else {
+          btn.className = 'text-left p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer flex items-start gap-2.5 opacity-80 hover:opacity-100';
+        }
+      });
+    }
+
+    function setWarningLevel(level, applyDefaults = false) {
+      if (!LEVEL_META[level]) return;
+      const prevMeta = LEVEL_META[currentLevel];
+      currentLevel = level;
+      const meta = LEVEL_META[level];
+      updateLevelButtonsUI();
+
+      if (applyDefaults) {
+        const orderEl = document.getElementById('inpActionOrder');
+        const deadlineEl = document.getElementById('inpDeadline');
+        const offenseEl = document.getElementById('inpOffenseCount');
+        const pointEl = document.getElementById('inpPointDeduct');
+
+        if (orderEl && (!orderEl.value.trim() || orderEl.value.trim() === prevMeta.defaultOrder)) {
+          orderEl.value = meta.defaultOrder;
+        }
+        if (deadlineEl && (!deadlineEl.value.trim() || deadlineEl.value.trim() === prevMeta.defaultDeadline)) {
+          deadlineEl.value = meta.defaultDeadline;
+        }
+        if (offenseEl && (!offenseEl.value.trim() || offenseEl.value.trim() === prevMeta.offenseDefault)) {
+          offenseEl.value = meta.offenseDefault;
+        }
+        if (pointEl && level === 'orange' && !pointEl.value.trim()) {
+          pointEl.value = '5 คะแนน';
+        } else if (pointEl && level !== 'orange' && pointEl.value.trim() === '5 คะแนน') {
+          pointEl.value = '';
+        }
+      }
+      if (isBlankMode) {
+        isBlankMode = false;
+        const btn = document.getElementById('btnBlankToggle');
+        if (btn) btn.innerHTML = '<i class="fa-regular fa-file mr-1.5"></i> สลับเป็นแบบฟอร์มเปล่า';
+      }
+      renderDocument();
+    }
+
+    function buildPartiesLookup() {
+      const council = (typeof WDSDB !== 'undefined' && WDSDB.getCouncilData) ? (WDSDB.getCouncilData() || []) : [];
+      const color = (typeof WDSDB !== 'undefined' && WDSDB.getColorData) ? (WDSDB.getColorData() || []) : [];
+      const cPositions = (typeof WDSDB !== 'undefined' && WDSDB.getCouncilPositions) ? WDSDB.getCouncilPositions() : [];
+      const list = [];
+
+      council.filter(Boolean).forEach(app => {
+        const numTxt = app.candidateNumber ? ` (เบอร์ ${app.candidateNumber})` : '';
+        const partyDisplay = `สภานักเรียน: ${app.partyName || 'ไม่ระบุชื่อพรรค'}${numTxt}`;
+        const members = [];
+        const mObj = app.members || {};
+        if (cPositions.length > 0) {
+          cPositions.forEach(pos => {
+            const m = mObj[pos.key];
+            if (m && m.fullname) {
+              members.push({
+                name: `${m.fullname}${m.room ? ` (ม.4/${m.room})` : ''}`,
+                rawName: m.fullname,
+                role: pos.title || pos.key
+              });
+            }
+          });
+        } else {
+          Object.entries(mObj).forEach(([k, m]) => {
+            if (m && m.fullname) {
+              members.push({
+                name: `${m.fullname}${m.room ? ` (ม.4/${m.room})` : ''}`,
+                rawName: m.fullname,
+                role: k
+              });
+            }
+          });
+        }
+        const pres = mObj.president || (members[0] ? { fullname: members[0].rawName } : {});
+        list.push({
+          key: `council:${app.id}`,
+          id: app.id,
+          type: 'council',
+          label: partyDisplay,
+          partyNameOnly: app.partyName || '',
+          candidateNumber: app.candidateNumber || '',
+          leaderName: pres?.fullname || '',
+          advisorName: app.advisorName || '',
+          members
+        });
+      });
+
+      color.filter(Boolean).forEach(app => {
+        const numTxt = app.candidateNumber ? ` (เบอร์ ${app.candidateNumber})` : '';
+        const colorLabel = app.colorName || app.colorId || 'คณะสี';
+        const partyDisplay = `${colorLabel}: ${app.partyName || 'ทีมผู้สมัคร'}${numTxt}`;
+        const members = [];
+        if (app.leader && app.leader.fullname) {
+          members.push({
+            name: `${app.leader.fullname}${app.leader.room ? ` (ม.4/${app.leader.room})` : ''}`,
+            rawName: app.leader.fullname,
+            role: 'ผู้สมัครประธานคณะสี'
+          });
+        }
+        (Array.isArray(app.members) ? app.members : []).forEach((m, i) => {
+          if (m && m.fullname) {
+            members.push({
+              name: `${m.fullname}${m.room ? ` (ม.4/${m.room})` : ''}`,
+              rawName: m.fullname,
+              role: m.roleName || `กรรมการคนที่ ${i + 1}`
+            });
+          }
+        });
+        list.push({
+          key: `color:${app.id}`,
+          id: app.id,
+          type: 'color',
+          label: partyDisplay,
+          partyNameOnly: app.partyName || '',
+          candidateNumber: app.candidateNumber || '',
+          leaderName: app.leader?.fullname || '',
+          advisorName: app.advisorName || '',
+          members
+        });
+      });
+
+      allPartiesLookup = list;
+      const selParty = document.getElementById('selApplicationParty');
+      if (selParty) {
+        selParty.innerHTML = `<option value="">-- เลือกพรรค / คณะสีในระบบ (${list.length} ทีม) --</option>` +
+          list.map(p => `<option value="${escapeHTML(p.key)}">${escapeHTML(p.label)}</option>`).join('');
+      }
+    }
+
+    function matchPartyFromTargetText(targetPartyStr) {
+      if (!targetPartyStr) return null;
+      const clean = String(targetPartyStr).trim().toLowerCase();
+      if (!clean) return null;
+      return allPartiesLookup.find(p => {
+        const lbl = p.label.toLowerCase();
+        const pName = (p.partyNameOnly || '').trim().toLowerCase();
+        return lbl === clean || (pName && clean.includes(pName));
+      }) || null;
+    }
+
+    function populateMemberDropdown(partyObj) {
+      const selMem = document.getElementById('selApplicationMember');
+      if (!selMem) return;
+      if (!partyObj || !partyObj.members.length) {
+        selMem.innerHTML = '<option value="">-- เลือกชื่อผู้สมัครในพรรค --</option>';
+        return;
+      }
+      selMem.innerHTML = '<option value="">-- เลือกสมาชิก (หรือทั้งพรรค) --</option>' +
+        `<option value="สมาชิกพรรคทุกคน (${escapeHTML(partyObj.partyNameOnly || partyObj.label)})">ทั้งพรรค / สมาชิกพรรคทุกคน</option>` +
+        partyObj.members.map(m => `<option value="${escapeHTML(m.name)}">${escapeHTML(m.name)} — ${escapeHTML(m.role)}</option>`).join('');
+    }
+
+    function onSelectPartyApplication(partyKey) {
+      const found = allPartiesLookup.find(p => p.key === partyKey);
+      populateMemberDropdown(found);
+      if (!found) return;
+      document.getElementById('inpPartyName').value = found.label;
+      document.getElementById('inpLeaderName').value = found.leaderName || '';
+      document.getElementById('inpAdvisorName').value = found.advisorName || '';
+      if (!document.getElementById('inpStudentName').value.trim() && found.leaderName) {
+        document.getElementById('inpStudentName').value = `${found.leaderName} (ในฐานะหัวหน้าพรรค)`;
+      }
+      renderDocument();
+    }
+
+    function onSelectPartyMember(memberVal) {
+      if (!memberVal) return;
+      document.getElementById('inpStudentName').value = memberVal;
+      renderDocument();
+    }
+
+    function updateCloudSaveButtonsVisibility() {
+      const saveBtn1 = document.getElementById('btnSaveToReport');
+      const saveBtn2 = document.getElementById('btnSaveAndPrint');
+      const hasRep = Boolean(activeReportId);
+      if (saveBtn1) {
+        saveBtn1.classList.toggle('hidden', !hasRep);
+        saveBtn1.classList.toggle('inline-flex', hasRep);
+      }
+      if (saveBtn2) {
+        saveBtn2.classList.toggle('hidden', !hasRep);
+        saveBtn2.classList.toggle('inline-flex', hasRep);
+      }
+    }
+
+    function fillFormFromReport(rep) {
+      if (!rep) return;
+      activeReportId = rep.id;
+      updateCloudSaveButtonsVisibility();
+
+      const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+      const year = cfg.academicYear || '2570';
+
+      // นับจำนวนใบเตือนก่อนหน้าของพรรคเดียวกัน เพื่อช่วยแนะนำระดับใบเตือนอัตโนมัติ
+      const samePartyWarnings = allReportsCache.filter(x =>
+        x && x.id !== rep.id && x.targetParty && x.targetParty === rep.targetParty && x.warningLevel
+      );
+
+      let chosenLevel = rep.warningLevel || urlParams.get('level') || '';
+      if (!['yellow', 'orange', 'red'].includes(chosenLevel)) {
+        if (samePartyWarnings.length >= 2) chosenLevel = 'red';
+        else if (samePartyWarnings.length === 1) chosenLevel = 'orange';
+        else chosenLevel = 'yellow';
+      }
+      currentLevel = chosenLevel;
+      const meta = LEVEL_META[currentLevel];
+      updateLevelButtonsUI();
+
+      // สร้างเลขที่หนังสืออัตโนมัติถ้ายังไม่มี
+      const seqMatch = String(rep.id || '').match(/REP-\d+-(\d+)/i);
+      const seqNum = seqMatch ? seqMatch[1] : String(allReportsCache.filter(x => x && x.warningLevel).length + 1).padStart(3, '0');
+
+      document.getElementById('inpDocNo').value = rep.warningDocNo || `กต.วธ. ${seqNum}/${year}`;
+      document.getElementById('inpIssuedDate').value = rep.warningIssuedDate || formatThaiFullDate(new Date());
+      document.getElementById('inpOffenseCount').value = rep.warningOffenseCount || `ครั้งที่ ${samePartyWarnings.length + 1}`;
+      document.getElementById('inpRefCode').value = rep.id || '';
+      document.getElementById('inpPartyName').value = rep.targetParty || '';
+      document.getElementById('inpStudentName').value = rep.targetPerson || 'หัวหน้าพรรคและสมาชิกพรรคที่เกี่ยวข้อง';
+      document.getElementById('inpCategory').value = rep.warningCustomTitle || rep.category || '';
+      document.getElementById('inpWhenWhere').value = [rep.incidentDate, rep.incidentLocation].filter(Boolean).join(' • ') || '-';
+      document.getElementById('inpDetail').value = rep.warningCustomDetail || rep.description || '';
+      document.getElementById('inpActionOrder').value = rep.warningActionText || meta.defaultOrder;
+      document.getElementById('inpDeadline').value = rep.warningDeadline || meta.defaultDeadline;
+      document.getElementById('inpPointDeduct').value = rep.warningPointDeduct || (currentLevel === 'orange' ? '5 คะแนน' : '');
+
+      if (rep.warningSignerName) document.getElementById('inpSignerName').value = rep.warningSignerName;
+      if (rep.warningSignerRole) document.getElementById('inpSignerRole').value = rep.warningSignerRole;
+
+      // จับคู่พรรคเพื่อดึงชื่อหัวหน้าพรรคและครูที่ปรึกษาอัตโนมัติ
+      const matchedParty = matchPartyFromTargetText(rep.targetParty);
+      const selParty = document.getElementById('selApplicationParty');
+      if (matchedParty) {
+        if (selParty) selParty.value = matchedParty.key;
+        populateMemberDropdown(matchedParty);
+        document.getElementById('inpLeaderName').value = matchedParty.leaderName || '';
+        document.getElementById('inpAdvisorName').value = matchedParty.advisorName || '';
+      } else {
+        if (selParty) selParty.value = '';
+        populateMemberDropdown(null);
+      }
+
+      renderDocument();
+    }
+
+    function onSelectReportSource(repId) {
+      if (!repId) {
+        activeReportId = '';
+        document.getElementById('inpRefCode').value = '-';
+        updateCloudSaveButtonsVisibility();
+        renderDocument();
+        return;
+      }
+      const found = allReportsCache.find(r => r && r.id === repId);
+      if (found) {
+        fillFormFromReport(found);
+      }
+    }
+
+    function getFormValues() {
+      const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+      return {
+        cfg,
+        level: currentLevel,
+        meta: LEVEL_META[currentLevel] || LEVEL_META.yellow,
+        docNo: document.getElementById('inpDocNo')?.value.trim() || '',
+        issuedDate: document.getElementById('inpIssuedDate')?.value.trim() || '',
+        offenseCount: document.getElementById('inpOffenseCount')?.value.trim() || '',
+        refCode: document.getElementById('inpRefCode')?.value.trim() || '',
+        partyName: document.getElementById('inpPartyName')?.value.trim() || '',
+        studentName: document.getElementById('inpStudentName')?.value.trim() || '',
+        leaderName: document.getElementById('inpLeaderName')?.value.trim() || '',
+        advisorName: document.getElementById('inpAdvisorName')?.value.trim() || '',
+        category: document.getElementById('inpCategory')?.value.trim() || '',
+        whenWhere: document.getElementById('inpWhenWhere')?.value.trim() || '',
+        detail: document.getElementById('inpDetail')?.value.trim() || '',
+        actionOrder: document.getElementById('inpActionOrder')?.value.trim() || '',
+        deadline: document.getElementById('inpDeadline')?.value.trim() || '',
+        pointDeduct: document.getElementById('inpPointDeduct')?.value.trim() || '',
+        reviewerName: document.getElementById('inpReviewerName')?.value.trim() || '',
+        reviewerRole: document.getElementById('inpReviewerRole')?.value.trim() || 'หัวหน้างานสภานักเรียน / กรรมการจัดการเลือกตั้ง',
+        signerName: document.getElementById('inpSignerName')?.value.trim() || '',
+        signerRole: document.getElementById('inpSignerRole')?.value.trim() || 'รองผู้อำนวยการกลุ่มบริหารกิจการนักเรียน'
+      };
+    }
+
+    function renderDocument() {
+      const container = document.getElementById('warningDocContent');
+      if (!container) return;
+
+      const v = getFormValues();
+      const cfg = v.cfg;
+      const schoolName = cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต';
+      const deptName = cfg.departmentName || 'กลุ่มบริหารกิจการนักเรียน';
+      const year = cfg.academicYear || '2570';
+      const blank = isBlankMode;
+
+      let logo1 = cfg.schoolLogo || (typeof DEFAULT_SCHOOL_LOGO !== 'undefined' ? DEFAULT_SCHOOL_LOGO : 'assets/images/school-logo-transparent.png');
+      if (!logo1 || typeof logo1 !== 'string' || logo1.includes('iVBORw0KGgoAAAANSUhEUgAAACgAAAAyCAYAAAAus5mQ')) {
+        logo1 = 'assets/images/school-logo-transparent.png';
+      }
+      const logo2 = cfg.schoolLogo2 !== undefined ? cfg.schoolLogo2 : (typeof DEFAULT_LOGO_2 !== 'undefined' ? DEFAULT_LOGO_2 : '');
+      const logo3 = cfg.schoolLogo3 !== undefined ? cfg.schoolLogo3 : (typeof DEFAULT_LOGO_3 !== 'undefined' ? DEFAULT_LOGO_3 : '');
+      const logosHtml = [logo1, logo2, logo3].filter(Boolean).map(src => `
+        <div class="flex items-center justify-center overflow-hidden" style="width: 3.3rem; height: 3.3rem;">
+          <img src="${escapeHTML(src)}" class="w-full h-full object-contain" alt="ตราสัญลักษณ์" onerror="this.onerror=null; this.src='assets/images/school-logo-transparent.png';">
+        </div>
+      `).join('');
+
+      const meta = v.meta;
+      const dot = (len = 40) => '.'.repeat(len);
+
+      const docNoTxt = blank ? dot(22) : (v.docNo || `กต.วธ. ........../${year}`);
+      const dateTxt = blank ? 'วันที่ ........ เดือน ........................ พ.ศ. ............' : (v.issuedDate || formatThaiFullDate());
+      const partyTxt = blank ? dot(65) : (v.partyName || dot(55));
+      const studentTxt = blank ? dot(65) : (v.studentName || dot(55));
+      const advisorTxt = blank ? dot(50) : (v.advisorName || dot(42));
+      const offenseCntTxt = blank ? 'ครั้งที่ ......' : (v.offenseCount || meta.offenseDefault);
+      const refCodeTxt = blank ? 'REP-' + year + '-.........' : (v.refCode || '-');
+      const catTxt = blank ? dot(72) : (v.category || dot(60));
+      const whenWhereTxt = blank ? dot(72) : (v.whenWhere || '-');
+      const detailHtml = blank
+        ? `<div class="space-y-2 py-1 text-slate-500">
+            <div class="border-b border-dotted border-black h-4"></div>
+            <div class="border-b border-dotted border-black h-4"></div>
+          </div>`
+        : `<div class="whitespace-pre-wrap text-black leading-snug">${escapeHTML(v.detail || '-')}</div>`;
+
+      const actionHtml = blank
+        ? `<div class="space-y-2 py-1">
+            <div class="border-b border-dotted border-black h-4"></div>
+            <div class="border-b border-dotted border-black h-4"></div>
+          </div>`
+        : `<div class="whitespace-pre-wrap font-semibold text-black leading-snug">${escapeHTML(v.actionOrder || meta.defaultOrder)}</div>`;
+
+      const deadlineTxt = blank ? dot(48) : (v.deadline || meta.defaultDeadline);
+      const pointTxt = blank ? '........ คะแนน' : (v.pointDeduct || '');
+
+      const chk = (lvl) => {
+        if (blank) return '[ &nbsp;&nbsp; ]';
+        return v.level === lvl ? '[ <strong>✓</strong> ]' : '[ &nbsp;&nbsp; ]';
+      };
+
+      const studentSignName = (!blank && v.studentName && !v.studentName.includes('สมาชิกพรรค'))
+        ? v.studentName.replace(/\s*\(ม\.[^)]+\)\s*/g, '').trim()
+        : dot(32);
+      const leaderSignName = (!blank && v.leaderName) ? v.leaderName : dot(32);
+      const advisorSignName = (!blank && v.advisorName) ? v.advisorName : dot(32);
+      const reviewerSignName = (!blank && v.reviewerName) ? v.reviewerName : dot(34);
+      const signerSignName = (!blank && v.signerName) ? v.signerName : dot(34);
+
+      container.innerHTML = `
+        <!-- ส่วนหัวหนังสือราชการโรงเรียน -->
+        <div class="relative border-b-2 border-black pb-2.5 mb-2.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="flex items-center space-x-1.5 shrink-0">
+                ${logosHtml}
+              </div>
+              <div>
+                <h1 class="text-[16px] font-bold leading-tight text-black">${escapeHTML(schoolName)}</h1>
+                <p class="text-[11.5px] font-semibold text-slate-800">คณะกรรมการจัดการเลือกตั้งสภานักเรียนและประธานคณะสี ประจำปีการศึกษา ${escapeHTML(year)}</p>
+                <p class="text-[11px] text-slate-700">${escapeHTML(deptName)} • สำนักงานเขตพื้นที่การศึกษามัธยมศึกษากรุงเทพมหานคร เขต 2</p>
+              </div>
+            </div>
+
+            <!-- กรอบตราประทับระดับใบเตือนมุมขวาบน -->
+            <div class="border-2 text-center px-2.5 py-1.5 rounded min-w-[162px] shrink-0"
+              style="background-color: ${blank ? '#f8fafc' : meta.boxBg}; border-color: ${blank ? '#0f172a' : meta.boxBorder}; color: ${blank ? '#0f172a' : meta.boxText};">
+              <div class="text-[10px] font-bold uppercase tracking-wide">เอกสารแจ้งเตือนทางการ</div>
+              <div class="text-[13.5px] font-extrabold leading-tight mt-0.5">
+                ${blank ? 'ใบเหลือง / ใบส้ม / ใบแดง' : escapeHTML(meta.badgeTitle)}
+              </div>
+              <div class="text-[10.5px] font-bold mt-0.5">การกระทำผิด: ${escapeHTML(offenseCntTxt)}</div>
+            </div>
+          </div>
+
+          <div class="text-center mt-2 pt-1.5 border-t border-dotted border-slate-400">
+            <h2 class="text-[15px] font-extrabold tracking-tight text-black">
+              หนังสือแจ้งการตักเตือนและพิจารณาโทษการกระทำผิดระเบียบการเลือกตั้ง
+            </h2>
+          </div>
+        </div>
+
+        <!-- เลขที่หนังสือ / วันที่ / เรื่อง / เรียน -->
+        <div class="space-y-1 text-[12px] mb-2.5">
+          <div class="flex justify-between items-baseline gap-2">
+            <div><strong>ที่</strong> <span class="dotted-line min-w-[130px] font-semibold">${escapeHTML(docNoTxt)}</span> <span class="text-[11px] text-slate-700 ml-1">(รหัสเรื่องอ้างอิง: <span class="font-mono font-semibold">${escapeHTML(refCodeTxt)}</span>)</span></div>
+            <div><strong>วันที่</strong> <span class="dotted-line min-w-[180px] text-center font-semibold">${escapeHTML(dateTxt)}</span></div>
+          </div>
+          <div>
+            <strong>เรื่อง</strong> &nbsp;แจ้งการตักเตือนและคำสั่งดำเนินการกรณีฝ่าฝืนระเบียบการเลือกตั้ง
+            <span class="font-bold">(${blank ? 'ระบุระดับ: [ ] ใบเหลือง  [ ] ใบส้ม  [ ] ใบแดง' : escapeHTML(meta.subjectTag)})</span>
+          </div>
+          <div>
+            <strong>เรียน</strong> &nbsp;หัวหน้าพรรค / ประธานคณะสี และผู้สมัครที่เกี่ยวข้อง <span class="dotted-line font-bold">${escapeHTML(partyTxt)}</span> (ผ่านครูที่ปรึกษาพรรค)
+          </div>
+        </div>
+
+        <!-- ย่อหน้าความนำ -->
+        <p class="text-[12px] text-justify mb-2" style="text-indent: 2.2rem;">
+          ตามที่คณะกรรมการจัดการเลือกตั้งสภานักเรียนและประธานคณะสี ${escapeHTML(schoolName)} ได้กำหนดหลักเกณฑ์การหาเสียง ขั้นตอนการตักเตือน และการพิจารณาโทษ ประจำปีการศึกษา ${escapeHTML(year)} เพื่อให้การเลือกตั้งเป็นไปด้วยความเรียบร้อย สุจริต โปร่งใส และเป็นธรรมกับทุกพรรคนั้น บัดนี้ คณะกรรมการจัดการเลือกตั้งได้ตรวจสอบข้อเท็จจริงและพยานหลักฐานแล้ว พบการกระทำที่ฝ่าฝืนระเบียบ ดังนี้
+        </p>
+
+        <!-- ส่วนที่ 1: ตารางข้อเท็จจริงที่ตรวจพบ -->
+        <div class="mb-2.5">
+          <div class="font-bold text-[12px] mb-1 text-black">๑. ข้อเท็จจริงและรายละเอียดการกระทำผิดที่ตรวจพบ</div>
+          <table class="w-full warn-table text-[11.8px] border-collapse">
+            <tbody>
+              <tr>
+                <td class="w-[27%] font-bold bg-slate-100">สังกัดพรรค / คณะสี</td>
+                <td class="w-[33%] font-bold">${escapeHTML(partyTxt)}</td>
+                <td class="w-[18%] font-bold bg-slate-100">ครูที่ปรึกษาพรรค</td>
+                <td class="w-[22%]">${escapeHTML(advisorTxt)}</td>
+              </tr>
+              <tr>
+                <td class="font-bold bg-slate-100">ผู้สมัคร / บุคคลที่เกี่ยวข้อง</td>
+                <td colspan="3" class="font-semibold">${escapeHTML(studentTxt)}</td>
+              </tr>
+              <tr>
+                <td class="font-bold bg-slate-100">ประเด็น / ฐานความผิด</td>
+                <td colspan="3" class="font-bold">${escapeHTML(catTxt)}</td>
+              </tr>
+              <tr>
+                <td class="font-bold bg-slate-100">วัน-เวลา และสถานที่/ช่องทาง</td>
+                <td colspan="3">${escapeHTML(whenWhereTxt)}</td>
+              </tr>
+              <tr>
+                <td class="font-bold bg-slate-100">รายละเอียดพฤติการณ์</td>
+                <td colspan="3">${detailHtml}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ส่วนที่ 2: หลักเกณฑ์การพิจารณาโทษและมติคำสั่ง -->
+        <div class="mb-2.5">
+          <div class="font-bold text-[12px] mb-1 text-black">๒. มติคณะกรรมการจัดการเลือกตั้ง ตามประกาศหลักเกณฑ์การตักเตือนและบทลงโทษ</div>
+          <div class="text-[11.3px] space-y-1">
+            <div class="warn-tier-row ${!blank && v.level === 'yellow' ? 'font-bold border-2 border-yellow-600 bg-yellow-50' : 'bg-white'}">
+              <span>${chk('yellow')}</span>
+              <span class="ml-1"><strong>ระดับใบเหลือง (ทำผิดครั้งแรก):</strong> ตักเตือนเป็นลายลักษณ์อักษร และให้ดำเนินการแก้ไขให้ถูกต้องภายในเวลาที่กำหนด</span>
+            </div>
+            <div class="warn-tier-row ${!blank && v.level === 'orange' ? 'font-bold border-2 border-orange-600 bg-orange-50' : 'bg-white'}">
+              <span>${chk('orange')}</span>
+              <span class="ml-1"><strong>ระดับใบส้ม (ทำผิดซ้ำ หรือไม่แก้ไข):</strong> หักคะแนนความประพฤติ ${pointTxt ? `(${escapeHTML(pointTxt)})` : ''} และ/หรือ ระงับสิทธิ์บางประการ เช่น งดหาเสียงบนเวที 1 วัน</span>
+            </div>
+            <div class="warn-tier-row ${!blank && v.level === 'red' ? 'font-bold border-2 border-red-700 bg-red-50' : 'bg-white'}">
+              <span>${chk('red')}</span>
+              <span class="ml-1"><strong>ระดับใบแดง (ทำผิดร้ายแรง หรือครบ 3 ครั้ง):</strong> ตัดสิทธิ์การลงสมัครรับเลือกตั้ง ประจำปีการศึกษา ${escapeHTML(year)}</span>
+            </div>
+          </div>
+
+          <!-- กล่องคำสั่งและกำหนดเวลาแก้ไข -->
+          <div class="border border-black rounded p-2 mt-1.5 bg-slate-50/70 text-[11.8px] space-y-1">
+            <div><span class="font-bold underline">คำสั่งและมาตรการที่ให้ปฏิบัติ:</span></div>
+            ${actionHtml}
+            <div class="pt-0.5 flex flex-wrap justify-between gap-2 text-[11.5px]">
+              <div><strong>กำหนดเวลาดำเนินการ / ผลบังคับใช้:</strong> <span class="dotted-line font-bold">${escapeHTML(deadlineTxt)}</span></div>
+              ${(!blank && v.pointDeduct) ? `<div><strong>หักคะแนนความประพฤติ:</strong> <span class="dotted-line font-bold">${escapeHTML(v.pointDeduct)}</span></div>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <p class="text-[11.5px] text-justify mb-2.5" style="text-indent: 2.2rem;">
+          จึงเรียนมาเพื่อทราบและปฏิบัติตามคำสั่งอย่างเคร่งครัด ขอให้ทุกพรรคช่วยกันกำกับดูแลความเรียบร้อยภายในพรรคของตนเอง หากมีข้อสงสัยสามารถติดต่อสอบถามคุณครูคณะกรรมการจัดการเลือกตั้ง (${escapeHTML(deptName)}) ได้โดยตรง
+        </p>
+
+        <!-- ส่วนที่ 3: ลงนามผู้ออกหนังสือ -->
+        <div class="grid grid-cols-2 gap-4 text-center text-[11.5px] mb-2.5 pt-1" style="break-inside: avoid; page-break-inside: avoid;">
+          <div class="space-y-1">
+            <div>ลงชื่อ........................................................ผู้แจ้งเตือน</div>
+            <div>( ${escapeHTML(reviewerSignName)} )</div>
+            <div class="text-[10.8px] text-slate-800">${escapeHTML(v.reviewerRole)}</div>
+          </div>
+          <div class="space-y-1">
+            <div>ลงชื่อ........................................................ผู้เห็นชอบ</div>
+            <div>( ${escapeHTML(signerSignName)} )</div>
+            <div class="text-[10.8px] text-slate-800">${escapeHTML(v.signerRole)}</div>
+          </div>
+        </div>
+
+        <!-- ส่วนที่ 4: บันทึกลงนามรับทราบของนักเรียนและครูที่ปรึกษาพรรค -->
+        <div class="border-2 border-black rounded p-2.5 bg-white text-[11px]" style="break-inside: avoid; page-break-inside: avoid;">
+          <div class="font-bold text-center border-b border-dotted border-black pb-1 mb-1.5 text-[11.5px]">
+            ส่วนบันทึกรับทราบหนังสือแจ้งเตือน (สำหรับผู้สมัคร หัวหน้าพรรค และครูที่ปรึกษาพรรค)
+          </div>
+          <p class="text-[10.8px] mb-2 text-center">
+            ข้าพเจ้าได้รับทราบหนังสือแจ้งการตักเตือน มติคณะกรรมการจัดการเลือกตั้ง และหลักเกณฑ์บทลงโทษข้างต้นครบถ้วนแล้ว ยินดีปฏิบัติตามกติกาอย่างเคร่งครัด
+          </p>
+          <div class="grid grid-cols-3 gap-2 text-center text-[10.5px] pt-1">
+            <div class="border border-slate-400 p-1.5 rounded-xs space-y-1">
+              <div>ลงชื่อ...........................................</div>
+              <div class="truncate px-0.5">( ${escapeHTML(studentSignName)} )</div>
+              <div class="font-semibold">นักเรียนผู้รับแจ้งเตือน</div>
+              <div class="text-[9.8px]">วันที่......../......../........</div>
+            </div>
+            <div class="border border-slate-400 p-1.5 rounded-xs space-y-1">
+              <div>ลงชื่อ...........................................</div>
+              <div class="truncate px-0.5">( ${escapeHTML(leaderSignName)} )</div>
+              <div class="font-semibold">หัวหน้าพรรค / ประธานคณะสี</div>
+              <div class="text-[9.8px]">วันที่......../......../........</div>
+            </div>
+            <div class="border border-slate-400 p-1.5 rounded-xs space-y-1">
+              <div>ลงชื่อ...........................................</div>
+              <div class="truncate px-0.5">( ${escapeHTML(advisorSignName)} )</div>
+              <div class="font-semibold">ครูที่ปรึกษาพรรค (รับทราบ)</div>
+              <div class="text-[9.8px]">วันที่......../......../........</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function saveWarningToCloud(andPrint = false) {
+      if (!activeReportId) {
+        if (andPrint) window.print();
+        return;
+      }
+      const v = getFormValues();
+      const autoNote = `[ออก${v.meta.shortTitle} เลขที่ ${v.docNo || '-'}] ${v.actionOrder}${v.deadline ? ' (กำหนดเวลา: ' + v.deadline + ')' : ''}`;
+
+      try {
+        const res = await fetch('/api/storage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'updateReportStatus',
+            id: activeReportId,
+            status: 'resolved',
+            adminNotes: autoNote,
+            warningLevel: v.level,
+            warningDocNo: v.docNo,
+            warningOffenseCount: v.offenseCount,
+            warningDeadline: v.deadline,
+            warningActionText: v.actionOrder,
+            warningPointDeduct: v.pointDeduct,
+            warningSignerName: v.signerName,
+            warningSignerRole: v.signerRole,
+            warningCustomTitle: v.category,
+            warningCustomDetail: v.detail,
+            warningIssuedDate: v.issuedDate
+          })
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok) {
+          showWarnToast('บันทึกไม่สำเร็จ: ' + (j.error || 'กรุณาลองใหม่'));
+          return;
+        }
+        const idx = allReportsCache.findIndex(r => r && r.id === activeReportId);
+        if (idx !== -1 && j.report) allReportsCache[idx] = j.report;
+
+        const statusMsg = document.getElementById('saveCloudStatusMsg');
+        if (statusMsg) {
+          statusMsg.innerHTML = `<span class="text-emerald-700 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>บันทึกข้อมูล ${escapeHTML(v.meta.shortTitle)} ลงเรื่องร้องเรียนรหัส ${escapeHTML(activeReportId)} เรียบร้อยแล้ว</span>`;
+        }
+        showWarnToast(`✅ บันทึก ${v.meta.shortTitle} ลงระบบเรียบร้อยแล้ว`);
+        if (andPrint) {
+          setTimeout(() => window.print(), 250);
+        }
+      } catch (err) {
+        showWarnToast('เกิดข้อผิดพลาดในการบันทึก: ' + err.message);
+      }
+    }
+
+    function handlePrintDocument() {
+      window.print();
+    }
+
+    function buildLineWarningMessage() {
+      const v = getFormValues();
+      const schoolName = v.cfg.schoolName || 'โรงเรียนวชิรธรรมสาธิต';
+      const year = v.cfg.academicYear || '2570';
+      return [
+        `${v.meta.emoji} [หนังสือแจ้งเตือนการกระทำผิดระเบียบการเลือกตั้ง — ${v.meta.shortTitle}]`,
+        `🏫 ${schoolName} (ปีการศึกษา ${year})`,
+        v.docNo ? `📄 เลขที่หนังสือ: ${v.docNo}` : null,
+        v.issuedDate ? `📅 วันที่ออกหนังสือ: ${v.issuedDate}` : null,
+        (v.refCode && v.refCode !== '-') ? `📌 อ้างอิงรหัสเรื่อง: ${v.refCode}` : null,
+        ``,
+        `👥 พรรค / คณะสี: ${v.partyName || '-'}`,
+        `👤 ผู้เกี่ยวข้อง: ${v.studentName || '-'}`,
+        v.advisorName ? `👨‍🏫 ครูที่ปรึกษาพรรค: ${v.advisorName}` : null,
+        `⚠️ ประเด็นความผิด (${v.offenseCount || v.meta.offenseDefault}): ${v.category || '-'}`,
+        v.whenWhere && v.whenWhere !== '-' ? `📍 วัน-เวลา / ช่องทาง: ${v.whenWhere}` : null,
+        v.detail ? `📝 ข้อเท็จจริง: ${v.detail}` : null,
+        ``,
+        `⚖️ มติ กกต. / คำสั่งดำเนินการ:`,
+        `${v.meta.emoji} ${v.actionOrder || v.meta.defaultOrder}`,
+        v.deadline ? `⏰ กำหนดเวลาแก้ไข/ผลบังคับใช้: ${v.deadline}` : null,
+        v.pointDeduct ? `📉 หักคะแนนความประพฤติ: ${v.pointDeduct}` : null,
+        ``,
+        `ขอให้ผู้สมัครและหัวหน้าพรรคติดต่อรับทราบหนังสือแจ้งเตือนและปฏิบัติตามกติกาอย่างเคร่งครัด ขอบคุณค่ะ`
+      ].filter(x => x !== null).join('\n');
+    }
+
+    function openLinePreviewModal() {
+      const modal = document.getElementById('lineShareModal');
+      const txt = document.getElementById('lineWarningText');
+      if (!modal || !txt) return;
+      txt.value = buildLineWarningMessage();
+      modal.classList.remove('hidden');
+    }
+
+    function closeLinePreviewModal() {
+      document.getElementById('lineShareModal')?.classList.add('hidden');
+    }
+
+    async function copyLineWarningText() {
+      const txt = document.getElementById('lineWarningText')?.value || '';
+      if (!txt.trim()) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        const btn = document.getElementById('btnCopyLineWarning');
+        if (btn) {
+          btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> <span class="text-emerald-700">คัดลอกแล้ว!</span>';
+          setTimeout(() => {
+            btn.innerHTML = '<i class="fa-regular fa-copy"></i> <span>คัดลอกข้อความ</span>';
+          }, 2000);
+        }
+        showWarnToast('✅ คัดลอกข้อความแจ้งใบเตือนเรียบร้อยแล้ว');
+      } catch (_) {
+        showWarnToast('กรุณากด Ctrl+C ในช่องข้อความเพื่อคัดลอก');
+      }
+    }
+
+    function shareLineWarningNow() {
+      const txt = document.getElementById('lineWarningText')?.value || '';
+      if (!txt.trim()) return;
+      window.open(`https://line.me/R/share?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+    }
+
+    async function initWarningPage() {
+      const fromPublic = urlParams.get('from') === 'documents';
+      if (fromPublic) {
+        const backBtn = document.getElementById('backNavBtn');
+        const backLbl = document.getElementById('backNavLabel');
+        if (backBtn) backBtn.href = 'documents.html';
+        if (backLbl) backLbl.textContent = 'กลับหน้าศูนย์รวมเอกสาร';
+      }
+
+      // ค่าเริ่มต้นก่อนโหลด Cloud
+      const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+      const year = cfg.academicYear || '2570';
+      document.getElementById('inpDocNo').value = `กต.วธ. 001/${year}`;
+      document.getElementById('inpIssuedDate').value = formatThaiFullDate(new Date());
+      document.getElementById('inpOffenseCount').value = LEVEL_META[currentLevel].offenseDefault;
+      document.getElementById('inpActionOrder').value = LEVEL_META[currentLevel].defaultOrder;
+      document.getElementById('inpDeadline').value = LEVEL_META[currentLevel].defaultDeadline;
+      updateLevelButtonsUI();
+
+      if (isBlankMode) {
+        const btn = document.getElementById('btnBlankToggle');
+        const editor = document.getElementById('warningEditorPanel');
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-file-pen mr-1.5"></i> กลับโหมดกรอกข้อมูล';
+        if (editor) editor.classList.add('hidden');
+      }
+
+      renderDocument();
+
+      try {
+        if (typeof WDSDB !== 'undefined' && typeof WDSDB.syncFromCloud === 'function') {
+          await WDSDB.syncFromCloud();
+        }
+      } catch (e) {
+        console.warn('syncFromCloud warning page:', e);
+      }
+
+      buildPartiesLookup();
+
+      // โหลดรายการเรื่องร้องเรียนจาก /api/storage?type=reports
+      try {
+        const res = await fetch('/api/storage?type=reports&_cb=' + Date.now(), { cache: 'no-store' });
+        const j = await res.json().catch(() => null);
+        if (res.ok && j && Array.isArray(j.data)) {
+          allReportsCache = j.data.filter(Boolean);
+          const selRep = document.getElementById('selReportSource');
+          if (selRep) {
+            selRep.innerHTML = '<option value="">-- ออกหนังสือใบเตือนโดยไม่ผูกเรื่องร้องเรียน (กรอกเอง / เลือกพรรคด้านขวา) --</option>' +
+              allReportsCache.map(r => {
+                const wTag = r.warningLevel === 'yellow' ? ' [🟨 ใบเหลือง]'
+                  : r.warningLevel === 'orange' ? ' [🟧 ใบส้ม]'
+                  : r.warningLevel === 'red' ? ' [🟥 ใบแดง]' : '';
+                return `<option value="${escapeHTML(r.id)}">[${escapeHTML(r.id)}]${wTag} ${escapeHTML(r.targetParty || '-')} — ${escapeHTML(r.category || '-')}</option>`;
+              }).join('');
+
+            if (activeReportId) {
+              const targetRep = allReportsCache.find(r => r.id.toUpperCase() === activeReportId.toUpperCase());
+              if (targetRep) {
+                selRep.value = targetRep.id;
+                fillFormFromReport(targetRep);
+                return;
+              }
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Load reports for print-warning error:', e);
+      }
+
+      updateCloudSaveButtonsVisibility();
+      renderDocument();
+    }
+
+    window.addEventListener('DOMContentLoaded', initWarningPage);
+  </script>
+</body>
+</html>

@@ -2721,6 +2721,14 @@
             </div>
 
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto">
+              <a href="print-warning.html" target="_blank"
+                class="col-span-2 sm:col-span-1 gov-btn bg-amber-400 hover:bg-amber-500 text-slate-950 border border-amber-500 font-extrabold text-xs shadow-xs justify-center text-center">
+                <i class="fa-solid fa-file-signature mr-1.5"></i> ออกหนังสือใบเตือน A4
+              </a>
+              <button type="button" onclick="openWarningRulesAnnouncementModal()"
+                class="col-span-2 sm:col-span-1 gov-btn bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 font-bold text-xs cursor-pointer shadow-2xs justify-center text-center">
+                <i class="fa-solid fa-bullhorn mr-1.5 text-amber-700"></i> ประกาศหลักเกณฑ์ใบเตือน
+              </button>
               <button type="button" onclick="switchTab('report_stats')"
                 class="col-span-2 sm:col-span-1 gov-btn bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs cursor-pointer shadow-xs justify-center text-center">
                 <i class="fa-solid fa-chart-pie mr-1.5"></i> ไปหน้าสรุปรวมยอดสถิติ
@@ -2744,6 +2752,21 @@
             </div>
           </div>
 
+          <!-- แถบอ้างอิงหลักเกณฑ์การตักเตือนและบทลงโทษ 3 ระดับ (ใบเหลือง / ใบส้ม / ใบแดง) -->
+          <div class="px-3.5 py-2.5 bg-gradient-to-r from-amber-50/90 via-orange-50/60 to-rose-50/70 border-b border-amber-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-[11.5px]">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-800">
+              <span class="font-extrabold text-[#16325c]"><i class="fa-solid fa-scale-balanced mr-1 text-amber-700"></i>เกณฑ์ใบเตือน กกต.:</span>
+              <span><strong>🟨 ใบเหลือง</strong> = ทำผิดครั้งแรก (ตักเตือน + ให้แก้ไขตามกำหนด)</span>
+              <span><strong>🟧 ใบส้ม</strong> = ทำผิดซ้ำ/ไม่แก้ไข (หักคะแนน / งดหาเสียงบนเวที 1 วัน)</span>
+              <span><strong>🟥 ใบแดง</strong> = ร้ายแรง/ครบ 3 ครั้ง (ตัดสิทธิ์ลงเลือกตั้ง)</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="print-warning.html?blank=1" target="_blank" class="text-[11px] font-bold text-[#16325c] hover:underline inline-flex items-center gap-1">
+                <i class="fa-solid fa-print"></i> พิมพ์ฟอร์มใบเตือนเปล่า (A4)
+              </a>
+            </div>
+          </div>
+
           <!-- แถบกรองและค้นหารายการแจ้งเหตุ / ร้องเรียนรายเรื่อง -->
           <div id="adminReportsDetailSection" class="p-3 bg-white border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
             <select id="adminReportStatusFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs w-full">
@@ -2752,6 +2775,10 @@
               <option value="investigating">กำลังตรวจสอบข้อเท็จจริง</option>
               <option value="resolved">ดำเนินการเรียบร้อยแล้ว</option>
               <option value="dismissed">ยุติเรื่อง / ไม่พบมูลความผิด</option>
+              <option value="warn_any">ออกหนังสือใบเตือนแล้ว (ทุกระดับ)</option>
+              <option value="warn_yellow">🟨 ออกใบเหลืองแล้ว</option>
+              <option value="warn_orange">🟧 ออกใบส้มแล้ว</option>
+              <option value="warn_red">🟥 ออกใบแดงแล้ว</option>
             </select>
             <select id="adminReportPartyFilter" onchange="renderAdminReportsTable()" class="gov-select text-xs w-full">
               <option value="all">ทุกพรรค / ทุกคณะสี</option>
@@ -2780,9 +2807,9 @@
                   <th>ผู้ถูกร้องเรียน</th>
                   <th>วัน-เวลา / สถานที่</th>
                   <th>ผู้แจ้ง</th>
-                  <th class="w-28 text-center">สถานะ</th>
+                  <th class="w-28 text-center">สถานะ / ใบเตือน</th>
                   <th class="w-32 text-center">วันที่แจ้ง</th>
-                  <th class="w-28 text-center">จัดการ</th>
+                  <th class="w-40 text-center">จัดการ</th>
                 </tr>
               </thead>
               <tbody id="adminReportsTableBody">
@@ -11385,19 +11412,51 @@
       const resetBtn = document.getElementById('btnResetAdminReportFilters');
       if (resetBtn) resetBtn.classList.toggle('hidden', !hasActiveFilter);
 
+      const partyWarningCountMap = {};
+      adminReportsList.forEach((item) => {
+        if (item && item.targetParty && item.warningLevel) {
+          const pKey = String(item.targetParty).trim();
+          partyWarningCountMap[pKey] = (partyWarningCountMap[pKey] || 0) + 1;
+        }
+      });
+
+      const getWarningBadgeHtml = (lvl, docNo = '') => {
+        if (lvl === 'yellow') {
+          return `<div class="mt-1"><span class="inline-flex items-center gap-1 bg-yellow-100 text-yellow-950 border border-yellow-400 px-2 py-0.5 rounded-full text-[10.5px] font-extrabold" title="${escapeHTML(docNo || 'ใบเหลือง')}">🟨 ใบเหลือง</span></div>`;
+        }
+        if (lvl === 'orange') {
+          return `<div class="mt-1"><span class="inline-flex items-center gap-1 bg-orange-100 text-orange-950 border border-orange-400 px-2 py-0.5 rounded-full text-[10.5px] font-extrabold" title="${escapeHTML(docNo || 'ใบส้ม')}">🟧 ใบส้ม</span></div>`;
+        }
+        if (lvl === 'red') {
+          return `<div class="mt-1"><span class="inline-flex items-center gap-1 bg-red-100 text-red-950 border border-red-500 px-2 py-0.5 rounded-full text-[10.5px] font-extrabold" title="${escapeHTML(docNo || 'ใบแดง')}">🟥 ใบแดง</span></div>`;
+        }
+        return '';
+      };
+
       const list = adminReportsList.filter((r) => {
         if (!r) return false;
         const rStatus = normalizeReportStatusKey(r.status);
+        const rWarn = String(r.warningLevel || '').trim();
         const rParty = String(r.targetParty || 'ไม่ระบุพรรค / คณะสี').trim() || 'ไม่ระบุพรรค / คณะสี';
         const rCat = String(r.category || 'อื่นๆ').trim() || 'อื่นๆ';
-        if (statusFilter !== 'all' && rStatus !== statusFilter) return false;
+        if (statusFilter === 'warn_any') {
+          if (!rWarn) return false;
+        } else if (statusFilter === 'warn_yellow') {
+          if (rWarn !== 'yellow') return false;
+        } else if (statusFilter === 'warn_orange') {
+          if (rWarn !== 'orange') return false;
+        } else if (statusFilter === 'warn_red') {
+          if (rWarn !== 'red') return false;
+        } else if (statusFilter !== 'all' && rStatus !== statusFilter) {
+          return false;
+        }
         if (partyFilter !== 'all' && rParty !== partyFilter) return false;
         if (categoryFilter !== 'all' && rCat !== categoryFilter) return false;
         if (searchQ) {
           const hay = [
             r.id, r.category, r.targetParty, r.targetPerson,
             r.incidentDate, r.incidentLocation, r.description,
-            r.reporterName, r.reporterClass, r.adminNotes
+            r.reporterName, r.reporterClass, r.adminNotes, r.warningDocNo
           ].filter(Boolean).join(' ').toLowerCase();
           if (!hay.includes(searchQ)) return false;
         }
@@ -11427,7 +11486,9 @@
         dismissed: '<span class="bg-slate-200 text-slate-700 border border-slate-300 px-2 py-0.5 rounded-full text-[11px] font-bold">ยุติเรื่อง</span>'
       };
 
-      tbody.innerHTML = list.map((r, idx) => `
+      tbody.innerHTML = list.map((r, idx) => {
+        const pWarnCnt = r.targetParty ? (partyWarningCountMap[String(r.targetParty).trim()] || 0) : 0;
+        return `
         <tr>
           <td class="text-center font-bold">${idx + 1}</td>
           <td class="text-center font-mono font-bold text-slate-700">${escapeHTML(r.id)}</td>
@@ -11435,14 +11496,23 @@
           <td>
             <div class="font-semibold text-slate-800">${escapeHTML(r.targetParty)}</div>
             ${r.targetPerson ? `<div class="text-[11px] font-bold text-rose-700 mt-0.5"><i class="fa-solid fa-user mr-1"></i>${escapeHTML(r.targetPerson)}</div>` : ''}
+            ${pWarnCnt > 0 ? `<div class="text-[10.5px] font-bold text-amber-800 mt-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>พรรคนี้มีใบเตือนสะสม ${pWarnCnt} ครั้ง</div>` : ''}
           </td>
           <td class="text-[11px] text-slate-600">${escapeHTML([r.incidentDate, r.incidentLocation].filter(Boolean).join(' • ') || '-')}</td>
           <td class="text-[11px]">${r.isAnonymous ? '<span class="text-slate-500 italic">ไม่ประสงค์ออกนาม</span>' : `${escapeHTML(r.reporterName)}${r.reporterClass ? ' (' + escapeHTML(r.reporterClass) + ')' : ''}`}</td>
-          <td class="text-center">${statusBadgeMap[r.status] || statusBadgeMap.pending}</td>
+          <td class="text-center">
+            ${statusBadgeMap[r.status] || statusBadgeMap.pending}
+            ${getWarningBadgeHtml(r.warningLevel, r.warningDocNo)}
+          </td>
           <td class="text-center text-[11px] text-slate-500">${escapeHTML(r.submittedAt || '-')}</td>
           <td class="text-center">
-            <div class="inline-flex items-center justify-center gap-1">
+            <div class="inline-flex items-center justify-center gap-1 flex-wrap">
               <button type="button" onclick="openReportDetailModal('${escapeHTML(r.id)}')" class="gov-btn gov-btn-navy text-[11px] cursor-pointer">ดู / จัดการ</button>
+              <a href="print-warning.html?reportId=${encodeURIComponent(r.id)}" target="_blank"
+                class="px-2 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 border border-amber-500 text-[11px] font-extrabold cursor-pointer shadow-2xs transition inline-flex items-center gap-1"
+                title="ออกหนังสือแจ้งนักเรียนเรื่องใบเตือน (A4)">
+                <i class="fa-solid fa-file-signature"></i> <span>ใบเตือน</span>
+              </a>
               <button type="button" onclick="openReportsLineShareModal('${escapeHTML(r.id)}')" class="px-2 py-1.5 rounded-lg bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-bold cursor-pointer shadow-2xs transition" title="แชร์เรื่องนี้เข้า LINE">
                 <i class="fa-brands fa-line"></i>
               </button>
@@ -11450,7 +11520,7 @@
             </div>
           </td>
         </tr>
-      `).join('');
+      `;}).join('');
 
       if (mobileCardsEl) {
         mobileCardsEl.innerHTML = list.map((r, idx) => {
@@ -11458,6 +11528,7 @@
           const reporterTxt = r.isAnonymous
             ? 'ไม่ประสงค์ออกนาม'
             : `${r.reporterName || '-'}${r.reporterClass ? ' (' + r.reporterClass + ')' : ''}`;
+          const pWarnCnt = r.targetParty ? (partyWarningCountMap[String(r.targetParty).trim()] || 0) : 0;
           return `
             <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs space-y-2.5 text-xs">
               <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
@@ -11465,7 +11536,10 @@
                   <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">${idx + 1}</span>
                   <span class="font-mono font-bold text-slate-700 text-[11.5px] truncate">${escapeHTML(r.id)}</span>
                 </div>
-                <div class="shrink-0">${statusBadgeMap[r.status] || statusBadgeMap.pending}</div>
+                <div class="shrink-0 text-right">
+                  ${statusBadgeMap[r.status] || statusBadgeMap.pending}
+                  ${getWarningBadgeHtml(r.warningLevel, r.warningDocNo)}
+                </div>
               </div>
 
               <div class="font-extrabold text-rose-800 text-sm leading-snug">
@@ -11475,6 +11549,7 @@
               <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1">
                 <div class="font-bold text-slate-800 leading-snug">${escapeHTML(r.targetParty)}</div>
                 ${r.targetPerson ? `<div class="text-xs font-bold text-rose-700"><i class="fa-solid fa-user mr-1"></i>${escapeHTML(r.targetPerson)}</div>` : ''}
+                ${pWarnCnt > 0 ? `<div class="text-[11px] font-bold text-amber-800"><i class="fa-solid fa-triangle-exclamation mr-1"></i>พรรคนี้ได้รับใบเตือนสะสมแล้ว ${pWarnCnt} ครั้ง</div>` : ''}
               </div>
 
               <div class="space-y-1 text-[11.5px] text-slate-600">
@@ -11485,18 +11560,24 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-2 pt-1.5 border-t border-slate-100">
+              <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-100">
                 <button type="button" onclick="openReportDetailModal('${escapeHTML(r.id)}')"
-                  class="flex-1 gov-btn gov-btn-navy font-bold text-xs justify-center cursor-pointer">
-                  <i class="fa-solid fa-magnifying-glass-plus mr-1.5"></i> ดู / จัดการเรื่อง
+                  class="gov-btn gov-btn-navy font-bold text-xs justify-center cursor-pointer">
+                  <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> ดู / จัดการ
                 </button>
+                <a href="print-warning.html?reportId=${encodeURIComponent(r.id)}" target="_blank"
+                  class="gov-btn bg-amber-400 hover:bg-amber-500 text-slate-950 border border-amber-500 font-extrabold text-xs justify-center text-center">
+                  <i class="fa-solid fa-file-signature mr-1"></i> ออกใบเตือน A4
+                </a>
+              </div>
+              <div class="flex items-center gap-2">
                 <button type="button" onclick="openReportsLineShareModal('${escapeHTML(r.id)}')"
-                  class="px-3 min-h-[40px] rounded-lg bg-[#06C755] hover:bg-[#05b34c] text-white text-sm font-bold inline-flex items-center justify-center cursor-pointer shadow-2xs"
+                  class="flex-1 py-2 rounded-lg bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                   title="แชร์เรื่องนี้เข้า LINE">
-                  <i class="fa-brands fa-line text-base"></i>
+                  <i class="fa-brands fa-line text-sm"></i> แชร์เรื่องนี้เข้า LINE
                 </button>
                 <button type="button" onclick="deleteAdminReport('${escapeHTML(r.id)}')"
-                  class="w-10 min-h-[40px] rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center justify-center cursor-pointer"
+                  class="w-10 min-h-[36px] rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center justify-center cursor-pointer"
                   title="ลบเรื่องนี้">
                   <i class="fa-solid fa-trash"></i>
                 </button>
@@ -11763,17 +11844,17 @@
       ws4.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
       ws4.columns = [
         { width: 6 }, { width: 20 }, { width: 28 }, { width: 30 }, { width: 22 },
-        { width: 24 }, { width: 34 }, { width: 18 }, { width: 16 }, { width: 18 }, { width: 26 }
+        { width: 24 }, { width: 34 }, { width: 18 }, { width: 16 }, { width: 18 }, { width: 18 }, { width: 26 }
       ];
       const t4 = ws4.addRow([`${schoolName} — ทะเบียนรายการแจ้งเหตุและร้องเรียนการกระทำความผิดทั้งหมด (ปีการศึกษา ${academicYear})`]);
-      ws4.mergeCells(t4.number, 1, t4.number, 11);
+      ws4.mergeCells(t4.number, 1, t4.number, 12);
       t4.height = 26;
       t4.getCell(1).font = { name: 'TH SarabunPSK', size: 17, bold: true };
       t4.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
 
       styleHeaderRow(ws4.addRow([
         'ที่', 'รหัสเรื่อง', 'ประเภทความผิด', 'พรรค / คณะสี', 'ผู้ถูกร้องเรียน',
-        'วัน-เวลา / สถานที่', 'รายละเอียดเหตุการณ์', 'ผู้แจ้ง', 'สถานะ', 'วันที่แจ้ง', 'บันทึก กกต.'
+        'วัน-เวลา / สถานที่', 'รายละเอียดเหตุการณ์', 'ผู้แจ้ง', 'สถานะ', 'ระดับใบเตือน', 'วันที่แจ้ง', 'บันทึก กกต.'
       ]), 'FF16325C');
 
       const statusTextMap = {
@@ -11782,22 +11863,29 @@
         resolved: 'ดำเนินการแล้ว',
         dismissed: 'ยุติเรื่อง'
       };
+      const warnExcelTextMap = {
+        yellow: 'ใบเหลือง (ตักเตือน)',
+        orange: 'ใบส้ม (หักคะแนน/ระงับสิทธิ์)',
+        red: 'ใบแดง (ตัดสิทธิ์)'
+      };
 
       adminReportsList.filter(Boolean).forEach((r, idx) => {
         const reporterTxt = r.isAnonymous ? 'ไม่ประสงค์ออกนาม' : `${r.reporterName || '-'}${r.reporterClass ? ` (${r.reporterClass})` : ''}`;
+        const warnTxt = warnExcelTextMap[r.warningLevel] ? `${warnExcelTextMap[r.warningLevel]}${r.warningDocNo ? ` [${r.warningDocNo}]` : ''}` : '-';
         const row = ws4.addRow([
           idx + 1, r.id || '-', r.category || '-', r.targetParty || '-', r.targetPerson || '-',
           [r.incidentDate, r.incidentLocation].filter(Boolean).join(' • ') || '-',
           r.description || '-', reporterTxt,
           statusTextMap[normalizeReportStatusKey(r.status)] || 'รอรับเรื่อง',
+          warnTxt,
           r.submittedAt || '-', r.adminNotes || ''
         ]);
         row.height = 26;
         row.eachCell({ includeEmpty: true }, (cell, col) => {
-          if (col > 11) return;
-          cell.font = { name: 'TH SarabunPSK', size: 13 };
+          if (col > 12) return;
+          cell.font = { name: 'TH SarabunPSK', size: 13, bold: col === 10 && Boolean(r.warningLevel) };
           cell.border = thinBorder;
-          cell.alignment = { horizontal: [1, 2, 9, 10].includes(col) ? 'center' : 'left', vertical: 'middle', wrapText: true };
+          cell.alignment = { horizontal: [1, 2, 9, 10, 11].includes(col) ? 'center' : 'left', vertical: 'middle', wrapText: true };
         });
       });
 
@@ -11828,6 +11916,14 @@
             </div>`).join('')}</div>`
         : '<span class="text-slate-400 italic">ไม่มีภาพหลักฐานแนบ</span>';
 
+      const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+      const yearStr = cfg.academicYear || '2570';
+      const seqMatch = String(r.id || '').match(/REP-\d+-(\d+)/i);
+      const defaultDocNo = r.warningDocNo || `กต.วธ. ${seqMatch ? seqMatch[1] : '001'}/${yearStr}`;
+      const otherPartyWarnings = adminReportsList.filter(x =>
+        x && x.id !== r.id && x.targetParty && x.targetParty === r.targetParty && x.warningLevel
+      );
+
       content.innerHTML = `
         <form onsubmit="saveAdminReportUpdate(event, '${escapeHTML(r.id)}')" class="space-y-4">
           <div class="bg-rose-50/70 border border-rose-200 rounded-lg p-3.5 space-y-1.5 text-xs">
@@ -11853,6 +11949,41 @@
             ${r.evidenceLink ? `<div class="pt-1"><strong>ลิงก์เพิ่มเติม:</strong> <a href="${escapeHTML(r.evidenceLink)}" target="_blank" rel="noopener" class="text-blue-700 underline break-all">${escapeHTML(r.evidenceLink)}</a></div>` : ''}
           </div>
 
+          <!-- ส่วนพิจารณาออกใบเตือนตามประกาศหลักเกณฑ์ กกต. (ใบเหลือง / ใบส้ม / ใบแดง) -->
+          <div class="border-2 border-amber-300 bg-amber-50/50 rounded-xl p-3.5 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2">
+              <div class="font-extrabold text-[#16325c] flex items-center gap-1.5 text-xs sm:text-sm">
+                <i class="fa-solid fa-file-signature text-amber-600"></i>
+                <span>การพิจารณาออกใบเตือนและบทลงโทษ (🟨 ใบเหลือง • 🟧 ใบส้ม • 🟥 ใบแดง)</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${otherPartyWarnings.length > 0 ? 'bg-rose-100 text-rose-800 border border-rose-300' : 'bg-white text-slate-600 border border-slate-300'}">
+                ประวัติใบเตือนเรื่องอื่นของพรรคนี้: ${otherPartyWarnings.length} ครั้ง
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-800 mb-1">ระดับใบเตือนที่พิจารณาออกให้เรื่องนี้</label>
+                <select id="adminReportModalWarningLevel" onchange="onAdminModalWarningLevelChange()" class="gov-select w-full font-bold">
+                  <option value="" ${!r.warningLevel ? 'selected' : ''}>-- ยังไม่ออกใบเตือน / อยู่ระหว่างตรวจสอบ --</option>
+                  <option value="yellow" ${r.warningLevel === 'yellow' ? 'selected' : ''}>🟨 ใบเหลือง — ทำผิดครั้งแรก (ตักเตือน + ให้แก้ไขภายในเวลาที่กำหนด)</option>
+                  <option value="orange" ${r.warningLevel === 'orange' ? 'selected' : ''}>🟧 ใบส้ม — ทำผิดซ้ำ หรือไม่แก้ไข (หักคะแนน / งดหาเสียงบนเวที 1 วัน)</option>
+                  <option value="red" ${r.warningLevel === 'red' ? 'selected' : ''}>🟥 ใบแดง — ทำผิดร้ายแรง หรือครบ 3 ครั้ง (ตัดสิทธิ์การลงเลือกตั้ง)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-800 mb-1">เลขที่หนังสือใบเตือน</label>
+                <input type="text" id="adminReportModalWarningDocNo" value="${escapeHTML(defaultDocNo)}" class="gov-input w-full bg-white" placeholder="เช่น กต.วธ. 001/2570">
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-800 mb-1">กำหนดเวลาให้แก้ไข / รายละเอียดมาตรการลงโทษ (แสดงในหนังสือใบเตือนและสถานะติดตาม)</label>
+              <input type="text" id="adminReportModalWarningDeadline" value="${escapeHTML(r.warningDeadline || '')}"
+                class="gov-input w-full bg-white" placeholder="เช่น ให้ลบโพสต์และแก้ไขภายใน 24 ชั่วโมง / งดหาเสียงบนเวที 1 วัน">
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-bold text-slate-700 mb-1">สถานะการดำเนินการ</label>
@@ -11875,9 +12006,15 @@
           </div>
 
           <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-200">
-            <button type="button" onclick="openReportsLineShareModal('${escapeHTML(r.id)}')" class="gov-btn bg-[#06C755] hover:bg-[#05b34c] text-white font-bold cursor-pointer">
-              <i class="fa-brands fa-line mr-1.5 text-sm"></i> แจ้งเตือนเรื่องนี้ทาง LINE
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openReportsLineShareModal('${escapeHTML(r.id)}')" class="gov-btn bg-[#06C755] hover:bg-[#05b34c] text-white font-bold cursor-pointer">
+                <i class="fa-brands fa-line mr-1.5 text-sm"></i> แจ้งเตือนทาง LINE
+              </button>
+              <button type="button" onclick="saveAdminReportAndOpenWarning('${escapeHTML(r.id)}')"
+                class="gov-btn bg-amber-400 hover:bg-amber-500 text-slate-950 border border-amber-500 font-extrabold cursor-pointer shadow-xs">
+                <i class="fa-solid fa-print mr-1.5"></i> บันทึก & พิมพ์หนังสือใบเตือน A4
+              </button>
+            </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="closeReviewModal()" class="gov-btn gov-btn-gray">ปิด</button>
               <button type="submit" class="gov-btn gov-btn-navy font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกสถานะเรื่องร้องเรียน</button>
@@ -11917,6 +12054,11 @@
 
       const todayStr = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
       let msg = '';
+      const warnLineLabelMap = {
+        yellow: '🟨 ใบเหลือง (ทำผิดครั้งแรก — ตักเตือนและให้แก้ไขภายในเวลาที่กำหนด)',
+        orange: '🟧 ใบส้ม (ทำผิดซ้ำ/ไม่แก้ไข — หักคะแนนความประพฤติ / ระงับสิทธิ์หาเสียง)',
+        red: '🟥 ใบแดง (ทำผิดร้ายแรง/ครบ 3 ครั้ง — ตัดสิทธิ์การลงเลือกตั้ง)'
+      };
       if (targetList.length === 1) {
         const r = targetList[0];
         const reporterStr = r.isAnonymous
@@ -11933,6 +12075,8 @@
           `👤 ผู้แจ้ง: ${reporterStr}`,
           `📝 รายละเอียด: ${r.description || '-'}`,
           `📊 สถานะปัจจุบัน: ${statusTextMap[r.status] || statusTextMap.pending}`,
+          r.warningLevel && warnLineLabelMap[r.warningLevel] ? `⚖️ ระดับใบเตือน: ${warnLineLabelMap[r.warningLevel]}${r.warningDocNo ? ` (เลขที่ ${r.warningDocNo})` : ''}` : null,
+          r.warningDeadline ? `⏰ กำหนดเวลาดำเนินการ: ${r.warningDeadline}` : null,
           r.adminNotes ? `💬 ข้อสั่งการ / ผลตรวจสอบ: ${r.adminNotes}` : null,
           Array.isArray(r.evidenceImages) && r.evidenceImages.length > 0 ? `🖼️ มีภาพหลักฐานแนบ ${r.evidenceImages.length} รูป (ดูในระบบหลังบ้าน)` : null,
           `🔗 ตรวจสอบและจัดการเรื่อง: https://wts-studentcouncil.com/admin.html?tab=reports`
@@ -12015,29 +12159,162 @@
       window.open(`https://line.me/R/share?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
 
+    function openWarningRulesAnnouncementModal() {
+      const modal = document.getElementById('reviewModal');
+      const content = document.getElementById('reviewModalContent');
+      if (!modal || !content) return;
+
+      const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+      const year = cfg.academicYear || '2570';
+      const announcementMsg = [
+        `📣📣ประกาศหลักเกณฑ์การตักเตือนและบทลงโทษ (สำหรับทุกพรรค)`,
+        `เพื่อให้การหาเสียงและการจัดการเลือกตั้งสภานักเรียนและประธานคณะสี ประจำปีการศึกษา ${year} เป็นไปด้วยความเรียบร้อย โปร่งใส และเป็นธรรมกับทุกพรรค คณะกรรมการการจัดการเลือกตั้งขอแจ้งขั้นตอนการตักเตือนและการพิจารณาโทษดังนี้ค่ะ`,
+        ``,
+        `• 🟨 ทำผิดครั้งแรก = ใบเหลือง (ตักเตือน + ให้แก้ไขภายในเวลาที่กำหนด)`,
+        ``,
+        `• 🟧 ทำผิดซ้ำ หรือไม่แก้ไข = ใบส้ม (หักคะแนนความประพฤติ / ระงับสิทธิ์บางอย่าง เช่น งดหาเสียงบนเวที 1 วัน)`,
+        ``,
+        `• 🟥 ทำผิดร้ายแรง หรือครบ 3 ครั้ง = ใบแดง (ตัดสิทธิ์การลงเลือกตั้ง)`,
+        ``,
+        `ขอให้ทุกพรรคปฏิบัติตามกติกาอย่างเคร่งครัด และช่วยกันดูแลความเรียบร้อยภายในพรรคของตนเองด้วยนะคะ หากมีข้อสงสัยสามารถสอบถามคุณครูได้ตลอดค่ะ ขอบคุณค่ะ`
+      ].join('\n');
+
+      content.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-[#16325c] via-slate-800 to-amber-700 text-white flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 font-extrabold text-lg">
+                <i class="fa-solid fa-bullhorn"></i>
+              </div>
+              <div>
+                <div class="font-extrabold text-sm sm:text-base">ประกาศหลักเกณฑ์การตักเตือนและบทลงโทษ (สำหรับทุกพรรค)</div>
+                <div class="text-xs text-amber-100">คัดลอกข้อความส่งแจ้งทุกพรรคทาง LINE หรือเปิดหน้าออกหนังสือใบเตือน A4</div>
+              </div>
+            </div>
+            <a href="print-warning.html" target="_blank"
+              class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-print"></i> เปิดหน้าสร้างหนังสือใบเตือน A4
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-yellow-50 border-2 border-yellow-400 space-y-1">
+              <div class="font-extrabold text-yellow-950">🟨 ใบเหลือง (ทำผิดครั้งแรก)</div>
+              <div class="text-slate-700 text-[11.5px]">ตักเตือนเป็นลายลักษณ์อักษร + ให้ดำเนินการแก้ไขภายในเวลาที่กำหนด</div>
+            </div>
+            <div class="p-3 rounded-xl bg-orange-50 border-2 border-orange-400 space-y-1">
+              <div class="font-extrabold text-orange-950">🟧 ใบส้ม (ทำผิดซ้ำ / ไม่แก้ไข)</div>
+              <div class="text-slate-700 text-[11.5px]">หักคะแนนความประพฤติ / ระงับสิทธิ์บางอย่าง เช่น งดหาเสียงบนเวที 1 วัน</div>
+            </div>
+            <div class="p-3 rounded-xl bg-red-50 border-2 border-red-500 space-y-1">
+              <div class="font-extrabold text-red-950">🟥 ใบแดง (ร้ายแรง / ครบ 3 ครั้ง)</div>
+              <div class="text-slate-700 text-[11.5px]">ตัดสิทธิ์การลงสมัครรับเลือกตั้ง ประจำปีการศึกษา ${escapeHTML(year)}</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-slate-800"><i class="fa-brands fa-line text-[#06C755] mr-1"></i>ข้อความประกาศสำหรับแจ้งนักเรียนทุกพรรค (แก้ไขได้โดยตรง)</label>
+            <textarea id="reportLineMessagePreview" rows="11" class="w-full p-3.5 text-xs leading-relaxed text-slate-800 bg-[#f7fdf9] border border-emerald-200 rounded-xl outline-none focus:border-emerald-500">${escapeHTML(announcementMsg)}</textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+            <button type="button" onclick="closeReviewModal()" class="gov-btn gov-btn-gray">ปิด</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnCopyReportLineMsg" onclick="copyReportLineMessage()"
+                class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1.5 border border-slate-300 cursor-pointer transition">
+                <i class="fa-regular fa-copy"></i> <span>คัดลอกประกาศ</span>
+              </button>
+              <button type="button" onclick="shareReportLineMessage()"
+                class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#06C755] to-emerald-600 hover:brightness-105 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition">
+                <i class="fa-brands fa-line text-base"></i> <span>ส่งประกาศเข้า LINE ทันที</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function onAdminModalWarningLevelChange() {
+      const lvl = document.getElementById('adminReportModalWarningLevel')?.value || '';
+      const statusEl = document.getElementById('adminReportModalStatus');
+      const deadlineEl = document.getElementById('adminReportModalWarningDeadline');
+      const notesEl = document.getElementById('adminReportModalNotes');
+
+      if (lvl && statusEl && (statusEl.value === 'pending' || statusEl.value === 'investigating')) {
+        statusEl.value = 'resolved';
+      }
+      if (deadlineEl && !deadlineEl.value.trim()) {
+        if (lvl === 'yellow') deadlineEl.value = 'ให้ดำเนินการแก้ไขให้ถูกต้องภายใน 24 ชั่วโมง นับตั้งแต่ได้รับแจ้ง';
+        else if (lvl === 'orange') deadlineEl.value = 'หักคะแนนความประพฤติ และระงับสิทธิ์งดหาเสียงบนเวที 1 วัน';
+        else if (lvl === 'red') deadlineEl.value = 'มีผลตัดสิทธิ์การลงสมัครรับเลือกตั้งทันที';
+      }
+      if (notesEl && !notesEl.value.trim() && lvl) {
+        const labelMap = {
+          yellow: 'ออกหนังสือใบเหลือง (ทำผิดครั้งแรก): ตักเตือนและให้ดำเนินการแก้ไขภายในเวลาที่กำหนด',
+          orange: 'ออกหนังสือใบส้ม (ทำผิดซ้ำ/ไม่แก้ไข): พิจารณาหักคะแนนความประพฤติและระงับสิทธิ์การหาเสียงบางส่วน',
+          red: 'ออกหนังสือใบแดง (ทำผิดร้ายแรง/ครบ 3 ครั้ง): ตัดสิทธิ์การลงสมัครรับเลือกตั้ง'
+        };
+        notesEl.value = labelMap[lvl] || '';
+      }
+    }
+
+    async function persistAdminReportUpdatePayload(id) {
+      const status = document.getElementById('adminReportModalStatus')?.value || 'pending';
+      const adminNotes = (document.getElementById('adminReportModalNotes')?.value || '').trim();
+      const warningLevel = document.getElementById('adminReportModalWarningLevel')?.value || '';
+      const warningDocNo = (document.getElementById('adminReportModalWarningDocNo')?.value || '').trim();
+      const warningDeadline = (document.getElementById('adminReportModalWarningDeadline')?.value || '').trim();
+
+      const res = await fetch('/api/storage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'updateReportStatus',
+          id,
+          status,
+          adminNotes,
+          warningLevel,
+          warningDocNo: warningLevel ? warningDocNo : '',
+          warningDeadline: warningLevel ? warningDeadline : ''
+        })
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok) {
+        throw new Error(j.error || 'กรุณาลองใหม่');
+      }
+      const idx = adminReportsList.findIndex(x => x && x.id === id);
+      if (idx !== -1 && j.report) adminReportsList[idx] = j.report;
+      updateAdminReportsBadge();
+      renderAdminReportsTable();
+      return { report: j.report, warningLevel };
+    }
+
     async function saveAdminReportUpdate(e, id) {
       e.preventDefault();
-      const status = document.getElementById('adminReportModalStatus').value;
-      const adminNotes = document.getElementById('adminReportModalNotes').value.trim();
       try {
-        const res = await fetch('/api/storage', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'updateReportStatus', id, status, adminNotes })
-        });
-        const j = await res.json().catch(() => ({}));
-        if (!res.ok || !j.ok) {
-          showToast('บันทึกไม่สำเร็จ: ' + (j.error || 'กรุณาลองใหม่'), 'error');
-          return;
-        }
-        const idx = adminReportsList.findIndex(x => x && x.id === id);
-        if (idx !== -1 && j.report) adminReportsList[idx] = j.report;
-        updateAdminReportsBadge();
-        renderAdminReportsTable();
+        await persistAdminReportUpdatePayload(id);
         closeReviewModal();
-        showToast('✅ อัปเดตสถานะเรื่องร้องเรียนเรียบร้อยแล้ว', 'success');
+        showToast('✅ อัปเดตสถานะและข้อมูลใบเตือนเรียบร้อยแล้ว', 'success');
       } catch (err) {
-        showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    async function saveAdminReportAndOpenWarning(id) {
+      const lvlEl = document.getElementById('adminReportModalWarningLevel');
+      if (lvlEl && !lvlEl.value) {
+        lvlEl.value = 'yellow';
+        onAdminModalWarningLevelChange();
+      }
+      const chosenLevel = lvlEl?.value || 'yellow';
+      try {
+        await persistAdminReportUpdatePayload(id);
+        closeReviewModal();
+        showToast('✅ บันทึกข้อมูลแล้ว กำลังเปิดหน้าหนังสือแจ้งใบเตือน A4...', 'success');
+        window.open(`print-warning.html?reportId=${encodeURIComponent(id)}&level=${encodeURIComponent(chosenLevel)}`, '_blank');
+      } catch (err) {
+        showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
       }
     }
 

@@ -137,6 +137,11 @@
         </div>
 
         <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
+          <a href="print-warning.html" target="_blank"
+            class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-xs transition min-h-[40px]">
+            <i class="fa-solid fa-file-signature"></i>
+            <span>ออกหนังสือใบเตือน A4</span>
+          </a>
           <button type="button" onclick="window.print()"
             class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white text-slate-800 hover:bg-slate-100 text-xs font-bold shadow-xs cursor-pointer transition min-h-[40px]">
             <i class="fa-solid fa-print text-[#143366]"></i>
@@ -513,6 +518,7 @@
             party: clean,
             affil: detectAffiliation(clean),
             pending: 0, investigating: 0, resolved: 0, dismissed: 0, total: 0,
+            warnYellow: 0, warnOrange: 0, warnRed: 0,
             categoriesMap: new Map(),
             personsSet: new Set()
           });
@@ -530,6 +536,9 @@
         const pB = ensureParty(pName);
         pB[st] += 1;
         pB.total += 1;
+        if (r.warningLevel === 'yellow') pB.warnYellow += 1;
+        else if (r.warningLevel === 'orange') pB.warnOrange += 1;
+        else if (r.warningLevel === 'red') pB.warnRed += 1;
         pB.categoriesMap.set(cName, (pB.categoriesMap.get(cName) || 0) + 1);
         if (perRaw) pB.personsSet.add(perRaw);
 
@@ -697,12 +706,20 @@
           const persons = p.personsList.length > 0
             ? `<div class="text-[10.5px] text-slate-600 mt-1"><i class="fa-solid fa-user text-rose-600 mr-1"></i><strong>บุคคลที่ระบุ:</strong> ${escapeHTML(p.personsList.join(' • '))}</div>`
             : '';
+          const warnPills = [
+            p.warnYellow > 0 ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-950 border border-yellow-400 text-[10px] font-extrabold">🟨 ใบเหลือง ${p.warnYellow}</span>` : '',
+            p.warnOrange > 0 ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-orange-100 text-orange-950 border border-orange-400 text-[10px] font-extrabold">🟧 ใบส้ม ${p.warnOrange}</span>` : '',
+            p.warnRed > 0 ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-red-100 text-red-950 border border-red-500 text-[10px] font-extrabold">🟥 ใบแดง ${p.warnRed}</span>` : ''
+          ].filter(Boolean).join(' ');
           const linkHref = `admin.html?tab=reports&party=${encodeURIComponent(p.party)}`;
           return `
             <tr class="${p.total === 0 ? 'opacity-65' : ''}">
               <td class="text-center font-bold">${idx + 1}</td>
               <td class="text-center"><span class="inline-block px-2 py-0.5 rounded-full text-[10.5px] font-bold border whitespace-nowrap ${p.affil.badgeCls}">${escapeHTML(p.affil.label)}</span></td>
-              <td><a href="${linkHref}" class="font-bold text-[#0f2942] hover:text-rose-700 hover:underline">${escapeHTML(p.party)}</a></td>
+              <td>
+                <a href="${linkHref}" class="font-bold text-[#0f2942] hover:text-rose-700 hover:underline">${escapeHTML(p.party)}</a>
+                ${warnPills ? `<div class="flex flex-wrap gap-1 mt-1">${warnPills}</div>` : ''}
+              </td>
               <td>${chips}${persons}</td>
               <td class="text-center">${badgeCount(p.pending, 'amber')}</td>
               <td class="text-center">${badgeCount(p.investigating, 'blue')}</td>

@@ -59,6 +59,11 @@ export async function GET(request) {
             incidentDate: found.incidentDate || '',
             status: found.status || 'pending',
             adminNotes: found.adminNotes || '',
+            warningLevel: found.warningLevel || '',
+            warningDocNo: found.warningDocNo || '',
+            warningDeadline: found.warningDeadline || '',
+            warningActionText: found.warningActionText || '',
+            warningIssuedAt: found.warningIssuedAt || '',
             submittedAt: found.submittedAt || '',
             reviewedAt: found.reviewedAt || ''
           }
@@ -303,16 +308,40 @@ export async function POST(request) {
       if (idx === -1) {
         return Response.json({ ok: false, error: 'ไม่พบเรื่องร้องเรียนที่ระบุ' }, { status: 404 });
       }
+      const validWarningLevels = new Set(['', 'yellow', 'orange', 'red']);
+      const prevReport = arr[idx];
+      const nextWarningLevel = body.warningLevel !== undefined
+        ? (validWarningLevels.has(String(body.warningLevel).trim()) ? String(body.warningLevel).trim() : '')
+        : (prevReport.warningLevel || '');
+      const nowFormatted = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' น.';
+
       const updated = {
-        ...arr[idx],
-        status: body.status || arr[idx].status || 'pending',
-        adminNotes: body.adminNotes !== undefined ? String(body.adminNotes).trim() : (arr[idx].adminNotes || ''),
-        reviewedAt: new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' น.'
+        ...prevReport,
+        status: body.status || prevReport.status || 'pending',
+        adminNotes: body.adminNotes !== undefined ? String(body.adminNotes).trim() : (prevReport.adminNotes || ''),
+        warningLevel: nextWarningLevel,
+        warningDocNo: body.warningDocNo !== undefined ? String(body.warningDocNo).trim() : (prevReport.warningDocNo || ''),
+        warningOffenseCount: body.warningOffenseCount !== undefined ? String(body.warningOffenseCount).trim() : (prevReport.warningOffenseCount || ''),
+        warningDeadline: body.warningDeadline !== undefined ? String(body.warningDeadline).trim() : (prevReport.warningDeadline || ''),
+        warningActionText: body.warningActionText !== undefined ? String(body.warningActionText).trim() : (prevReport.warningActionText || ''),
+        warningPointDeduct: body.warningPointDeduct !== undefined ? String(body.warningPointDeduct).trim() : (prevReport.warningPointDeduct || ''),
+        warningSignerName: body.warningSignerName !== undefined ? String(body.warningSignerName).trim() : (prevReport.warningSignerName || ''),
+        warningSignerRole: body.warningSignerRole !== undefined ? String(body.warningSignerRole).trim() : (prevReport.warningSignerRole || ''),
+        warningCustomTitle: body.warningCustomTitle !== undefined ? String(body.warningCustomTitle).trim() : (prevReport.warningCustomTitle || ''),
+        warningCustomDetail: body.warningCustomDetail !== undefined ? String(body.warningCustomDetail).trim() : (prevReport.warningCustomDetail || ''),
+        warningIssuedDate: body.warningIssuedDate !== undefined ? String(body.warningIssuedDate).trim() : (prevReport.warningIssuedDate || ''),
+        warningIssuedAt: nextWarningLevel
+          ? (body.warningLevel !== undefined && body.warningLevel !== prevReport.warningLevel ? nowFormatted : (prevReport.warningIssuedAt || nowFormatted))
+          : '',
+        reviewedAt: nowFormatted
       };
       arr[idx] = updated;
       const { cleanupPromise } = await writeJsonState('reports', arr);
       waitUntil(cleanupPromise);
       metric('storage.mutation', 1, { action: 'updateReportStatus', type: 'reports', outcome: 'success' });
+      if (body.warningLevel !== undefined && nextWarningLevel) {
+        metric('reports.warning_issued', 1, { level: nextWarningLevel, outcome: 'success' });
+      }
 
       return Response.json({ ok: true, report: updated }, { headers: NO_STORE_HEADERS });
     }

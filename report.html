@@ -45,6 +45,39 @@
 
   <main class="max-w-4xl mx-auto px-3 sm:px-6 py-6 flex-grow w-full space-y-5">
 
+    <!-- ประกาศหลักเกณฑ์การตักเตือนและบทลงโทษ (สำหรับทุกพรรค) -->
+    <div class="bg-white border-2 border-amber-400 rounded-xl overflow-hidden shadow-sm">
+      <div class="bg-gradient-to-r from-[#16325c] to-slate-800 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="font-bold text-xs sm:text-sm flex items-center gap-2">
+          <span class="text-base">📣</span>
+          <span>ประกาศหลักเกณฑ์การตักเตือนและบทลงโทษ (สำหรับทุกพรรค) ประจำปีการศึกษา <span data-cfg="academicYear">2570</span></span>
+        </div>
+        <span class="text-[11px] bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full">คณะกรรมการจัดการเลือกตั้ง</span>
+      </div>
+      <div class="p-3.5 sm:p-4 space-y-3 text-xs sm:text-sm text-slate-700">
+        <p class="leading-relaxed">
+          เพื่อให้การหาเสียงและการจัดการเลือกตั้งสภานักเรียนและประธานคณะสี ประจำปีการศึกษา <span data-cfg="academicYear">2570</span> เป็นไปด้วยความเรียบร้อย โปร่งใส และเป็นธรรมกับทุกพรรค คณะกรรมการการจัดการเลือกตั้งขอแจ้งขั้นตอนการตักเตือนและการพิจารณาโทษดังนี้
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-yellow-50 border border-yellow-400 space-y-1">
+            <div class="font-extrabold text-yellow-950 text-sm">🟨 ทำผิดครั้งแรก = ใบเหลือง</div>
+            <div class="text-slate-700 leading-snug">ตักเตือนเป็นลายลักษณ์อักษร + ให้ดำเนินการแก้ไขภายในเวลาที่กำหนด</div>
+          </div>
+          <div class="p-3 rounded-xl bg-orange-50 border border-orange-400 space-y-1">
+            <div class="font-extrabold text-orange-950 text-sm">🟧 ทำผิดซ้ำ หรือไม่แก้ไข = ใบส้ม</div>
+            <div class="text-slate-700 leading-snug">หักคะแนนความประพฤติ / ระงับสิทธิ์บางอย่าง เช่น งดหาเสียงบนเวที 1 วัน</div>
+          </div>
+          <div class="p-3 rounded-xl bg-red-50 border border-red-400 space-y-1">
+            <div class="font-extrabold text-red-950 text-sm">🟥 ทำผิดร้ายแรง หรือครบ 3 ครั้ง = ใบแดง</div>
+            <div class="text-slate-700 leading-snug">ตัดสิทธิ์การลงสมัครรับเลือกตั้ง ประจำปีการศึกษา <span data-cfg="academicYear">2570</span></div>
+          </div>
+        </div>
+        <p class="text-[11.5px] sm:text-xs text-slate-600 pt-0.5">
+          ขอให้ทุกพรรคปฏิบัติตามกติกาอย่างเคร่งครัด และช่วยกันดูแลความเรียบร้อยภายในพรรคของตนเอง หากมีข้อสงสัยสามารถสอบถามคุณครูคณะกรรมการจัดการเลือกตั้งได้ตลอดเวลา
+        </p>
+      </div>
+    </div>
+
     <!-- แถบรับรองความปลอดภัยข้อมูล -->
     <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 sm:p-4 flex items-start gap-3 text-xs sm:text-sm text-blue-950 shadow-xs">
       <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -549,13 +582,20 @@
           resolved: { label: 'ดำเนินการเรียบร้อยแล้ว', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
           dismissed: { label: 'ยุติเรื่อง / ไม่พบมูลความผิด', cls: 'bg-slate-200 text-slate-700 border-slate-300' }
         };
+        const warnMap = {
+          yellow: { label: '🟨 ออกหนังสือใบเหลือง (ตักเตือนและให้แก้ไขภายในเวลาที่กำหนด)', cls: 'bg-yellow-100 text-yellow-950 border-yellow-400' },
+          orange: { label: '🟧 ออกหนังสือใบส้ม (หักคะแนนความประพฤติ / ระงับสิทธิ์บางส่วน)', cls: 'bg-orange-100 text-orange-950 border-orange-400' },
+          red: { label: '🟥 ออกหนังสือใบแดง (ตัดสิทธิ์การลงเลือกตั้ง)', cls: 'bg-red-100 text-red-950 border-red-500' }
+        };
         const st = statusMap[r.status] || statusMap.pending;
+        const wInfo = r.warningLevel ? warnMap[r.warningLevel] : null;
         box.innerHTML = `
           <div class="border border-slate-300 rounded-xl p-4 bg-slate-50 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
               <div class="font-mono font-bold text-slate-800">รหัสเรื่อง: ${escapeHTML(r.id)}</div>
               <span class="px-3 py-1 rounded-full text-xs font-bold border ${st.cls}">${st.label}</span>
             </div>
+            ${wInfo ? `<div class="p-2.5 rounded-lg border font-bold text-xs ${wInfo.cls}">${wInfo.label}${r.warningDocNo ? ` (เลขที่ ${escapeHTML(r.warningDocNo)})` : ''}${r.warningDeadline ? `<div class="font-normal mt-0.5">กำหนดเวลา/ผลบังคับใช้: ${escapeHTML(r.warningDeadline)}</div>` : ''}</div>` : ''}
             <div><strong>ประเภทความผิด:</strong> ${escapeHTML(r.category)}</div>
             <div><strong>พรรค / คณะสี:</strong> ${escapeHTML(r.targetParty)}</div>
             ${r.targetPerson ? `<div><strong>ชื่อผู้ถูกร้องเรียน:</strong> ${escapeHTML(r.targetPerson)}</div>` : ''}
