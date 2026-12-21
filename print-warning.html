@@ -192,7 +192,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label class="block font-bold text-slate-700 mb-1">ชื่อพรรค / คณะสี (และเบอร์)</label>
-            <input type="text" id="inpPartyName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น พรรค FutureChange (เบอร์ 4)">
+            <input type="text" id="inpPartyName" oninput="onPartyNameInput()" class="gov-input w-full text-xs" placeholder="เช่น พรรค FutureChange (เบอร์ 4)">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">ชื่อนักเรียนผู้เกี่ยวข้อง / ผู้ถูกตักเตือน</label>
@@ -504,24 +504,44 @@
       renderDocument();
     }
 
-    function buildPartiesLookup() {
-      const council = (typeof WDSDB !== 'undefined' && WDSDB.getCouncilData) ? (WDSDB.getCouncilData() || []) : [];
-      const color = (typeof WDSDB !== 'undefined' && WDSDB.getColorData) ? (WDSDB.getColorData() || []) : [];
+    function cleanDisplayStr(s) {
+      return String(s || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function normalizeMatchToken(s) {
+      return cleanDisplayStr(s)
+        .toLowerCase()
+        .replace(/^พรรค\s*/i, '')
+        .replace(/\s+/g, '');
+    }
+
+    function buildPartiesLookup(cloudCouncil = null, cloudColor = null) {
+      const council = Array.isArray(cloudCouncil) && cloudCouncil.length > 0
+        ? cloudCouncil
+        : ((typeof WDSDB !== 'undefined' && WDSDB.getCouncilList) ? (WDSDB.getCouncilList() || []) : []);
+      const color = Array.isArray(cloudColor) && cloudColor.length > 0
+        ? cloudColor
+        : ((typeof WDSDB !== 'undefined' && WDSDB.getColorList) ? (WDSDB.getColorList() || []) : []);
       const cPositions = (typeof WDSDB !== 'undefined' && WDSDB.getCouncilPositions) ? WDSDB.getCouncilPositions() : [];
       const list = [];
 
       council.filter(Boolean).forEach(app => {
-        const numTxt = app.candidateNumber ? ` (เบอร์ ${app.candidateNumber})` : '';
-        const partyDisplay = `สภานักเรียน: ${app.partyName || 'ไม่ระบุชื่อพรรค'}${numTxt}`;
+        const pNameClean = cleanDisplayStr(app.partyName);
+        const advisorClean = cleanDisplayStr(app.advisorName || app.advisor2Name || '');
+        const numStr = cleanDisplayStr(app.candidateNumber);
+        const numTxt = numStr ? ` (เบอร์ ${numStr})` : '';
+        const partyDisplay = `สภานักเรียน: ${pNameClean.startsWith('พรรค') ? pNameClean : 'พรรค ' + (pNameClean || 'ไม่ระบุชื่อพรรค')}${numTxt}`;
         const members = [];
         const mObj = app.members || {};
         if (cPositions.length > 0) {
           cPositions.forEach(pos => {
             const m = mObj[pos.key];
             if (m && m.fullname) {
+              const fn = cleanDisplayStr(m.fullname);
+              const rm = cleanDisplayStr(m.room).replace(/^ม\.?4\/?/, '');
               members.push({
-                name: `${m.fullname}${m.room ? ` (ม.4/${m.room})` : ''}`,
-                rawName: m.fullname,
+                name: `${fn}${rm ? ` (ม.4/${rm})` : ''}`,
+                rawName: fn,
                 role: pos.title || pos.key
               });
             }
@@ -529,45 +549,56 @@
         } else {
           Object.entries(mObj).forEach(([k, m]) => {
             if (m && m.fullname) {
+              const fn = cleanDisplayStr(m.fullname);
+              const rm = cleanDisplayStr(m.room).replace(/^ม\.?4\/?/, '');
               members.push({
-                name: `${m.fullname}${m.room ? ` (ม.4/${m.room})` : ''}`,
-                rawName: m.fullname,
+                name: `${fn}${rm ? ` (ม.4/${rm})` : ''}`,
+                rawName: fn,
                 role: k
               });
             }
           });
         }
-        const pres = mObj.president || (members[0] ? { fullname: members[0].rawName } : {});
+        const presName = cleanDisplayStr(mObj.president?.fullname || (members[0] ? members[0].rawName : ''));
         list.push({
           key: `council:${app.id}`,
           id: app.id,
           type: 'council',
           label: partyDisplay,
-          partyNameOnly: app.partyName || '',
-          candidateNumber: app.candidateNumber || '',
-          leaderName: pres?.fullname || '',
-          advisorName: app.advisorName || '',
+          colorLabel: 'สภานักเรียน',
+          partyNameOnly: pNameClean,
+          partyToken: normalizeMatchToken(pNameClean),
+          candidateNumber: numStr,
+          leaderName: presName,
+          advisorName: advisorClean,
           members
         });
       });
 
       color.filter(Boolean).forEach(app => {
-        const numTxt = app.candidateNumber ? ` (เบอร์ ${app.candidateNumber})` : '';
-        const colorLabel = app.colorName || app.colorId || 'คณะสี';
-        const partyDisplay = `${colorLabel}: ${app.partyName || 'ทีมผู้สมัคร'}${numTxt}`;
+        const pNameClean = cleanDisplayStr(app.partyName);
+        const advisorClean = cleanDisplayStr(app.advisorName || app.advisor2Name || '');
+        const numStr = cleanDisplayStr(app.candidateNumber);
+        const numTxt = numStr ? ` (เบอร์ ${numStr})` : '';
+        const colorLabel = cleanDisplayStr(app.colorName || app.colorId || 'คณะสี');
+        const partyDisplay = `${colorLabel}: ${pNameClean || 'ทีมผู้สมัคร'}${numTxt}`;
         const members = [];
-        if (app.leader && app.leader.fullname) {
+        const leaderNameClean = cleanDisplayStr(app.leader?.fullname || '');
+        if (leaderNameClean) {
+          const rm = cleanDisplayStr(app.leader?.room).replace(/^ม\.?4\/?/, '');
           members.push({
-            name: `${app.leader.fullname}${app.leader.room ? ` (ม.4/${app.leader.room})` : ''}`,
-            rawName: app.leader.fullname,
+            name: `${leaderNameClean}${rm ? ` (ม.4/${rm})` : ''}`,
+            rawName: leaderNameClean,
             role: 'ผู้สมัครประธานคณะสี'
           });
         }
         (Array.isArray(app.members) ? app.members : []).forEach((m, i) => {
           if (m && m.fullname) {
+            const fn = cleanDisplayStr(m.fullname);
+            const rm = cleanDisplayStr(m.room).replace(/^ม\.?4\/?/, '');
             members.push({
-              name: `${m.fullname}${m.room ? ` (ม.4/${m.room})` : ''}`,
-              rawName: m.fullname,
+              name: `${fn}${rm ? ` (ม.4/${rm})` : ''}`,
+              rawName: fn,
               role: m.roleName || `กรรมการคนที่ ${i + 1}`
             });
           }
@@ -577,10 +608,12 @@
           id: app.id,
           type: 'color',
           label: partyDisplay,
-          partyNameOnly: app.partyName || '',
-          candidateNumber: app.candidateNumber || '',
-          leaderName: app.leader?.fullname || '',
-          advisorName: app.advisorName || '',
+          colorLabel,
+          partyNameOnly: pNameClean,
+          partyToken: normalizeMatchToken(pNameClean),
+          candidateNumber: numStr,
+          leaderName: leaderNameClean,
+          advisorName: advisorClean,
           members
         });
       });
@@ -588,20 +621,70 @@
       allPartiesLookup = list;
       const selParty = document.getElementById('selApplicationParty');
       if (selParty) {
+        const prevVal = selParty.value;
         selParty.innerHTML = `<option value="">-- เลือกพรรค / คณะสีในระบบ (${list.length} ทีม) --</option>` +
-          list.map(p => `<option value="${escapeHTML(p.key)}">${escapeHTML(p.label)}</option>`).join('');
+          list.map(p => `<option value="${escapeHTML(p.key)}">${escapeHTML(p.label)}${p.advisorName ? ` (ครูที่ปรึกษา: ${escapeHTML(p.advisorName)})` : ''}</option>`).join('');
+        if (prevVal && list.some(p => p.key === prevVal)) selParty.value = prevVal;
       }
     }
 
-    function matchPartyFromTargetText(targetPartyStr) {
-      if (!targetPartyStr) return null;
-      const clean = String(targetPartyStr).trim().toLowerCase();
-      if (!clean) return null;
-      return allPartiesLookup.find(p => {
-        const lbl = p.label.toLowerCase();
-        const pName = (p.partyNameOnly || '').trim().toLowerCase();
-        return lbl === clean || (pName && clean.includes(pName));
-      }) || null;
+    function matchPartyFromTargetText(targetPartyStr, targetPersonStr = '') {
+      if (!allPartiesLookup.length) return null;
+      const rawTarget = cleanDisplayStr(targetPartyStr);
+      const lowTarget = rawTarget.toLowerCase();
+      const compactTarget = lowTarget.replace(/\s+/g, '');
+
+      if (rawTarget) {
+        // 1. ตรงตามป้ายกำกับหรือมีชื่อพรรคชัดเจน
+        const byName = allPartiesLookup.find(p => {
+          const lblLow = p.label.toLowerCase();
+          if (lblLow === lowTarget) return true;
+          if (p.partyToken && p.partyToken.length >= 2 && compactTarget.includes(p.partyToken)) {
+            if (lowTarget.includes('สภานักเรียน') && p.type !== 'council') return false;
+            if (p.type === 'color' && lowTarget.includes('คณะ') && p.colorLabel && !lowTarget.includes(p.colorLabel.toLowerCase())) return false;
+            return true;
+          }
+          return false;
+        });
+        if (byName) return byName;
+
+        // 2. จับคู่จากสังกัด + เบอร์ผู้สมัคร (เช่น สภานักเรียน เบอร์ 4 หรือ คณะสีอัญชัน เบอร์ 1)
+        const numMatch = rawTarget.match(/เบอร์\s*(\d+)/);
+        if (numMatch) {
+          const num = numMatch[1];
+          const byNum = allPartiesLookup.find(p => {
+            if (String(p.candidateNumber) !== num) return false;
+            if (lowTarget.includes('สภานักเรียน') && p.type === 'council') return true;
+            if (p.type === 'color' && p.colorLabel && lowTarget.includes(p.colorLabel.toLowerCase())) return true;
+            return false;
+          });
+          if (byNum) return byNum;
+        }
+      }
+
+      // 3. จับคู่จากชื่อนักเรียนผู้ถูกร้องเรียนในรายชื่อสมาชิกพรรค
+      const cleanPerson = cleanDisplayStr(targetPersonStr).replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
+      if (cleanPerson && cleanPerson.length >= 4) {
+        const byMember = allPartiesLookup.find(p =>
+          p.members.some(m => m.rawName && (m.rawName.toLowerCase() === cleanPerson || cleanPerson.includes(m.rawName.toLowerCase())))
+        );
+        if (byMember) return byMember;
+      }
+
+      return null;
+    }
+
+    function onPartyNameInput() {
+      const partyVal = document.getElementById('inpPartyName')?.value || '';
+      const studentVal = document.getElementById('inpStudentName')?.value || '';
+      const matched = matchPartyFromTargetText(partyVal, studentVal);
+      if (matched) {
+        const advEl = document.getElementById('inpAdvisorName');
+        const ldrEl = document.getElementById('inpLeaderName');
+        if (advEl && !advEl.value.trim() && matched.advisorName) advEl.value = matched.advisorName;
+        if (ldrEl && !ldrEl.value.trim() && matched.leaderName) ldrEl.value = matched.leaderName;
+      }
+      renderDocument();
     }
 
     function populateMemberDropdown(partyObj) {
@@ -692,8 +775,8 @@
       if (rep.warningSignerName) document.getElementById('inpSignerName').value = rep.warningSignerName;
       if (rep.warningSignerRole) document.getElementById('inpSignerRole').value = rep.warningSignerRole;
 
-      // จับคู่พรรคเพื่อดึงชื่อหัวหน้าพรรคและครูที่ปรึกษาอัตโนมัติ
-      const matchedParty = matchPartyFromTargetText(rep.targetParty);
+      // จับคู่พรรคเพื่อดึงชื่อหัวหน้าพรรคและครูที่ปรึกษาอัตโนมัติทันที
+      const matchedParty = matchPartyFromTargetText(rep.targetParty, rep.targetPerson);
       const selParty = document.getElementById('selApplicationParty');
       if (matchedParty) {
         if (selParty) selParty.value = matchedParty.key;
@@ -703,6 +786,8 @@
       } else {
         if (selParty) selParty.value = '';
         populateMemberDropdown(null);
+        document.getElementById('inpLeaderName').value = '';
+        document.getElementById('inpAdvisorName').value = '';
       }
 
       renderDocument();
@@ -1123,44 +1208,58 @@
 
       renderDocument();
 
+      // โหลดข้อมูลใบสมัครทั้งสภานักเรียน + คณะสี (เพื่อดึงชื่อครูที่ปรึกษาพรรคและหัวหน้าพรรค) และรายการเรื่องร้องเรียนพร้อมกันจาก Cloud
+      let cloudCouncil = null;
+      let cloudColor = null;
+      let reportsJson = null;
+
       try {
-        if (typeof WDSDB !== 'undefined' && typeof WDSDB.syncFromCloud === 'function') {
-          await WDSDB.syncFromCloud();
-        }
-      } catch (e) {
-        console.warn('syncFromCloud warning page:', e);
-      }
+        const ts = Date.now();
+        const [allRes, repRes] = await Promise.all([
+          fetch('/api/storage?type=all&_cb=' + ts, { cache: 'no-store' }).catch(() => null),
+          fetch('/api/storage?type=reports&_cb=' + ts, { cache: 'no-store' }).catch(() => null)
+        ]);
 
-      buildPartiesLookup();
-
-      // โหลดรายการเรื่องร้องเรียนจาก /api/storage?type=reports
-      try {
-        const res = await fetch('/api/storage?type=reports&_cb=' + Date.now(), { cache: 'no-store' });
-        const j = await res.json().catch(() => null);
-        if (res.ok && j && Array.isArray(j.data)) {
-          allReportsCache = j.data.filter(Boolean);
-          const selRep = document.getElementById('selReportSource');
-          if (selRep) {
-            selRep.innerHTML = '<option value="">-- ออกหนังสือใบเตือนโดยไม่ผูกเรื่องร้องเรียน (กรอกเอง / เลือกพรรคด้านขวา) --</option>' +
-              allReportsCache.map(r => {
-                const wTag = r.warningLevel === 'yellow' ? ' [🟨 ใบเหลือง]'
-                  : r.warningLevel === 'orange' ? ' [🟧 ใบส้ม]'
-                  : r.warningLevel === 'red' ? ' [🟥 ใบแดง]' : '';
-                return `<option value="${escapeHTML(r.id)}">[${escapeHTML(r.id)}]${wTag} ${escapeHTML(r.targetParty || '-')} — ${escapeHTML(r.category || '-')}</option>`;
-              }).join('');
-
-            if (activeReportId) {
-              const targetRep = allReportsCache.find(r => r.id.toUpperCase() === activeReportId.toUpperCase());
-              if (targetRep) {
-                selRep.value = targetRep.id;
-                fillFormFromReport(targetRep);
-                return;
-              }
+        if (allRes && allRes.ok) {
+          const allData = await allRes.json().catch(() => null);
+          if (allData && allData.ok) {
+            if (Array.isArray(allData.council)) cloudCouncil = allData.council;
+            if (Array.isArray(allData.color)) cloudColor = allData.color;
+            if (allData.config && typeof localStorage !== 'undefined' && typeof STORAGE_KEYS !== 'undefined') {
+              try { localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(allData.config)); } catch (_) {}
             }
           }
         }
+        if (repRes && repRes.ok) {
+          reportsJson = await repRes.json().catch(() => null);
+        }
       } catch (e) {
-        console.warn('Load reports for print-warning error:', e);
+        console.warn('Cloud fetch warning page:', e);
+      }
+
+      buildPartiesLookup(cloudCouncil, cloudColor);
+
+      if (reportsJson && Array.isArray(reportsJson.data)) {
+        allReportsCache = reportsJson.data.filter(Boolean);
+        const selRep = document.getElementById('selReportSource');
+        if (selRep) {
+          selRep.innerHTML = '<option value="">-- ออกหนังสือใบเตือนโดยไม่ผูกเรื่องร้องเรียน (กรอกเอง / เลือกพรรคด้านขวา) --</option>' +
+            allReportsCache.map(r => {
+              const wTag = r.warningLevel === 'yellow' ? ' [🟨 ใบเหลือง]'
+                : r.warningLevel === 'orange' ? ' [🟧 ใบส้ม]'
+                : r.warningLevel === 'red' ? ' [🟥 ใบแดง]' : '';
+              return `<option value="${escapeHTML(r.id)}">[${escapeHTML(r.id)}]${wTag} ${escapeHTML(r.targetParty || '-')} — ${escapeHTML(r.category || '-')}</option>`;
+            }).join('');
+
+          if (activeReportId) {
+            const targetRep = allReportsCache.find(r => r.id.toUpperCase() === activeReportId.toUpperCase());
+            if (targetRep) {
+              selRep.value = targetRep.id;
+              fillFormFromReport(targetRep);
+              return;
+            }
+          }
+        }
       }
 
       updateCloudSaveButtonsVisibility();
