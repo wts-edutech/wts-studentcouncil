@@ -1408,18 +1408,18 @@
             ? 'grid-cols-1'
             : 'grid-cols-2';
           const imgMaxH = (!blank && activePhotos.length === 1)
-            ? '18.5cm'
+            ? '15.2cm'
             : (!blank && activePhotos.length === 2)
-            ? '15.8cm'
-            : '8.8cm';
+            ? '14.2cm'
+            : '7.2cm';
 
           const photosSectionHtml = showBlankAppendixPage
             ? `
               <div class="grid grid-cols-2 gap-3">
-                <div class="border border-dashed border-slate-400 rounded p-3 h-[14cm] flex flex-col items-center justify-center text-slate-400 text-xs">
+                <div class="border border-dashed border-slate-400 rounded p-3 h-[12cm] flex flex-col items-center justify-center text-slate-400 text-xs">
                   <span>พื้นที่ติดรูปภาพหลักฐานประกอบที่ 1</span>
                 </div>
-                <div class="border border-dashed border-slate-400 rounded p-3 h-[14cm] flex flex-col items-center justify-center text-slate-400 text-xs">
+                <div class="border border-dashed border-slate-400 rounded p-3 h-[12cm] flex flex-col items-center justify-center text-slate-400 text-xs">
                   <span>พื้นที่ติดรูปภาพหลักฐานประกอบที่ 2</span>
                 </div>
               </div>
@@ -1430,7 +1430,7 @@
                   <div onclick="openPhotoLightbox('${escapeHTML(p.url)}', 'ภาพหลักฐานประกอบที่ ${idx + 1}')"
                     class="border border-black rounded p-2 bg-white flex flex-col items-center justify-between cursor-zoom-in"
                     style="break-inside: avoid; page-break-inside: avoid;">
-                    <div class="w-full flex items-center justify-center bg-slate-50 border border-slate-200 rounded-xs overflow-hidden p-1" style="max-height: ${imgMaxH}; min-height: 4.5cm;">
+                    <div class="w-full flex items-center justify-center bg-slate-50 border border-slate-200 rounded-xs overflow-hidden p-1" style="max-height: ${imgMaxH}; min-height: 4.2cm;">
                       <img src="${escapeHTML(p.url)}" alt="ภาพหลักฐานที่ ${idx + 1}" style="max-height: calc(${imgMaxH} - 0.4cm);" class="max-w-full object-contain">
                     </div>
                     <div class="w-full text-center font-bold text-[11.5px] text-black pt-1.5 mt-1 border-t border-dotted border-slate-400">
@@ -1442,7 +1442,7 @@
             `;
 
           appendixContainer.innerHTML = `
-            <div class="border-b-2 border-black pb-2 mb-3 flex items-center justify-between gap-3">
+            <div class="border-b-2 border-black pb-2 mb-2.5 flex items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
                 <div class="flex items-center space-x-1.5 shrink-0">${logosHtml}</div>
                 <div>
@@ -1457,7 +1457,7 @@
               </div>
             </div>
 
-            <div class="border border-black rounded p-2 mb-3 bg-slate-50 text-[11.5px] grid grid-cols-2 gap-x-4 gap-y-1">
+            <div class="border border-black rounded p-2 mb-2.5 bg-slate-50 text-[11.5px] grid grid-cols-2 gap-x-4 gap-y-1">
               <div><strong>สังกัดพรรค / คณะสี:</strong> ${escapeHTML(partyTxt)}</div>
               <div><strong>ระดับใบเตือน:</strong> ${blank ? 'ใบเหลือง / ใบส้ม / ใบแดง' : `${escapeHTML(meta.shortTitle)} (${escapeHTML(offenseCntTxt)})`}</div>
               <div><strong>ผู้สมัคร / บุคคลที่เกี่ยวข้อง:</strong> ${escapeHTML(studentTxt)}</div>
@@ -1466,6 +1466,24 @@
             </div>
 
             ${photosSectionHtml}
+
+            <!-- ส่วนลงนามรับทราบภาพหลักฐานประกอบ (สำหรับผู้รับแจ้งเตือน) -->
+            <div class="border-2 border-black rounded p-2.5 mt-3 bg-white text-[11.5px]" style="break-inside: avoid; page-break-inside: avoid;">
+              <div class="font-bold text-center border-b border-dotted border-black pb-1 mb-1.5">
+                ส่วนลงนามรับทราบเอกสารแนบท้าย (ประมวลภาพหลักฐานประกอบ)
+              </div>
+              <div class="flex flex-row items-center justify-between gap-4 px-2 pt-0.5">
+                <div class="text-[11px] text-slate-800 leading-relaxed flex-1">
+                  ข้าพเจ้าได้ตรวจสอบและรับทราบภาพหลักฐานประกอบการแจ้งเตือนตามเอกสารแนบท้ายหนังสือฉบับนี้เรียบร้อยแล้ว
+                </div>
+                <div class="text-center space-y-1 shrink-0 min-w-[240px] pt-1">
+                  <div>ลงชื่อ........................................................ผู้รับแจ้งเตือน</div>
+                  <div>( ${escapeHTML(studentSignName)} )</div>
+                  <div class="text-[10.5px] font-semibold text-slate-800">นักเรียนผู้รับแจ้งเตือน / ผู้ถูกตักเตือน</div>
+                  <div class="text-[10.5px]">วันที่........../........../..........</div>
+                </div>
+              </div>
+            </div>
           `;
         } else {
           appendixArea.classList.add('hidden');
