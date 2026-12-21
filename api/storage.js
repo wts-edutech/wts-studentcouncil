@@ -330,6 +330,8 @@ export async function POST(request) {
         warningCustomTitle: body.warningCustomTitle !== undefined ? String(body.warningCustomTitle).trim() : (prevReport.warningCustomTitle || ''),
         warningCustomDetail: body.warningCustomDetail !== undefined ? String(body.warningCustomDetail).trim() : (prevReport.warningCustomDetail || ''),
         warningIssuedDate: body.warningIssuedDate !== undefined ? String(body.warningIssuedDate).trim() : (prevReport.warningIssuedDate || ''),
+        warningPhotoMode: body.warningPhotoMode !== undefined ? String(body.warningPhotoMode).trim() : (prevReport.warningPhotoMode || ''),
+        warningImages: Array.isArray(body.warningImages) ? body.warningImages.filter(Boolean).map(x => String(x).trim()) : (Array.isArray(prevReport.warningImages) ? prevReport.warningImages : undefined),
         warningIssuedAt: nextWarningLevel
           ? (body.warningLevel !== undefined && body.warningLevel !== prevReport.warningLevel ? nowFormatted : (prevReport.warningIssuedAt || nowFormatted))
           : '',

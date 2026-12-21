@@ -50,6 +50,20 @@
         border: none !important;
         box-shadow: none !important;
       }
+      .page-break-before-print {
+        break-before: page !important;
+        page-break-before: always !important;
+        padding-top: 2mm !important;
+      }
+    }
+    .compact-a4 .warn-table th,
+    .compact-a4 .warn-table td {
+      padding: 3px 6px;
+      line-height: 1.32;
+    }
+    .compact-a4 .warn-tier-row {
+      padding: 2.5px 6px;
+      margin-bottom: 2px;
     }
   </style>
 </head>
@@ -80,6 +94,11 @@
         <button type="button" id="btnSaveToReport" onclick="saveWarningToCloud(false)"
           class="hidden px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition items-center cursor-pointer shadow-xs">
           <i class="fa-solid fa-floppy-disk mr-1.5"></i> บันทึกผลใบเตือนลงระบบ
+        </button>
+        <button type="button" onclick="cyclePhotoLayoutMode()" id="btnQuickPhotoMode"
+          class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition inline-flex items-center cursor-pointer shadow-xs"
+          title="คลิกเพื่อสลับรูปแบบการแสดงรูปภาพหลักฐานประกอบ">
+          <i class="fa-regular fa-images mr-1.5"></i> <span id="btnQuickPhotoModeLabel">รูปภาพ: แสดงในหน้าแรก</span>
         </button>
         <button type="button" onclick="openLinePreviewModal()"
           class="px-3 py-2 rounded-lg bg-[#06C755] hover:bg-[#05b34c] text-white font-bold transition inline-flex items-center cursor-pointer shadow-xs">
@@ -245,6 +264,50 @@
           </div>
         </div>
 
+        <!-- แถวที่ 4.5: รูปภาพหลักฐานประกอบในหนังสือใบเตือน -->
+        <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-[#16325c] flex items-center gap-1.5 text-xs sm:text-sm">
+                <i class="fa-solid fa-camera-retro text-indigo-700"></i>
+                <span>รูปภาพหลักฐานประกอบในหนังสือแจ้งใบเตือน</span>
+                <span id="photoCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 text-[11px] font-extrabold">0 รูป</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-0.5">ระบบดึงรูปหลักฐานจากเรื่องร้องเรียนให้อัตโนมัติ สามารถแนบรูปเพิ่ม ติ๊กเลือกเฉพาะรูปที่ใช้ หรือสลับโหมดขยายใหญ่แผ่นที่ 2 ได้</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-2xs transition">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span id="lblUploadExtraPhoto">+ แนบรูปภาพประกอบเพิ่ม</span>
+                <input type="file" id="inpExtraPhotosFile" accept="image/*" multiple onchange="handleUploadExtraPhotos(event)" class="hidden">
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+            <div class="lg:col-span-5 space-y-1.5">
+              <label class="block font-bold text-slate-700">รูปแบบการจัดวางรูปภาพบนกระดาษ A4</label>
+              <select id="selPhotoMode" onchange="setPhotoLayoutMode(this.value)" class="gov-select w-full text-xs font-bold bg-white">
+                <option value="inline">1. แสดงรูปประกอบในตารางหน้าแรก (1 แผ่นจบ)</option>
+                <option value="appendix">2. แยกหน้าภาคผนวกภาพขนาดใหญ่ (แผ่นที่ 2 ชัดเจน)</option>
+                <option value="both">3. แสดงทั้งหน้าแรก + แผ่นที่ 2 ภาพขยายใหญ่</option>
+                <option value="none">4. ไม่แสดงรูปภาพในหนังสือ</option>
+              </select>
+              <div class="pt-1">
+                <label class="block font-bold text-slate-700 mb-1">ลิงก์หลักฐานอ้างอิง (ถ้ามี เช่น คลิป/โพสต์)</label>
+                <input type="text" id="inpEvidenceLink" oninput="renderDocument()" class="gov-input w-full text-xs bg-white" placeholder="เช่น ลิงก์โพสต์ TikTok / Instagram (ถ้ามี)">
+              </div>
+            </div>
+
+            <div class="lg:col-span-7">
+              <label class="block font-bold text-slate-700 mb-1">รายการรูปภาพที่จะแสดงในหนังสือ (คลิกที่รูปเพื่อดูภาพขยาย / ติ๊กเลือกได้)</label>
+              <div id="editorPhotosList" class="flex flex-wrap gap-2.5 p-2.5 rounded-lg bg-white border border-slate-200 min-h-[76px] items-center">
+                <span class="text-slate-400 italic text-xs">ยังไม่มีรูปภาพหลักฐานแนบ (กดปุ่ม "+ แนบรูปภาพประกอบเพิ่ม" ด้านขวาบนเพื่ออัปโหลดรูปได้)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- แถวที่ 5: ผู้ลงนามออกหนังสือ -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200">
           <div>
@@ -290,14 +353,38 @@
     <span>เลื่อนซ้าย-ขวาเพื่อตรวจทานกระดาษ A4 หรือกดปุ่ม <strong>"พิมพ์ A4 / บันทึก PDF"</strong> ด้านบน</span>
   </div>
 
-  <!-- กระดาษ A4 ทางการ -->
-  <div class="w-full overflow-x-auto px-2 sm:px-0">
+  <!-- กระดาษ A4 ทางการ (หน้า 1 และหน้าภาคผนวกรูปภาพถ้าเลือกโหมดแผ่นที่ 2) -->
+  <div class="w-full overflow-x-auto px-2 sm:px-0 space-y-4 print:space-y-0">
     <div id="printArea" class="a4-page print-doc mx-auto bg-white shadow-lg">
       <div id="warningDocContent">
         <div class="text-center py-20 text-slate-400">
           <i class="fa-solid fa-spinner fa-spin text-3xl mb-2"></i>
           <p>กำลังจัดเตรียมหนังสือแจ้งการตักเตือนขนาด A4...</p>
         </div>
+      </div>
+    </div>
+
+    <div id="appendixPrintArea" class="hidden a4-page print-doc page-break-before-print mx-auto bg-white shadow-lg">
+      <div id="warningAppendixContent"></div>
+    </div>
+  </div>
+
+  <!-- Modal ดูภาพหลักฐานขยายเต็มจอ -->
+  <div id="photoLightboxModal" onclick="closePhotoLightbox()" class="no-print hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-3 sm:p-6">
+    <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-4 py-2.5 bg-slate-800 text-white flex items-center justify-between text-xs">
+        <span id="photoLightboxCaption" class="font-bold text-amber-300">ภาพหลักฐานประกอบ</span>
+        <div class="flex items-center gap-2">
+          <a id="photoLightboxNewTab" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold">
+            <i class="fa-solid fa-up-right-from-square mr-1"></i>เปิดแท็บใหม่
+          </a>
+          <button type="button" onclick="closePhotoLightbox()" class="px-2 py-1 text-slate-300 hover:text-white cursor-pointer">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-3 overflow-auto flex-1 flex items-center justify-center bg-black/60">
+        <img id="photoLightboxImg" src="" alt="ภาพหลักฐานขยาย" class="max-w-full max-h-[80vh] object-contain rounded">
       </div>
     </div>
   </div>
@@ -351,6 +438,15 @@
 
     let allReportsCache = [];
     let allPartiesLookup = []; // [{ key, label, partyName, candidateNumber, advisorName, leaderName, members: [{name, role, room}] }]
+    let currentPhotoMode = 'inline'; // 'inline' | 'appendix' | 'both' | 'none'
+    let evidencePhotosList = []; // [{ url: string, enabled: boolean, isCustom: boolean }]
+
+    const PHOTO_MODE_LABELS = {
+      inline: 'รูปภาพ: แสดงในหน้าแรก',
+      appendix: 'รูปภาพ: แยกแผ่น 2 ขยายใหญ่',
+      both: 'รูปภาพ: หน้าแรก + แผ่น 2',
+      none: 'รูปภาพ: ซ่อนรูป'
+    };
 
     const LEVEL_META = {
       yellow: {
@@ -775,6 +871,26 @@
       if (rep.warningSignerName) document.getElementById('inpSignerName').value = rep.warningSignerName;
       if (rep.warningSignerRole) document.getElementById('inpSignerRole').value = rep.warningSignerRole;
 
+      // ดึงรูปภาพหลักฐานประกอบและลิงก์หลักฐานจากเรื่องร้องเรียนอัตโนมัติ
+      const rawImgs = Array.isArray(rep.warningImages) && rep.warningImages.length > 0
+        ? rep.warningImages
+        : (Array.isArray(rep.evidenceImages) ? rep.evidenceImages : []);
+      evidencePhotosList = rawImgs.filter(Boolean).map(u => ({
+        url: String(u).trim(),
+        enabled: true,
+        isCustom: false
+      }));
+      const evLinkEl = document.getElementById('inpEvidenceLink');
+      if (evLinkEl) evLinkEl.value = rep.evidenceLink || '';
+
+      if (rep.warningPhotoMode && PHOTO_MODE_LABELS[rep.warningPhotoMode]) {
+        currentPhotoMode = rep.warningPhotoMode;
+      } else {
+        currentPhotoMode = 'inline';
+      }
+      syncPhotoModeControlsUI();
+      renderEditorPhotosList();
+
       // จับคู่พรรคเพื่อดึงชื่อหัวหน้าพรรคและครูที่ปรึกษาอัตโนมัติทันที
       const matchedParty = matchPartyFromTargetText(rep.targetParty, rep.targetPerson);
       const selParty = document.getElementById('selApplicationParty');
@@ -797,6 +913,10 @@
       if (!repId) {
         activeReportId = '';
         document.getElementById('inpRefCode').value = '-';
+        evidencePhotosList = evidencePhotosList.filter(p => p.isCustom);
+        const evLinkEl = document.getElementById('inpEvidenceLink');
+        if (evLinkEl) evLinkEl.value = '';
+        renderEditorPhotosList();
         updateCloudSaveButtonsVisibility();
         renderDocument();
         return;
@@ -805,6 +925,164 @@
       if (found) {
         fillFormFromReport(found);
       }
+    }
+
+    function syncPhotoModeControlsUI() {
+      const sel = document.getElementById('selPhotoMode');
+      if (sel) sel.value = currentPhotoMode;
+      const quickLbl = document.getElementById('btnQuickPhotoModeLabel');
+      if (quickLbl) quickLbl.textContent = PHOTO_MODE_LABELS[currentPhotoMode] || PHOTO_MODE_LABELS.inline;
+    }
+
+    function setPhotoLayoutMode(mode) {
+      if (!PHOTO_MODE_LABELS[mode]) return;
+      currentPhotoMode = mode;
+      syncPhotoModeControlsUI();
+      renderDocument();
+    }
+
+    function cyclePhotoLayoutMode() {
+      const order = ['inline', 'appendix', 'both', 'none'];
+      const nextIdx = (order.indexOf(currentPhotoMode) + 1) % order.length;
+      setPhotoLayoutMode(order[nextIdx]);
+      showWarnToast(`สลับรูปแบบเป็น "${PHOTO_MODE_LABELS[currentPhotoMode]}"`);
+    }
+
+    function getActiveEvidencePhotos() {
+      return evidencePhotosList.filter(p => p && p.url && p.enabled);
+    }
+
+    function renderEditorPhotosList() {
+      const wrap = document.getElementById('editorPhotosList');
+      const badge = document.getElementById('photoCountBadge');
+      const activeCnt = getActiveEvidencePhotos().length;
+      if (badge) {
+        badge.textContent = evidencePhotosList.length > 0
+          ? `เลือกแสดง ${activeCnt} / ${evidencePhotosList.length} รูป`
+          : '0 รูป';
+      }
+      if (!wrap) return;
+      if (evidencePhotosList.length === 0) {
+        wrap.innerHTML = '<span class="text-slate-400 italic text-xs">ไม่มีรูปภาพหลักฐานแนบในเรื่องนี้ (กดปุ่ม "+ แนบรูปภาพประกอบเพิ่ม" ด้านบนเพื่ออัปโหลดรูปได้)</span>';
+        return;
+      }
+      wrap.innerHTML = evidencePhotosList.map((item, idx) => `
+        <div class="relative group rounded-lg border-2 ${item.enabled ? 'border-indigo-600 bg-indigo-50/40' : 'border-slate-200 bg-slate-100 opacity-55'} p-1.5 flex flex-col items-center gap-1 w-[94px]">
+          <div onclick="openPhotoLightbox('${escapeHTML(item.url)}', 'ภาพหลักฐานประกอบที่ ${idx + 1}')"
+            class="w-[78px] h-[64px] bg-white border border-slate-200 rounded overflow-hidden cursor-zoom-in flex items-center justify-center"
+            title="คลิกเพื่อขยายดูภาพเต็ม">
+            <img src="${escapeHTML(item.url)}" alt="หลักฐาน ${idx + 1}" class="w-full h-full object-cover">
+          </div>
+          <div class="flex items-center justify-between w-full px-0.5 text-[10.5px]">
+            <label class="inline-flex items-center gap-1 cursor-pointer font-bold text-slate-800 select-none">
+              <input type="checkbox" ${item.enabled ? 'checked' : ''} onchange="toggleEvidencePhoto(${idx})" class="rounded text-indigo-600 cursor-pointer">
+              <span>ภาพ ${idx + 1}</span>
+            </label>
+            <button type="button" onclick="removeEvidencePhoto(${idx})" class="text-rose-600 hover:text-rose-800 px-1 cursor-pointer" title="นำรูปนี้ออก">
+              <i class="fa-solid fa-trash-can text-[10px]"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleEvidencePhoto(idx) {
+      if (!evidencePhotosList[idx]) return;
+      evidencePhotosList[idx].enabled = !evidencePhotosList[idx].enabled;
+      renderEditorPhotosList();
+      renderDocument();
+    }
+
+    function removeEvidencePhoto(idx) {
+      if (!evidencePhotosList[idx]) return;
+      evidencePhotosList.splice(idx, 1);
+      renderEditorPhotosList();
+      renderDocument();
+    }
+
+    function compressImageFileToDataUrl(file, maxSide = 1280) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (Math.max(w, h) > maxSide) {
+              const s = maxSide / Math.max(w, h);
+              w = Math.round(w * s);
+              h = Math.round(h * s);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.84));
+          };
+          img.onerror = () => resolve(String(ev.target?.result || ''));
+          img.src = ev.target?.result;
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleUploadExtraPhotos(event) {
+      const files = Array.from(event.target?.files || []);
+      if (!files.length) return;
+      const lbl = document.getElementById('lblUploadExtraPhoto');
+      const origTxt = lbl ? lbl.textContent : '+ แนบรูปภาพประกอบเพิ่ม';
+      if (lbl) lbl.textContent = 'กำลังอัปโหลดรูป...';
+
+      try {
+        for (const f of files) {
+          const dataUrl = await compressImageFileToDataUrl(f);
+          if (!dataUrl) continue;
+          let finalUrl = dataUrl;
+          try {
+            const res = await fetch('/api/upload', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                dataUrl,
+                folder: 'evidence',
+                fileName: f.name || 'warning-evidence.jpg'
+              })
+            });
+            const j = await res.json().catch(() => null);
+            if (res.ok && j && j.ok && j.url) {
+              finalUrl = j.url;
+            }
+          } catch (_) {}
+          evidencePhotosList.push({ url: finalUrl, enabled: true, isCustom: true });
+        }
+        if (currentPhotoMode === 'none') {
+          currentPhotoMode = 'inline';
+          syncPhotoModeControlsUI();
+        }
+        renderEditorPhotosList();
+        renderDocument();
+        showWarnToast(`✅ แนบรูปภาพหลักฐานประกอบเพิ่มเรียบร้อยแล้ว (${files.length} รูป)`);
+      } finally {
+        if (lbl) lbl.textContent = origTxt;
+        event.target.value = '';
+      }
+    }
+
+    function openPhotoLightbox(src, caption = 'ภาพหลักฐานประกอบ') {
+      const modal = document.getElementById('photoLightboxModal');
+      const img = document.getElementById('photoLightboxImg');
+      const cap = document.getElementById('photoLightboxCaption');
+      const link = document.getElementById('photoLightboxNewTab');
+      if (!modal || !img) return;
+      img.src = src;
+      if (cap) cap.textContent = caption;
+      if (link) link.href = src;
+      modal.classList.remove('hidden');
+    }
+
+    function closePhotoLightbox() {
+      const modal = document.getElementById('photoLightboxModal');
+      if (modal) modal.classList.add('hidden');
     }
 
     function getFormValues() {
@@ -830,12 +1108,17 @@
         reviewerName: document.getElementById('inpReviewerName')?.value.trim() || '',
         reviewerRole: document.getElementById('inpReviewerRole')?.value.trim() || 'คณะกรรมการการจัดการเลือกตั้ง',
         signerName: document.getElementById('inpSignerName')?.value.trim() || '',
-        signerRole: document.getElementById('inpSignerRole')?.value.trim() || 'คณะกรรมการการจัดการเลือกตั้ง'
+        signerRole: document.getElementById('inpSignerRole')?.value.trim() || 'คณะกรรมการการจัดการเลือกตั้ง',
+        evidenceLink: document.getElementById('inpEvidenceLink')?.value.trim() || '',
+        activePhotos: getActiveEvidencePhotos()
       };
     }
 
     function renderDocument() {
       const container = document.getElementById('warningDocContent');
+      const printArea = document.getElementById('printArea');
+      const appendixArea = document.getElementById('appendixPrintArea');
+      const appendixContainer = document.getElementById('warningAppendixContent');
       if (!container) return;
 
       const v = getFormValues();
@@ -844,6 +1127,15 @@
       const deptName = cfg.departmentName || 'กลุ่มบริหารกิจการนักเรียน';
       const year = cfg.academicYear || '2570';
       const blank = isBlankMode;
+
+      const activePhotos = v.activePhotos || [];
+      const showInlinePhotos = !blank && activePhotos.length > 0 && (currentPhotoMode === 'inline' || currentPhotoMode === 'both');
+      const showAppendixPhotos = !blank && activePhotos.length > 0 && (currentPhotoMode === 'appendix' || currentPhotoMode === 'both');
+      const showBlankPhotoBox = blank && currentPhotoMode !== 'none';
+
+      if (printArea) {
+        printArea.classList.toggle('compact-a4', showInlinePhotos || showBlankPhotoBox);
+      }
 
       let logo1 = cfg.schoolLogo || (typeof DEFAULT_SCHOOL_LOGO !== 'undefined' ? DEFAULT_SCHOOL_LOGO : 'assets/images/school-logo-transparent.png');
       if (!logo1 || typeof logo1 !== 'string' || logo1.includes('iVBORw0KGgoAAAANSUhEUgAAACgAAAAyCAYAAAAus5mQ')) {
@@ -977,8 +1269,47 @@
               </tr>
               <tr>
                 <td class="font-bold bg-slate-100">รายละเอียดพฤติการณ์</td>
-                <td colspan="3">${detailHtml}</td>
+                <td colspan="3">
+                  ${detailHtml}
+                  ${(!blank && v.evidenceLink) ? `<div class="text-[10.8px] text-slate-700 mt-0.5 break-all"><strong>ลิงก์หลักฐานอ้างอิง:</strong> ${escapeHTML(v.evidenceLink)}</div>` : ''}
+                </td>
               </tr>
+              ${showInlinePhotos ? `
+              <tr>
+                <td class="font-bold bg-slate-100">รูปภาพหลักฐานประกอบ<br><span class="font-normal text-[10px] text-slate-600">(${activePhotos.length} ภาพ)</span></td>
+                <td colspan="3">
+                  <div class="grid ${activePhotos.length === 1 ? 'grid-cols-1 max-w-[240px]' : activePhotos.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-2 py-0.5">
+                    ${activePhotos.slice(0, 6).map((p, i) => `
+                      <div onclick="openPhotoLightbox('${escapeHTML(p.url)}', 'ภาพหลักฐานประกอบที่ ${i + 1}')"
+                        class="border border-slate-400 rounded-xs bg-slate-50 p-1 flex flex-col items-center justify-between cursor-zoom-in"
+                        title="คลิกเพื่อขยายดูภาพขนาดเต็ม">
+                        <div class="w-full flex items-center justify-center overflow-hidden bg-white" style="height: ${activePhotos.length >= 4 ? '2.4cm' : '3.3cm'};">
+                          <img src="${escapeHTML(p.url)}" alt="หลักฐานที่ ${i + 1}" class="max-w-full max-h-full object-contain">
+                        </div>
+                        <div class="text-[9.8px] font-semibold text-slate-700 mt-0.5">ภาพหลักฐานที่ ${i + 1}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </td>
+              </tr>
+              ` : (!blank && currentPhotoMode === 'appendix' && activePhotos.length > 0) ? `
+              <tr>
+                <td class="font-bold bg-slate-100">รูปภาพหลักฐานประกอบ</td>
+                <td colspan="3" class="font-semibold text-slate-800">
+                  ปรากฏตามเอกสารแนบท้ายหนังสือแจ้งการตักเตือนฉบับนี้ (จำนวน ${activePhotos.length} ภาพ — แผ่นที่ 2)
+                </td>
+              </tr>
+              ` : showBlankPhotoBox ? `
+              <tr>
+                <td class="font-bold bg-slate-100">รูปภาพหลักฐานประกอบ<br><span class="font-normal text-[10px] text-slate-600">(ถ้ามี)</span></td>
+                <td colspan="3">
+                  <div class="grid grid-cols-2 gap-2 py-0.5">
+                    <div class="border border-dashed border-slate-400 rounded-xs h-[2.8cm] flex items-center justify-center text-[10px] text-slate-400">พื้นที่ติดภาพหลักฐานที่ 1 (ถ้ามี)</div>
+                    <div class="border border-dashed border-slate-400 rounded-xs h-[2.8cm] flex items-center justify-center text-[10px] text-slate-400">พื้นที่ติดภาพหลักฐานที่ 2 (ถ้ามี)</div>
+                  </div>
+                </td>
+              </tr>
+              ` : ''}
             </tbody>
           </table>
         </div>
@@ -1060,6 +1391,64 @@
           </div>
         </div>
       `;
+
+      // ส่วนแผ่นที่ 2: เอกสารแนบท้าย ประมวลภาพหลักฐานขนาดใหญ่ชัดเจน (เฉพาะเมื่อเลือกโหมด appendix หรือ both)
+      if (appendixArea && appendixContainer) {
+        if (showAppendixPhotos) {
+          appendixArea.classList.remove('hidden');
+          const gridCls = activePhotos.length === 1
+            ? 'grid-cols-1'
+            : 'grid-cols-2';
+          const imgMaxH = activePhotos.length === 1
+            ? '18.5cm'
+            : activePhotos.length === 2
+            ? '16cm'
+            : '9.8cm';
+
+          appendixContainer.innerHTML = `
+            <div class="border-b-2 border-black pb-2 mb-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <div class="flex items-center space-x-1.5 shrink-0">${logosHtml}</div>
+                <div>
+                  <div class="text-[14.5px] font-extrabold text-black">เอกสารแนบท้ายหนังสือแจ้งการตักเตือนและพิจารณาโทษ (ประมวลภาพหลักฐานประกอบ)</div>
+                  <div class="text-[11.5px] text-slate-800">${escapeHTML(schoolName)} • คณะกรรมการการจัดการเลือกตั้ง ประจำปีการศึกษา ${escapeHTML(year)}</div>
+                </div>
+              </div>
+              <div class="text-right text-[11px] shrink-0">
+                <div class="font-bold">แผ่นที่ 2 (ภาคผนวกหลักฐาน)</div>
+                <div>อ้างถึงหนังสือเลขที่: <strong>${escapeHTML(docNoTxt)}</strong></div>
+                <div class="font-mono text-[10.5px]">รหัสเรื่อง: ${escapeHTML(refCodeTxt)}</div>
+              </div>
+            </div>
+
+            <div class="border border-black rounded p-2 mb-3 bg-slate-50 text-[11.5px] grid grid-cols-2 gap-x-4 gap-y-1">
+              <div><strong>สังกัดพรรค / คณะสี:</strong> ${escapeHTML(partyTxt)}</div>
+              <div><strong>ระดับใบเตือน:</strong> ${escapeHTML(meta.shortTitle)} (${escapeHTML(offenseCntTxt)})</div>
+              <div><strong>ผู้สมัคร / บุคคลที่เกี่ยวข้อง:</strong> ${escapeHTML(studentTxt)}</div>
+              <div><strong>ฐานความผิด:</strong> ${escapeHTML(catTxt)}</div>
+              ${v.evidenceLink ? `<div class="col-span-2 break-all"><strong>ลิงก์หลักฐานอ้างอิง:</strong> ${escapeHTML(v.evidenceLink)}</div>` : ''}
+            </div>
+
+            <div class="grid ${gridCls} gap-3">
+              ${activePhotos.map((p, idx) => `
+                <div onclick="openPhotoLightbox('${escapeHTML(p.url)}', 'ภาพหลักฐานประกอบที่ ${idx + 1}')"
+                  class="border border-black rounded p-2 bg-white flex flex-col items-center justify-between cursor-zoom-in"
+                  style="break-inside: avoid; page-break-inside: avoid;">
+                  <div class="w-full flex items-center justify-center bg-slate-50 border border-slate-200 rounded-xs overflow-hidden p-1" style="max-height: ${imgMaxH}; min-height: 5.5cm;">
+                    <img src="${escapeHTML(p.url)}" alt="ภาพหลักฐานที่ ${idx + 1}" style="max-height: calc(${imgMaxH} - 0.4cm);" class="max-w-full object-contain">
+                  </div>
+                  <div class="w-full text-center font-bold text-[11.5px] text-black pt-1.5 mt-1 border-t border-dotted border-slate-400">
+                    ภาพหลักฐานประกอบที่ ${idx + 1} (จากทั้งหมด ${activePhotos.length} ภาพ)
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          appendixArea.classList.add('hidden');
+          appendixContainer.innerHTML = '';
+        }
+      }
     }
 
     async function saveWarningToCloud(andPrint = false) {
@@ -1089,7 +1478,9 @@
             warningSignerRole: v.signerRole,
             warningCustomTitle: v.category,
             warningCustomDetail: v.detail,
-            warningIssuedDate: v.issuedDate
+            warningIssuedDate: v.issuedDate,
+            warningPhotoMode: currentPhotoMode,
+            warningImages: getActiveEvidencePhotos().map(p => p.url)
           })
         });
         const j = await res.json().catch(() => ({}));
@@ -1134,6 +1525,8 @@
         `⚠️ ประเด็นความผิด (${v.offenseCount || v.meta.offenseDefault}): ${v.category || '-'}`,
         v.whenWhere && v.whenWhere !== '-' ? `📍 วัน-เวลา / ช่องทาง: ${v.whenWhere}` : null,
         v.detail ? `📝 ข้อเท็จจริง: ${v.detail}` : null,
+        v.activePhotos && v.activePhotos.length > 0 ? `🖼️ มีภาพหลักฐานประกอบในหนังสือใบเตือน: ${v.activePhotos.length} ภาพ` : null,
+        v.evidenceLink ? `🔗 ลิงก์หลักฐานอ้างอิง: ${v.evidenceLink}` : null,
         ``,
         `⚖️ มติ กกต. / คำสั่งดำเนินการ:`,
         `${v.meta.emoji} ${v.actionOrder || v.meta.defaultOrder}`,
