@@ -82,7 +82,7 @@
             <i class="fa-solid fa-file-shield"></i>
             <span>ระบบออกหนังสือแจ้งนักเรียนเรื่องใบเตือน (ใบเหลือง • ใบส้ม • ใบแดง)</span>
           </div>
-          <div class="text-[11px] text-slate-300">ขนาดมาตรฐานกระดาษ A4 (1 หน้ากระดาษ พร้อมส่วนลงนามรับทราบของนักเรียนและครูที่ปรึกษาพรรค)</div>
+          <div class="text-[11px] text-slate-300">ขนาดมาตรฐานกระดาษ A4 (หน้า 1 หนังสือแจ้งใบเตือนและลงนามรับทราบ • หน้า 2 รูปภาพหลักฐานประกอบ)</div>
         </div>
       </div>
 
@@ -98,7 +98,7 @@
         <button type="button" onclick="cyclePhotoLayoutMode()" id="btnQuickPhotoMode"
           class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition inline-flex items-center cursor-pointer shadow-xs"
           title="คลิกเพื่อสลับรูปแบบการแสดงรูปภาพหลักฐานประกอบ">
-          <i class="fa-regular fa-images mr-1.5"></i> <span id="btnQuickPhotoModeLabel">รูปภาพ: แสดงในหน้าแรก</span>
+          <i class="fa-regular fa-images mr-1.5"></i> <span id="btnQuickPhotoModeLabel">รูปภาพ: กระดาษหน้า 2</span>
         </button>
         <button type="button" onclick="openLinePreviewModal()"
           class="px-3 py-2 rounded-lg bg-[#06C755] hover:bg-[#05b34c] text-white font-bold transition inline-flex items-center cursor-pointer shadow-xs">
@@ -288,9 +288,9 @@
             <div class="lg:col-span-5 space-y-1.5">
               <label class="block font-bold text-slate-700">รูปแบบการจัดวางรูปภาพบนกระดาษ A4</label>
               <select id="selPhotoMode" onchange="setPhotoLayoutMode(this.value)" class="gov-select w-full text-xs font-bold bg-white">
-                <option value="inline">1. แสดงรูปประกอบในตารางหน้าแรก (1 แผ่นจบ)</option>
-                <option value="appendix">2. แยกหน้าภาคผนวกภาพขนาดใหญ่ (แผ่นที่ 2 ชัดเจน)</option>
-                <option value="both">3. แสดงทั้งหน้าแรก + แผ่นที่ 2 ภาพขยายใหญ่</option>
+                <option value="appendix" selected>1. แสดงรูปภาพประกอบในกระดาษหน้า 2 (ค่าเริ่มต้น - ภาพใหญ่ชัดเจน)</option>
+                <option value="inline">2. แสดงรูปประกอบรวมในหน้าแรก (1 แผ่นจบ)</option>
+                <option value="both">3. แสดงทั้งหน้าแรก + กระดาษหน้า 2 ภาพขยายใหญ่</option>
                 <option value="none">4. ไม่แสดงรูปภาพในหนังสือ</option>
               </select>
               <div class="pt-1">
@@ -438,13 +438,13 @@
 
     let allReportsCache = [];
     let allPartiesLookup = []; // [{ key, label, partyName, candidateNumber, advisorName, leaderName, members: [{name, role, room}] }]
-    let currentPhotoMode = 'inline'; // 'inline' | 'appendix' | 'both' | 'none'
+    let currentPhotoMode = 'appendix'; // 'appendix' | 'inline' | 'both' | 'none'
     let evidencePhotosList = []; // [{ url: string, enabled: boolean, isCustom: boolean }]
 
     const PHOTO_MODE_LABELS = {
+      appendix: 'รูปภาพ: กระดาษหน้า 2',
       inline: 'รูปภาพ: แสดงในหน้าแรก',
-      appendix: 'รูปภาพ: แยกแผ่น 2 ขยายใหญ่',
-      both: 'รูปภาพ: หน้าแรก + แผ่น 2',
+      both: 'รูปภาพ: หน้าแรก + หน้า 2',
       none: 'รูปภาพ: ซ่อนรูป'
     };
 
@@ -886,7 +886,7 @@
       if (rep.warningPhotoMode && PHOTO_MODE_LABELS[rep.warningPhotoMode]) {
         currentPhotoMode = rep.warningPhotoMode;
       } else {
-        currentPhotoMode = 'inline';
+        currentPhotoMode = 'appendix';
       }
       syncPhotoModeControlsUI();
       renderEditorPhotosList();
@@ -931,7 +931,7 @@
       const sel = document.getElementById('selPhotoMode');
       if (sel) sel.value = currentPhotoMode;
       const quickLbl = document.getElementById('btnQuickPhotoModeLabel');
-      if (quickLbl) quickLbl.textContent = PHOTO_MODE_LABELS[currentPhotoMode] || PHOTO_MODE_LABELS.inline;
+      if (quickLbl) quickLbl.textContent = PHOTO_MODE_LABELS[currentPhotoMode] || PHOTO_MODE_LABELS.appendix;
     }
 
     function setPhotoLayoutMode(mode) {
@@ -942,7 +942,7 @@
     }
 
     function cyclePhotoLayoutMode() {
-      const order = ['inline', 'appendix', 'both', 'none'];
+      const order = ['appendix', 'inline', 'both', 'none'];
       const nextIdx = (order.indexOf(currentPhotoMode) + 1) % order.length;
       setPhotoLayoutMode(order[nextIdx]);
       showWarnToast(`สลับรูปแบบเป็น "${PHOTO_MODE_LABELS[currentPhotoMode]}"`);
@@ -1056,7 +1056,7 @@
           evidencePhotosList.push({ url: finalUrl, enabled: true, isCustom: true });
         }
         if (currentPhotoMode === 'none') {
-          currentPhotoMode = 'inline';
+          currentPhotoMode = 'appendix';
           syncPhotoModeControlsUI();
         }
         renderEditorPhotosList();
@@ -1131,10 +1131,11 @@
       const activePhotos = v.activePhotos || [];
       const showInlinePhotos = !blank && activePhotos.length > 0 && (currentPhotoMode === 'inline' || currentPhotoMode === 'both');
       const showAppendixPhotos = !blank && activePhotos.length > 0 && (currentPhotoMode === 'appendix' || currentPhotoMode === 'both');
-      const showBlankPhotoBox = blank && currentPhotoMode !== 'none';
+      const showBlankInlinePhotoBox = blank && (currentPhotoMode === 'inline' || currentPhotoMode === 'both');
+      const showBlankAppendixPage = blank && currentPhotoMode === 'appendix';
 
       if (printArea) {
-        printArea.classList.toggle('compact-a4', showInlinePhotos || showBlankPhotoBox);
+        printArea.classList.toggle('compact-a4', showInlinePhotos || showBlankInlinePhotoBox);
       }
 
       let logo1 = cfg.schoolLogo || (typeof DEFAULT_SCHOOL_LOGO !== 'undefined' ? DEFAULT_SCHOOL_LOGO : 'assets/images/school-logo-transparent.png');
@@ -1296,10 +1297,17 @@
               <tr>
                 <td class="font-bold bg-slate-100">รูปภาพหลักฐานประกอบ</td>
                 <td colspan="3" class="font-semibold text-slate-800">
-                  ปรากฏตามเอกสารแนบท้ายหนังสือแจ้งการตักเตือนฉบับนี้ (จำนวน ${activePhotos.length} ภาพ — แผ่นที่ 2)
+                  ปรากฏตามเอกสารแนบท้ายหนังสือแจ้งการตักเตือนฉบับนี้ (กระดาษหน้าที่ 2 — จำนวน ${activePhotos.length} ภาพ)
                 </td>
               </tr>
-              ` : showBlankPhotoBox ? `
+              ` : showBlankAppendixPage ? `
+              <tr>
+                <td class="font-bold bg-slate-100">รูปภาพหลักฐานประกอบ</td>
+                <td colspan="3" class="text-slate-700">
+                  ปรากฏตามเอกสารแนบท้ายหนังสือแจ้งการตักเตือนฉบับนี้ (กระดาษหน้าที่ 2 — ถ้ามี)
+                </td>
+              </tr>
+              ` : showBlankInlinePhotoBox ? `
               <tr>
                 <td class="font-bold bg-slate-100">รูปภาพหลักฐานประกอบ<br><span class="font-normal text-[10px] text-slate-600">(ถ้ามี)</span></td>
                 <td colspan="3">
@@ -1392,18 +1400,46 @@
         </div>
       `;
 
-      // ส่วนแผ่นที่ 2: เอกสารแนบท้าย ประมวลภาพหลักฐานขนาดใหญ่ชัดเจน (เฉพาะเมื่อเลือกโหมด appendix หรือ both)
+      // ส่วนแผ่นที่ 2: เอกสารแนบท้าย ประมวลภาพหลักฐานขนาดใหญ่ชัดเจน (ค่าเริ่มต้น กระดาษหน้า 2)
       if (appendixArea && appendixContainer) {
-        if (showAppendixPhotos) {
+        if (showAppendixPhotos || showBlankAppendixPage) {
           appendixArea.classList.remove('hidden');
-          const gridCls = activePhotos.length === 1
+          const gridCls = (!blank && activePhotos.length === 1)
             ? 'grid-cols-1'
             : 'grid-cols-2';
-          const imgMaxH = activePhotos.length === 1
+          const imgMaxH = (!blank && activePhotos.length === 1)
             ? '18.5cm'
-            : activePhotos.length === 2
-            ? '16cm'
-            : '9.8cm';
+            : (!blank && activePhotos.length === 2)
+            ? '15.8cm'
+            : '8.8cm';
+
+          const photosSectionHtml = showBlankAppendixPage
+            ? `
+              <div class="grid grid-cols-2 gap-3">
+                <div class="border border-dashed border-slate-400 rounded p-3 h-[14cm] flex flex-col items-center justify-center text-slate-400 text-xs">
+                  <span>พื้นที่ติดรูปภาพหลักฐานประกอบที่ 1</span>
+                </div>
+                <div class="border border-dashed border-slate-400 rounded p-3 h-[14cm] flex flex-col items-center justify-center text-slate-400 text-xs">
+                  <span>พื้นที่ติดรูปภาพหลักฐานประกอบที่ 2</span>
+                </div>
+              </div>
+            `
+            : `
+              <div class="grid ${gridCls} gap-3">
+                ${activePhotos.map((p, idx) => `
+                  <div onclick="openPhotoLightbox('${escapeHTML(p.url)}', 'ภาพหลักฐานประกอบที่ ${idx + 1}')"
+                    class="border border-black rounded p-2 bg-white flex flex-col items-center justify-between cursor-zoom-in"
+                    style="break-inside: avoid; page-break-inside: avoid;">
+                    <div class="w-full flex items-center justify-center bg-slate-50 border border-slate-200 rounded-xs overflow-hidden p-1" style="max-height: ${imgMaxH}; min-height: 4.5cm;">
+                      <img src="${escapeHTML(p.url)}" alt="ภาพหลักฐานที่ ${idx + 1}" style="max-height: calc(${imgMaxH} - 0.4cm);" class="max-w-full object-contain">
+                    </div>
+                    <div class="w-full text-center font-bold text-[11.5px] text-black pt-1.5 mt-1 border-t border-dotted border-slate-400">
+                      ภาพหลักฐานประกอบที่ ${idx + 1} (จากทั้งหมด ${activePhotos.length} ภาพ)
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `;
 
           appendixContainer.innerHTML = `
             <div class="border-b-2 border-black pb-2 mb-3 flex items-center justify-between gap-3">
@@ -1415,7 +1451,7 @@
                 </div>
               </div>
               <div class="text-right text-[11px] shrink-0">
-                <div class="font-bold">แผ่นที่ 2 (ภาคผนวกหลักฐาน)</div>
+                <div class="font-bold">หน้าที่ 2 (ภาพหลักฐานประกอบ)</div>
                 <div>อ้างถึงหนังสือเลขที่: <strong>${escapeHTML(docNoTxt)}</strong></div>
                 <div class="font-mono text-[10.5px]">รหัสเรื่อง: ${escapeHTML(refCodeTxt)}</div>
               </div>
@@ -1423,26 +1459,13 @@
 
             <div class="border border-black rounded p-2 mb-3 bg-slate-50 text-[11.5px] grid grid-cols-2 gap-x-4 gap-y-1">
               <div><strong>สังกัดพรรค / คณะสี:</strong> ${escapeHTML(partyTxt)}</div>
-              <div><strong>ระดับใบเตือน:</strong> ${escapeHTML(meta.shortTitle)} (${escapeHTML(offenseCntTxt)})</div>
+              <div><strong>ระดับใบเตือน:</strong> ${blank ? 'ใบเหลือง / ใบส้ม / ใบแดง' : `${escapeHTML(meta.shortTitle)} (${escapeHTML(offenseCntTxt)})`}</div>
               <div><strong>ผู้สมัคร / บุคคลที่เกี่ยวข้อง:</strong> ${escapeHTML(studentTxt)}</div>
               <div><strong>ฐานความผิด:</strong> ${escapeHTML(catTxt)}</div>
-              ${v.evidenceLink ? `<div class="col-span-2 break-all"><strong>ลิงก์หลักฐานอ้างอิง:</strong> ${escapeHTML(v.evidenceLink)}</div>` : ''}
+              ${(!blank && v.evidenceLink) ? `<div class="col-span-2 break-all"><strong>ลิงก์หลักฐานอ้างอิง:</strong> ${escapeHTML(v.evidenceLink)}</div>` : ''}
             </div>
 
-            <div class="grid ${gridCls} gap-3">
-              ${activePhotos.map((p, idx) => `
-                <div onclick="openPhotoLightbox('${escapeHTML(p.url)}', 'ภาพหลักฐานประกอบที่ ${idx + 1}')"
-                  class="border border-black rounded p-2 bg-white flex flex-col items-center justify-between cursor-zoom-in"
-                  style="break-inside: avoid; page-break-inside: avoid;">
-                  <div class="w-full flex items-center justify-center bg-slate-50 border border-slate-200 rounded-xs overflow-hidden p-1" style="max-height: ${imgMaxH}; min-height: 5.5cm;">
-                    <img src="${escapeHTML(p.url)}" alt="ภาพหลักฐานที่ ${idx + 1}" style="max-height: calc(${imgMaxH} - 0.4cm);" class="max-w-full object-contain">
-                  </div>
-                  <div class="w-full text-center font-bold text-[11.5px] text-black pt-1.5 mt-1 border-t border-dotted border-slate-400">
-                    ภาพหลักฐานประกอบที่ ${idx + 1} (จากทั้งหมด ${activePhotos.length} ภาพ)
-                  </div>
-                </div>
-              `).join('')}
-            </div>
+            ${photosSectionHtml}
           `;
         } else {
           appendixArea.classList.add('hidden');
