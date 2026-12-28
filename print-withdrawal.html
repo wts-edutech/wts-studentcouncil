@@ -224,22 +224,12 @@
           <div>
             <label class="block font-bold text-slate-700 mb-1">ประเภทตำแหน่งที่ลงสมัคร</label>
             <select id="selPositionType" onchange="renderDocument()" class="gov-select w-full text-xs">
-              <optgroup label="สภานักเรียน (ตำแหน่งหลัก)">
-                <option value="ประธานสภานักเรียน">ประธานสภานักเรียน (หัวหน้าพรรค)</option>
+              <optgroup label="สภานักเรียน">
+                <option value="ประธานสภานักเรียน">ประธานสภานักเรียน</option>
                 <option value="รองประธานสภานักเรียน">รองประธานสภานักเรียน</option>
-                <option value="กรรมการพรรค">กรรมการพรรค (ทั่วไป)</option>
+                <option value="กรรมการพรรค">กรรมการพรรค</option>
               </optgroup>
-              <optgroup label="กรรมการพรรค (ระบุฝ่าย)">
-                <option value="กรรมการพรรค (ฝ่ายวิชาการ คนที่ 1)">กรรมการพรรค (ฝ่ายวิชาการ คนที่ 1)</option>
-                <option value="กรรมการพรรค (ฝ่ายวิชาการ คนที่ 2)">กรรมการพรรค (ฝ่ายวิชาการ คนที่ 2)</option>
-                <option value="กรรมการพรรค (ฝ่ายสันทนาการ คนที่ 1)">กรรมการพรรค (ฝ่ายสันทนาการ คนที่ 1)</option>
-                <option value="กรรมการพรรค (ฝ่ายสันทนาการ คนที่ 2)">กรรมการพรรค (ฝ่ายสันทนาการ คนที่ 2)</option>
-                <option value="กรรมการพรรค (ฝ่ายทั่วไป)">กรรมการพรรค (ฝ่ายทั่วไป)</option>
-                <option value="กรรมการพรรค (ฝ่ายประชาสัมพันธ์ คนที่ 1)">กรรมการพรรค (ฝ่ายประชาสัมพันธ์ คนที่ 1)</option>
-                <option value="กรรมการพรรค (ฝ่ายประชาสัมพันธ์ คนที่ 2)">กรรมการพรรค (ฝ่ายประชาสัมพันธ์ คนที่ 2)</option>
-                <option value="กรรมการพรรค (เลขานุการ)">กรรมการพรรค (เลขานุการ)</option>
-              </optgroup>
-              <optgroup label="ประธานคณะสี">
+              <optgroup label="คณะสี">
                 <option value="ประธานคณะสี">ประธานคณะสี</option>
               </optgroup>
             </select>
@@ -645,8 +635,9 @@
       document.getElementById('inpStudentId').value = m.studentId || '';
       const selPos = document.getElementById('selPositionType');
       if (selPos) {
-        const hasOpt = Array.from(selPos.options).some(o => o.value === roleLabel);
-        selPos.value = hasOpt ? roleLabel : 'ประธานสภานักเรียน';
+        if (memberKey === 'president') selPos.value = 'ประธานสภานักเรียน';
+        else if (memberKey === 'vice_president') selPos.value = 'รองประธานสภานักเรียน';
+        else selPos.value = 'กรรมการพรรค';
       }
       if (memberKey !== 'president') {
         const singleRadio = document.getElementById('scopeSingleMember');
