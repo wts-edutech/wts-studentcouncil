@@ -7275,6 +7275,111 @@
         img.classList.toggle('cursor-zoom-in', photoPreviewZoom <= 1);
         if (viewport) {
           viewport.classList.toggle('items-center', photoPreviewZoom <= 1);
+          viewport.classList.toggle('justify-center', photoPreviewZoom <= 1);
+        }
+      }
+      if (label) label.textContent = `${Math.round(photoPreviewZoom * 100)}%`;
+    }
+
+    function adjustPhotoZoom(delta) {
+      photoPreviewZoom += delta;
+      applyPhotoZoom();
+    }
+
+    function resetPhotoZoom() {
+      photoPreviewZoom = 1;
+      applyPhotoZoom();
+      const viewport = document.getElementById('photoPreviewViewport');
+      if (viewport) {
+        viewport.scrollTop = 0;
+        viewport.scrollLeft = 0;
+      }
+    }
+
+    function togglePhotoClickZoom() {
+      photoPreviewZoom = photoPreviewZoom > 1.05 ? 1 : 2;
+      applyPhotoZoom();
+    }
+
+    function handlePhotoWheelZoom(e) {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.2 : -0.2;
+      adjustPhotoZoom(delta);
+    }
+
+    function showPhotoPreview(url, title) {
+      if (!url) return;
+      const modal = document.getElementById('photoPreviewModal');
+      const img = document.getElementById('photoPreviewImg');
+      const titleEl = document.getElementById('photoPreviewTitle');
+      const openTabEl = document.getElementById('photoPreviewOpenTab');
+      if (img) img.src = url;
+      if (openTabEl) openTabEl.href = url;
+      if (titleEl) titleEl.textContent = title ? `รูปถ่าย: ${title}` : 'รูปถ่ายนักเรียน';
+      resetPhotoZoom();
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closePhotoPreviewModal() {
+      const modal = document.getElementById('photoPreviewModal');
+      if (modal) modal.classList.add('hidden');
+      resetPhotoZoom();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('photoPreviewModal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closePhotoPreviewModal();
+        }
+      }
+    });
+
+    async function saveReview(e, id) {
+      e.preventDefault();
+      const saveBtn = document.getElementById('btnSaveReviewModal');
+      const origBtnHtml = saveBtn ? saveBtn.innerHTML : '';
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังบันทึก...';
+      }
+
+      try {
+        const currentItem = WDSDB.getById(activeTab, id);
+        if (!currentItem) {
+          showToast('ไม่พบข้อมูลใบสมัครนี้', 'error');
+          return;
+        }
+
+        const updated = JSON.parse(JSON.stringify(currentItem));
+        updated.partyName = (document.getElementById('modalPartyName')?.value || '').trim() || updated.partyName;
+        updated.slogan = (document.getElementById('modalSlogan')?.value || '').trim();
+        updated.advisorName = (document.getElementById('modalAdvisorName')?.value || '').trim();
+        updated.advisorPhone = (document.getElementById('modalAdvisorPhone')?.value || '').trim();
+        updated.status = document.getElementById('modalStatus').value;
+        updated.candidateNumber = document.getElementById('modalCandidateNumber').value.trim();
+        updated.notes = document.getElementById('modalNotes').value.trim();
+        updated.reviewedAt = new Date().toLocaleDateString('th-TH');
+
+        if (activeTab === 'council') {
+          if (!updated.members || typeof updated.members !== 'object') updated.members = {};
+          const rows = document.querySelectorAll('#reviewModalContent tr[data-edit-member-key]');
+          rows.forEach((tr) => {
+            const key = tr.getAttribute('data-edit-member-key');
+            if (!key) return;
+            const prev = updated.members[key] || {};
+            const getVal = (field) => (tr.querySelector(`[data-field="${field}"]`)?.value || '').trim();
+            const rawBehavior = getVal('behaviorScore');
+            const parsedBehavior = rawBehavior !== '' && !isNaN(Number(rawBehavior)) ? Number(rawBehavior) : prev.behaviorScore;
+            updated.members[key] = {
+              ...prev,
+              fullname: getVal('fullname'),
+              room: getVal('room').replace(/^ม\.?4\/?/i, ''),
+              studentId: getVal('studentId'),
+              phone: getVal('phone'),
+              gpax: getVal('gpax'),
+              behaviorScore: parsedBehavior
+            };
           });
         } else if (activeTab === 'color') {
           const colorSel = document.getElementById('modalColorSelect');
