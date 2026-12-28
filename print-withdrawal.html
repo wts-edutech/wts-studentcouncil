@@ -47,6 +47,11 @@
       .no-print {
         display: none !important;
       }
+      .page-break-before-print {
+        break-before: page !important;
+        page-break-before: always !important;
+        padding-top: 2mm !important;
+      }
     }
   </style>
 </head>
@@ -138,6 +143,30 @@
           </button>
         </div>
 
+        <!-- แถวที่ 0.5: ขอบเขตการสละสิทธิ์ของพรรคสภานักเรียน (ทั้งพรรค 10 ตำแหน่ง / กรรมการรายบุคคล) -->
+        <div id="councilScopeWrap" class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 space-y-2">
+          <div class="font-bold text-[#16325c] text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-people-group text-blue-700"></i>
+            <span>ขอบเขตการขอสละสิทธิ์ของพรรคสภานักเรียน (รองรับกรรมการในพรรคทั้ง 10 ตำแหน่ง)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-blue-200 cursor-pointer hover:bg-blue-50/40">
+              <input type="radio" name="councilScope" id="scopePartyAll" value="party" checked onchange="onCouncilScopeChange()" class="mt-0.5 accent-[#16325c]">
+              <div>
+                <div class="font-bold text-slate-900 text-xs">สละสิทธิ์ทั้งพรรค (ประธานฯ + กรรมการ 10 ตำแหน่ง)</div>
+                <div class="text-[11px] text-slate-600">เพิ่ม <strong>เอกสารแนบท้าย หน้า 2 (A4)</strong> ตารางรายชื่อและช่องลงชื่อยินยอมของกรรมการในพรรคครบทั้ง 10 ตำแหน่ง</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-blue-200 cursor-pointer hover:bg-blue-50/40">
+              <input type="radio" name="councilScope" id="scopeSingleMember" value="member" onchange="onCouncilScopeChange()" class="mt-0.5 accent-[#16325c]">
+              <div>
+                <div class="font-bold text-slate-900 text-xs">กรรมการในพรรคขอสละสิทธิ์รายบุคคล (เฉพาะตำแหน่ง)</div>
+                <div class="text-[11px] text-slate-600">เลือกตำแหน่งกรรมการในพรรค (รองประธานฯ, ฝ่ายวิชาการ, สันทนาการ, ทั่วไป, ประชาสัมพันธ์, เลขานุการ)</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
         <!-- แถวที่ 1: ดึงข้อมูลผู้สมัครจากระบบคลาวด์ -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="space-y-2">
@@ -192,9 +221,21 @@
           <div>
             <label class="block font-bold text-slate-700 mb-1">ประเภทตำแหน่งที่ลงสมัคร</label>
             <select id="selPositionType" onchange="renderDocument()" class="gov-select w-full text-xs">
-              <option value="ประธานสภานักเรียน">ประธานสภานักเรียน</option>
-              <option value="กรรมการสภานักเรียน">กรรมการสภานักเรียน</option>
-              <option value="ประธานคณะสี">ประธานคณะสี</option>
+              <optgroup label="พรรคสภานักเรียน (10 ตำแหน่ง)">
+                <option value="ประธานสภานักเรียน">ประธานสภานักเรียน (หัวหน้าพรรค)</option>
+                <option value="รองประธานพรรค">รองประธานพรรค</option>
+                <option value="ฝ่ายวิชาการ (คนที่ 1)">ฝ่ายวิชาการ (คนที่ 1)</option>
+                <option value="ฝ่ายวิชาการ (คนที่ 2)">ฝ่ายวิชาการ (คนที่ 2)</option>
+                <option value="ฝ่ายสันทนาการ (คนที่ 1)">ฝ่ายสันทนาการ (คนที่ 1)</option>
+                <option value="ฝ่ายสันทนาการ (คนที่ 2)">ฝ่ายสันทนาการ (คนที่ 2)</option>
+                <option value="ฝ่ายทั่วไป">ฝ่ายทั่วไป</option>
+                <option value="ฝ่ายประชาสัมพันธ์ (คนที่ 1)">ฝ่ายประชาสัมพันธ์ (คนที่ 1)</option>
+                <option value="ฝ่ายประชาสัมพันธ์ (คนที่ 2)">ฝ่ายประชาสัมพันธ์ (คนที่ 2)</option>
+                <option value="เลขานุการ">เลขานุการ</option>
+              </optgroup>
+              <optgroup label="ประธานคณะสี">
+                <option value="ประธานคณะสี">ประธานคณะสี</option>
+              </optgroup>
             </select>
           </div>
           <div>
@@ -366,6 +407,73 @@
     </div>
   </div>
 
+  <!-- เอกสารแนบท้าย หน้า 2 (A4): บัญชีรายชื่อและลายมือชื่อรับทราบของกรรมการในพรรคทั้ง 10 ตำแหน่ง -->
+  <div id="committeePage2" class="a4-page print-doc page-break-before-print mx-auto mt-4 print:mt-0 bg-white shadow-xl border border-slate-300"
+    style="width: 210mm; min-height: 297mm; padding: 13mm 15mm 12mm 15mm;">
+
+    <div class="flex items-start justify-between border-b-2 border-slate-900 pb-2 mb-3">
+      <div class="flex items-center gap-3">
+        <img src="assets/images/school-logo-transparent.png" alt="ตราโรงเรียนวชิรธรรมสาธิต"
+          class="w-12 h-12 object-contain shrink-0" onerror="this.style.display='none'">
+        <div>
+          <div class="text-[15px] font-extrabold text-slate-950 leading-tight">เอกสารแนบท้ายหนังสือขอสละสิทธิ์ (หน้า 2)</div>
+          <div class="text-[12.5px] font-bold text-slate-800">บัญชีรายชื่อและลายมือชื่อรับทราบการสละสิทธิ์ของคณะกรรมการในพรรคสภานักเรียน (10 ตำแหน่ง)</div>
+          <div class="text-[11.5px] text-slate-600">
+            พรรค: <span id="p2PartyNameOut" class="font-bold text-slate-900">.......................................</span>
+            &nbsp;|&nbsp; หมายเลขพรรค: <span id="p2CandidateNoOut" class="font-bold text-slate-900">.......</span>
+            &nbsp;|&nbsp; ประจำปีการศึกษา <span id="p2YearOut">2570</span>
+          </div>
+        </div>
+      </div>
+      <div class="text-right text-[11px] text-slate-600 shrink-0">
+        <div>แนบท้ายเลขรับ: <span id="p2DocNoOut" class="font-semibold text-slate-900">...................</span></div>
+        <div>วันที่: <span id="p2DateOut" class="font-semibold text-slate-900">...................</span></div>
+      </div>
+    </div>
+
+    <p class="text-[12.2px] text-slate-800 mb-2.5 leading-relaxed">
+      ข้าพเจ้าซึ่งมีรายชื่อเป็นคณะกรรมการผู้ลงสมัครรับเลือกตั้งในนามพรรคดังกล่าว จำนวน 10 ตำแหน่ง ขอลงลายมือชื่อรับทราบและยืนยันว่าการขอสละสิทธิ์การลงสมัครรับเลือกตั้งในครั้งนี้เป็นไปด้วยความสมัครใจและได้รับความเห็นชอบร่วมกันภายในพรรค พร้อมรับทราบว่าหมายเลขพรรคเดิมจะยังคงไว้โดยไม่เลื่อนหมายเลขของพรรคอื่น
+    </p>
+
+    <table class="withdraw-table w-full border-collapse text-[11.8px]">
+      <thead>
+        <tr class="bg-slate-100 text-slate-900 text-center font-bold">
+          <th style="width: 6%;">ที่</th>
+          <th style="width: 24%;">ตำแหน่งในพรรค</th>
+          <th style="width: 25%;">ชื่อ - นามสกุล</th>
+          <th style="width: 9%;">ชั้น/ห้อง</th>
+          <th style="width: 11%;">เลขประจำตัว</th>
+          <th style="width: 16%;">ลงชื่อยินยอม/รับทราบ</th>
+          <th style="width: 9%;">วันที่</th>
+        </tr>
+      </thead>
+      <tbody id="p2CommitteeTableBody"></tbody>
+    </table>
+
+    <!-- ส่วนลงนามรับรองเอกสารแนบท้าย หน้า 2 -->
+    <div class="mt-5 grid grid-cols-2 gap-6 text-[12px]">
+      <div class="border border-slate-400 rounded p-3 text-center space-y-1.5">
+        <div class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">ครูที่ปรึกษาพรรครับรองรายชื่อ</div>
+        <div class="text-[11px] text-slate-600">รับรองว่าคณะกรรมการในพรรครับทราบและยินยอมด้วยความสมัครใจ</div>
+        <div class="pt-4">ลงชื่อ.................................................................</div>
+        <div>(<span id="p2SigAdvisorOut" class="dotted-line min-w-[165px] text-center font-semibold"></span>)</div>
+        <div class="text-[11px] text-slate-600">วันที่ ........../..................../............</div>
+      </div>
+      <div class="border border-slate-400 rounded p-3 text-center space-y-1.5 bg-slate-50/60">
+        <div class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">คณะกรรมการการจัดการเลือกตั้งตรวจสอบ</div>
+        <div class="text-[11px] text-slate-600">ตรวจสอบเอกสารแนบท้ายครบถ้วนแล้ว</div>
+        <div class="pt-4">ลงชื่อ.................................................................</div>
+        <div>(<span id="p2SigCommitteeOut" class="dotted-line min-w-[165px] text-center font-semibold"></span>)</div>
+        <div class="text-[11px] text-slate-600">วันที่ ........../..................../............</div>
+      </div>
+    </div>
+
+    <div class="mt-4 pt-2 border-t border-slate-300 flex items-center justify-between text-[10.5px] text-slate-500">
+      <span>เอกสารแนบท้ายหน้า 2 • บัญชีรายชื่อกรรมการในพรรคสภานักเรียน (10 ตำแหน่ง)</span>
+      <span>คณะกรรมการการจัดการเลือกตั้ง โรงเรียนวชิรธรรมสาธิต</span>
+    </div>
+  </div>
+
   <script src="js/data.js?v=257210"></script>
   <script>
     let isBlankMode = false;
@@ -409,23 +517,44 @@
     }
 
     let activeElectionMode = 'council'; // 'council' | 'color'
+    let activeCouncilScope = 'party'; // 'party' (ทั้งพรรค 10 ตำแหน่ง + หน้า 2) | 'member' (รายบุคคล)
     const COUNCIL_ROLE_LABELS = {
       president: 'ประธานสภานักเรียน',
-      vp1: 'รองประธานสภานักเรียน คนที่ 1',
-      vp2: 'รองประธานสภานักเรียน คนที่ 2',
-      secretary: 'เลขานุการ',
-      treasurer: 'เหรัญญิก',
-      pr: 'ฝ่ายประชาสัมพันธ์',
-      activity: 'ฝ่ายกิจกรรม',
-      discipline: 'ฝ่ายปกครองและระเบียบวินัย',
-      academic: 'ฝ่ายวิชาการ',
-      welfare: 'ฝ่ายสวัสดิการ / ปฏิคม'
+      vice_president: 'รองประธานพรรค',
+      academic_1: 'ฝ่ายวิชาการ (คนที่ 1)',
+      academic_2: 'ฝ่ายวิชาการ (คนที่ 2)',
+      recreation_1: 'ฝ่ายสันทนาการ (คนที่ 1)',
+      recreation_2: 'ฝ่ายสันทนาการ (คนที่ 2)',
+      general: 'ฝ่ายทั่วไป',
+      pr_1: 'ฝ่ายประชาสัมพันธ์ (คนที่ 1)',
+      pr_2: 'ฝ่ายประชาสัมพันธ์ (คนที่ 2)',
+      secretary: 'เลขานุการ'
     };
+
+    function getCouncilPositionList() {
+      if (typeof COUNCIL_POSITIONS !== 'undefined' && Array.isArray(COUNCIL_POSITIONS) && COUNCIL_POSITIONS.length) {
+        return COUNCIL_POSITIONS;
+      }
+      return Object.entries(COUNCIL_ROLE_LABELS).map(([key, shortTitle]) => ({ key, shortTitle, title: shortTitle }));
+    }
+
+    function onCouncilScopeChange() {
+      const memberRadio = document.getElementById('scopeSingleMember');
+      activeCouncilScope = (memberRadio && memberRadio.checked) ? 'member' : 'party';
+      if (activeCouncilScope === 'party' && selectedAppRecord && selectedAppRecord.type === 'council') {
+        const memberSel = document.getElementById('selCouncilMember');
+        if (memberSel) memberSel.value = 'president';
+        onSelectCouncilMember('president');
+      }
+      renderDocument();
+    }
 
     function setElectionTypeMode(mode, skipResetSelection = false) {
       activeElectionMode = mode === 'color' ? 'color' : 'council';
       const btnC = document.getElementById('modeBtn_council');
       const btnCol = document.getElementById('modeBtn_color');
+      const scopeWrap = document.getElementById('councilScopeWrap');
+      if (scopeWrap) scopeWrap.classList.toggle('hidden', activeElectionMode !== 'council');
       if (btnC && btnCol) {
         if (activeElectionMode === 'council') {
           btnC.className = 'text-left p-3 rounded-xl border-2 border-[#16325c] bg-blue-50/70 transition cursor-pointer flex items-center gap-3';
@@ -487,10 +616,20 @@
       if (!selectedAppRecord || selectedAppRecord.type !== 'council') return;
       const members = selectedAppRecord.item.members || {};
       const m = members[memberKey] || {};
+      const roleLabel = COUNCIL_ROLE_LABELS[memberKey] || m.position || 'กรรมการสภานักเรียน';
       document.getElementById('inpFullname').value = m.fullname || '';
       document.getElementById('inpClassRoom').value = m.room ? `ม.${m.grade || '4'}/${m.room}` : '';
       document.getElementById('inpStudentId').value = m.studentId || '';
-      document.getElementById('selPositionType').value = memberKey === 'president' ? 'ประธานสภานักเรียน' : 'กรรมการสภานักเรียน';
+      const selPos = document.getElementById('selPositionType');
+      if (selPos) {
+        const hasOpt = Array.from(selPos.options).some(o => o.value === roleLabel);
+        selPos.value = hasOpt ? roleLabel : 'ประธานสภานักเรียน';
+      }
+      if (memberKey !== 'president') {
+        const singleRadio = document.getElementById('scopeSingleMember');
+        if (singleRadio) singleRadio.checked = true;
+        activeCouncilScope = 'member';
+      }
       renderDocument();
     }
 
@@ -591,6 +730,7 @@
         document.getElementById('sigParentOut').textContent = '';
         document.getElementById('sigCommitteeOut').textContent = '';
         document.getElementById('docAppIdFooter').textContent = 'แบบฟอร์มหนังสือขอสละสิทธิ์การลงสมัครรับเลือกตั้ง (ห้ามเลื่อนหมายเลขผู้สมัคร)';
+        renderCommitteePage2(year, '', '', '', '', '', '', activeElectionMode === 'council');
         return;
       }
 
@@ -612,9 +752,9 @@
       document.getElementById('docReceiveDateOut').textContent = submitDate || '...........................';
       document.getElementById('docDateOut').textContent = submitDate || '';
 
-      const isCouncilPos = posType === 'ประธานสภานักเรียน' || posType === 'กรรมการสภานักเรียน';
+      const isCouncilPos = posType !== 'ประธานคณะสี';
       document.getElementById('docElectionSubtitle').textContent = isCouncilPos
-        ? 'การเลือกตั้งประธานสภานักเรียน'
+        ? 'การเลือกตั้งประธานสภานักเรียนและคณะกรรมการสภานักเรียน'
         : 'การเลือกตั้งประธานคณะสี';
       document.getElementById('sigAdvisorTitleOut').textContent = isCouncilPos
         ? '2. ครูที่ปรึกษาพรรค'
@@ -670,6 +810,51 @@
       document.getElementById('docAppIdFooter').textContent = selectedAppRecord
         ? `รหัสใบสมัครอ้างอิง: ${selectedAppRecord.id} • คงหมายเลขเดิม (ห้ามเลื่อนเบอร์)`
         : 'เอกสารอ้างอิง กกต.โรงเรียน (ห้ามเลื่อนหมายเลขผู้สมัคร)';
+
+      renderCommitteePage2(year, docNo, submitDate, partyName, candidateNo, advisorName, committeeName, isCouncilPos);
+    }
+
+    function renderCommitteePage2(year, docNo, submitDate, partyName, candidateNo, advisorName, committeeName, isCouncilPos) {
+      const page2 = document.getElementById('committeePage2');
+      const tbody = document.getElementById('p2CommitteeTableBody');
+      if (!page2 || !tbody) return;
+
+      const showPage2 = isCouncilPos && activeCouncilScope === 'party';
+      page2.classList.toggle('hidden', !showPage2);
+      if (!showPage2) return;
+
+      document.getElementById('p2YearOut').textContent = year || '2570';
+      document.getElementById('p2PartyNameOut').textContent = (!isBlankMode && partyName) ? partyName : '.......................................';
+      document.getElementById('p2CandidateNoOut').textContent = (!isBlankMode && candidateNo) ? candidateNo : '.......';
+      document.getElementById('p2DocNoOut').textContent = (!isBlankMode && docNo) ? docNo : '...................';
+      document.getElementById('p2DateOut').textContent = (!isBlankMode && submitDate) ? submitDate : '...................';
+      document.getElementById('p2SigAdvisorOut').textContent = (!isBlankMode && advisorName) ? advisorName : '';
+      document.getElementById('p2SigCommitteeOut').textContent = (!isBlankMode && committeeName) ? committeeName : '';
+
+      const membersObj = (!isBlankMode && selectedAppRecord && selectedAppRecord.type === 'council' && selectedAppRecord.item.members)
+        ? selectedAppRecord.item.members
+        : {};
+      const positions = getCouncilPositionList();
+
+      tbody.innerHTML = positions.map((pos, idx) => {
+        const m = membersObj[pos.key] || {};
+        const roleText = COUNCIL_ROLE_LABELS[pos.key] || pos.shortTitle || pos.title || '-';
+        const nameText = (!isBlankMode && m.fullname) ? m.fullname : '';
+        const roomText = (!isBlankMode && m.room) ? `ม.${m.grade || '4'}/${m.room}` : '';
+        const sidText = (!isBlankMode && m.studentId) ? m.studentId : '';
+        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `
+          <tr style="height: 36px;">
+            <td class="text-center font-bold">${idx + 1}</td>
+            <td class="font-semibold">${esc(roleText)}</td>
+            <td>${nameText ? esc(nameText) : '<span class="text-slate-300">........................................</span>'}</td>
+            <td class="text-center">${roomText ? esc(roomText) : ''}</td>
+            <td class="text-center font-mono">${sidText ? esc(sidText) : ''}</td>
+            <td class="text-center text-slate-400">..............................</td>
+            <td class="text-center text-slate-400">....../....../......</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     async function saveWithdrawalStatusToCloud() {
