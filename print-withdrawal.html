@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,18 +16,21 @@
       size: A4 portrait;
       margin: 10mm 14mm 10mm 14mm;
     }
+
     .print-doc {
       font-family: 'Sarabun', sans-serif;
       font-size: 13px;
       line-height: 1.5;
       color: #000;
     }
+
     .dotted-line {
       border-bottom: 1px dotted #222;
       display: inline-block;
       padding: 0 5px;
       min-height: 1.2em;
     }
+
     .withdraw-table th,
     .withdraw-table td {
       border: 1px solid #1e293b;
@@ -34,6 +38,7 @@
       vertical-align: top;
       line-height: 1.42;
     }
+
     @media print {
       .a4-page {
         width: 100% !important;
@@ -44,9 +49,11 @@
         border: none !important;
         box-shadow: none !important;
       }
+
       .no-print {
         display: none !important;
       }
+
       .page-break-before-print {
         break-before: page !important;
         page-break-before: always !important;
@@ -55,11 +62,13 @@
     }
   </style>
 </head>
+
 <body class="bg-slate-200 min-h-screen py-4 sm:py-6 print:py-0 print:bg-white font-formal">
 
   <!-- แถบควบคุมหลักด้านบน (ซ่อนเมื่อสั่งพิมพ์) -->
   <div class="no-print max-w-5xl mx-auto mb-3 px-2 sm:px-0">
-    <div class="bg-slate-900 text-white p-3 sm:p-3.5 rounded-xl flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs shadow-md">
+    <div
+      class="bg-slate-900 text-white p-3 sm:p-3.5 rounded-xl flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs shadow-md">
       <div class="flex flex-wrap items-center gap-2.5">
         <a id="backNavBtn" href="admin.html" onclick="handleBackClick(event)"
           class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-100 transition font-semibold inline-flex items-center">
@@ -70,7 +79,8 @@
             <i class="fa-solid fa-file-circle-xmark"></i>
             <span>ระบบออกหนังสือขอสละสิทธิ์การลงสมัครรับเลือกตั้ง (ลายลักษณ์อักษร)</span>
           </div>
-          <div class="text-[11px] text-slate-300">ขนาดมาตรฐานกระดาษ A4 • พร้อมส่วนลงนามผู้สมัคร ครูที่ปรึกษา ผู้ปกครอง และคณะกรรมการฯ</div>
+          <div class="text-[11px] text-slate-300">ขนาดมาตรฐานกระดาษ A4 • พร้อมส่วนลงนามผู้สมัคร ครูที่ปรึกษา ผู้ปกครอง
+            และคณะกรรมการฯ</div>
         </div>
       </div>
 
@@ -84,7 +94,8 @@
           title="บันทึกสถานะสละสิทธิ์ลงระบบ โดยคงหมายเลขผู้สมัครเดิมไว้และไม่เลื่อนเบอร์อื่น">
           <i class="fa-solid fa-user-slash mr-1.5"></i> บันทึกสถานะ "สละสิทธิ์" ลงระบบ
         </button>
-        <span id="individualSafeBadge" class="hidden px-3 py-2 rounded-lg bg-emerald-700 text-white font-bold inline-flex items-center text-[11px]">
+        <span id="individualSafeBadge"
+          class="hidden px-3 py-2 rounded-lg bg-emerald-700 text-white font-bold inline-flex items-center text-[11px]">
           <i class="fa-solid fa-shield-halved mr-1.5"></i> รายบุคคล: พรรคยังลงสมัครต่อ (เบอร์เดิม)
         </span>
         <button type="button" onclick="window.print()"
@@ -99,13 +110,16 @@
     </div>
 
     <!-- แผงกรอก/แก้ไขข้อมูลหนังสือขอสละสิทธิ์แบบเรียลไทม์ -->
-    <div id="withdrawEditorPanel" class="mt-3 bg-white border border-slate-300 rounded-xl shadow-md overflow-hidden text-xs">
-      <div class="bg-gradient-to-r from-[#16325c] to-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div id="withdrawEditorPanel"
+      class="mt-3 bg-white border border-slate-300 rounded-xl shadow-md overflow-hidden text-xs">
+      <div
+        class="bg-gradient-to-r from-[#16325c] to-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="font-bold flex items-center gap-2 text-xs sm:text-sm">
           <i class="fa-solid fa-sliders text-amber-300"></i>
           <span>กรอกข้อมูลหนังสือขอสละสิทธิ์ (อัปเดตเอกสาร A4 ด้านล่างแบบเรียลไทม์)</span>
         </div>
-        <button type="button" onclick="toggleEditorPanel()" class="text-slate-300 hover:text-white text-xs font-semibold cursor-pointer">
+        <button type="button" onclick="toggleEditorPanel()"
+          class="text-slate-300 hover:text-white text-xs font-semibold cursor-pointer">
           <i class="fa-solid fa-chevron-up mr-1"></i> ซ่อนแผงแก้ไข
         </button>
       </div>
@@ -117,7 +131,9 @@
           <div class="space-y-0.5 leading-relaxed">
             <div class="font-extrabold">หลักการสำคัญ: ห้ามเลื่อนหมายเลขผู้สมัคร (คงเบอร์เดิมไว้)</div>
             <div class="text-[11.5px] text-rose-900">
-              เมื่อผู้สมัครจับสลากได้หมายเลขแล้ว หากมีการขอสละสิทธิ์ ให้คงหมายเลขของผู้สมัครรายอื่นไว้ตามเดิมทั้งหมด เพื่อป้องกันความสับสนของนักเรียนและป้ายหาเสียง โดยในบัตรลงคะแนน/ระบบออนไลน์จะคงช่องหมายเลขนั้นไว้และระบุข้อความ <strong>"สละสิทธิ์"</strong> แทน
+              เมื่อผู้สมัครจับสลากได้หมายเลขแล้ว หากมีการขอสละสิทธิ์ ให้คงหมายเลขของผู้สมัครรายอื่นไว้ตามเดิมทั้งหมด
+              เพื่อป้องกันความสับสนของนักเรียนและป้ายหาเสียง
+              โดยในบัตรลงคะแนน/ระบบออนไลน์จะคงช่องหมายเลขนั้นไว้และระบุข้อความ <strong>"สละสิทธิ์"</strong> แทน
             </div>
           </div>
         </div>
@@ -126,22 +142,26 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button type="button" id="modeBtn_council" onclick="setElectionTypeMode('council')"
             class="text-left p-3 rounded-xl border-2 border-[#16325c] bg-blue-50/70 transition cursor-pointer flex items-center gap-3">
-            <span class="w-10 h-10 rounded-lg bg-[#16325c] text-white flex items-center justify-center text-base shrink-0">
+            <span
+              class="w-10 h-10 rounded-lg bg-[#16325c] text-white flex items-center justify-center text-base shrink-0">
               <i class="fa-solid fa-landmark"></i>
             </span>
             <div>
               <div class="font-extrabold text-[#16325c] text-xs sm:text-sm">ประธานสภานักเรียน / พรรคสภานักเรียน</div>
-              <div class="text-[11px] text-slate-600">ขอสละสิทธิ์ทั้งพรรค หรือรายบุคคลในพรรค (คงเบอร์พรรคเดิม ห้ามเลื่อนเบอร์)</div>
+              <div class="text-[11px] text-slate-600">ขอสละสิทธิ์ทั้งพรรค หรือรายบุคคลในพรรค (คงเบอร์พรรคเดิม
+                ห้ามเลื่อนเบอร์)</div>
             </div>
           </button>
           <button type="button" id="modeBtn_color" onclick="setElectionTypeMode('color')"
             class="text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center gap-3">
-            <span class="w-10 h-10 rounded-lg bg-amber-500 text-white flex items-center justify-center text-base shrink-0">
+            <span
+              class="w-10 h-10 rounded-lg bg-amber-500 text-white flex items-center justify-center text-base shrink-0">
               <i class="fa-solid fa-flag"></i>
             </span>
             <div>
               <div class="font-extrabold text-slate-900 text-xs sm:text-sm">ประธานคณะสี (5 คณะสี)</div>
-              <div class="text-[11px] text-slate-600">อัญชัน • นนทรี • ปาริชาต • เอื้องช่อแสด • อินทนิล (คงเบอร์เดิม ห้ามเลื่อนเบอร์)</div>
+              <div class="text-[11px] text-slate-600">อัญชัน • นนทรี • ปาริชาต • เอื้องช่อแสด • อินทนิล (คงเบอร์เดิม
+                ห้ามเลื่อนเบอร์)</div>
             </div>
           </button>
         </div>
@@ -153,18 +173,27 @@
             <span>ขอบเขตการขอสละสิทธิ์ของพรรคสภานักเรียน (รองรับกรรมการในพรรคทั้ง 10 ตำแหน่ง)</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label class="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-blue-200 cursor-pointer hover:bg-blue-50/40">
-              <input type="radio" name="councilScope" id="scopePartyAll" value="party" checked onchange="onCouncilScopeChange()" class="mt-0.5 accent-[#16325c]">
+            <label
+              class="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-blue-200 cursor-pointer hover:bg-blue-50/40">
+              <input type="radio" name="councilScope" id="scopePartyAll" value="party" checked
+                onchange="onCouncilScopeChange()" class="mt-0.5 accent-[#16325c]">
               <div>
-                <div class="font-bold text-slate-900 text-xs">สละสิทธิ์ทั้งพรรค (ประธานฯ รองประธานฯ และกรรมการพรรค 10 ตำแหน่ง)</div>
-                <div class="text-[11px] text-slate-600">เพิ่ม <strong>เอกสารแนบท้าย หน้า 2 (A4)</strong> ตารางรายชื่อและช่องลงชื่อยินยอมของประธานฯ รองประธานฯ และกรรมการพรรคครบทั้ง 10 ตำแหน่ง</div>
+                <div class="font-bold text-slate-900 text-xs">สละสิทธิ์ทั้งพรรค (ประธานฯ รองประธานฯ และกรรมการพรรค 10
+                  ตำแหน่ง)</div>
+                <div class="text-[11px] text-slate-600">เพิ่ม <strong>เอกสารแนบท้าย หน้า 2 (A4)</strong>
+                  ตารางรายชื่อและช่องลงชื่อยินยอมของประธานฯ รองประธานฯ และกรรมการพรรคครบทั้ง 10 ตำแหน่ง</div>
               </div>
             </label>
-            <label class="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-blue-200 cursor-pointer hover:bg-blue-50/40">
-              <input type="radio" name="councilScope" id="scopeSingleMember" value="member" onchange="onCouncilScopeChange()" class="mt-0.5 accent-[#16325c]">
+            <label
+              class="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-blue-200 cursor-pointer hover:bg-blue-50/40">
+              <input type="radio" name="councilScope" id="scopeSingleMember" value="member"
+                onchange="onCouncilScopeChange()" class="mt-0.5 accent-[#16325c]">
               <div>
-                <div class="font-bold text-slate-900 text-xs">ขอสละสิทธิ์รายบุคคล (รองประธานสภานักเรียน / กรรมการพรรค)</div>
-                <div class="text-[11px] text-slate-600">ถอนตัวเฉพาะตำแหน่งของตนเอง — <strong>หัวหน้าพรรคและพรรคยังคงลงสมัครต่อในหมายเลขเดิม</strong></div>
+                <div class="font-bold text-slate-900 text-xs">ขอสละสิทธิ์รายบุคคล (รองประธานสภานักเรียน / กรรมการพรรค)
+                </div>
+                <div class="text-[11px] text-slate-600">ถอนตัวเฉพาะตำแหน่งของตนเอง —
+                  <strong>หัวหน้าพรรคและพรรคยังคงลงสมัครต่อในหมายเลขเดิม</strong>
+                </div>
               </div>
             </label>
           </div>
@@ -174,27 +203,33 @@
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="space-y-2">
             <label class="block font-bold text-slate-800">
-              <i class="fa-solid fa-users-viewfinder text-blue-700 mr-1"></i> ดึงข้อมูลผู้สมัครจากระบบอัตโนมัติ (สภานักเรียน / คณะสี)
+              <i class="fa-solid fa-users-viewfinder text-blue-700 mr-1"></i> ดึงข้อมูลผู้สมัครจากระบบอัตโนมัติ
+              (สภานักเรียน / คณะสี)
             </label>
             <select id="selCandidateSource" onchange="onSelectCandidate(this.value)" class="gov-select w-full text-xs">
               <option value="">-- เลือกพรรค / ผู้สมัครในระบบ (หรือกรอกข้อมูลด้วยตนเองด้านล่าง) --</option>
             </select>
             <div id="councilMemberPickerWrap" class="hidden">
               <label class="block font-semibold text-slate-700 mb-1 text-[11px]">
-                <i class="fa-solid fa-user-tag text-indigo-600 mr-1"></i> เลือกผู้ขอสละสิทธิ์ภายในพรรค (ประธานฯ หรือกรรมการตำแหน่งอื่น)
+                <i class="fa-solid fa-user-tag text-indigo-600 mr-1"></i> เลือกผู้ขอสละสิทธิ์ภายในพรรค (ประธานฯ
+                หรือกรรมการตำแหน่งอื่น)
               </label>
-              <select id="selCouncilMember" onchange="onSelectCouncilMember(this.value)" class="gov-select w-full text-xs">
+              <select id="selCouncilMember" onchange="onSelectCouncilMember(this.value)"
+                class="gov-select w-full text-xs">
                 <option value="president">-- ประธานสภานักเรียน (หัวหน้าพรรค) --</option>
               </select>
             </div>
           </div>
           <div>
             <label class="block font-bold text-slate-800 mb-1">
-              <i class="fa-solid fa-calendar-day text-amber-700 mr-1"></i> วันที่ยื่นหนังสือขอสละสิทธิ์ &amp; เลขรับเรื่อง
+              <i class="fa-solid fa-calendar-day text-amber-700 mr-1"></i> วันที่ยื่นหนังสือขอสละสิทธิ์ &amp;
+              เลขรับเรื่อง
             </label>
             <div class="grid grid-cols-2 gap-2">
-              <input type="text" id="inpSubmitDate" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น 28 ธันวาคม 2569">
-              <input type="text" id="inpDocNo" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เลขรับ เช่น สส. 001/2570">
+              <input type="text" id="inpSubmitDate" oninput="renderDocument()" class="gov-input w-full text-xs"
+                placeholder="เช่น 28 ธันวาคม 2569">
+              <input type="text" id="inpDocNo" oninput="renderDocument()" class="gov-input w-full text-xs"
+                placeholder="เลขรับ เช่น สส. 001/2570">
             </div>
           </div>
         </div>
@@ -202,20 +237,26 @@
         <!-- แถวที่ 2: ข้อมูลผู้สมัคร -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">ชื่อ-นามสกุล ผู้ขอสละสิทธิ์ <span class="text-red-600">*</span></label>
-            <input type="text" id="inpFullname" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น นาย/นางสาว...">
+            <label class="block font-bold text-slate-700 mb-1">ชื่อ-นามสกุล ผู้ขอสละสิทธิ์ <span
+                class="text-red-600">*</span></label>
+            <input type="text" id="inpFullname" oninput="renderDocument()" class="gov-input w-full text-xs"
+              placeholder="เช่น นาย/นางสาว...">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">ชั้น / ห้อง</label>
-            <input type="text" id="inpClassRoom" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น ม.4/1">
+            <input type="text" id="inpClassRoom" oninput="renderDocument()" class="gov-input w-full text-xs"
+              placeholder="เช่น ม.4/1">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">เลขประจำตัวนักเรียน</label>
-            <input type="text" id="inpStudentId" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น 55123">
+            <input type="text" id="inpStudentId" oninput="renderDocument()" class="gov-input w-full text-xs"
+              placeholder="เช่น 55123">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">หมายเลขประจำตัวผู้สมัคร (เบอร์) <span class="text-red-600">*</span></label>
-            <input type="text" id="inpCandidateNo" oninput="renderDocument()" class="gov-input w-full text-xs font-bold text-blue-900" placeholder="เช่น 2">
+            <label class="block font-bold text-slate-700 mb-1">หมายเลขประจำตัวผู้สมัคร (เบอร์) <span
+                class="text-red-600">*</span></label>
+            <input type="text" id="inpCandidateNo" oninput="renderDocument()"
+              class="gov-input w-full text-xs font-bold text-blue-900" placeholder="เช่น 2">
           </div>
         </div>
 
@@ -246,14 +287,17 @@
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">ชื่อพรรค / ทีม (ถ้ามี)</label>
-            <input type="text" id="inpPartyName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="ระบุชื่อพรรค หรือชื่อทีม">
+            <label class="block font-bold text-slate-700 mb-1">ชื่อพรรค / ทีม <span class="text-red-600">*</span></label>
+            <input type="text" id="inpPartyName" list="partyNameSuggestions" oninput="renderDocument()" class="gov-input w-full text-xs"
+              placeholder="พิมพ์หรือเลือกชื่อพรรค / ชื่อทีม">
+            <datalist id="partyNameSuggestions"></datalist>
           </div>
         </div>
 
         <!-- แถวที่ 4: เหตุผลสั้นๆ -->
         <div>
-          <label class="block font-bold text-slate-700 mb-1">เหตุผลสั้นๆ ที่ขอสละสิทธิ์ / ขอถอนตัว <span class="text-red-600">*</span></label>
+          <label class="block font-bold text-slate-700 mb-1">เหตุผลสั้นๆ ที่ขอสละสิทธิ์ / ขอถอนตัว <span
+              class="text-red-600">*</span></label>
           <textarea id="inpReason" rows="2" oninput="renderDocument()" class="gov-input w-full text-xs"
             placeholder="เช่น ติดภารกิจด้านการเรียนและกิจกรรมส่วนตัว ไม่สามารถปฏิบัติหน้าที่หาเสียงได้อย่างเต็มที่ / ปัญหาด้านสุขภาพ ฯลฯ"></textarea>
         </div>
@@ -262,19 +306,23 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div id="inpPartyLeaderWrap" class="hidden">
             <label class="block font-bold text-slate-700 mb-1">ชื่อหัวหน้าพรรค (ผู้สมัครประธานฯ รับทราบ)</label>
-            <input type="text" id="inpPartyLeaderName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="ดึงอัตโนมัติ / เว้นว่างเขียนมือ">
+            <input type="text" id="inpPartyLeaderName" oninput="renderDocument()" class="gov-input w-full text-xs"
+              placeholder="ดึงอัตโนมัติ / เว้นว่างเขียนมือ">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">ชื่อครูที่ปรึกษาคณะสี / ครูที่ปรึกษาพรรค</label>
-            <input type="text" id="inpAdvisorName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างได้เพื่อเขียนด้วยมือ">
+            <input type="text" id="inpAdvisorName" oninput="renderDocument()" class="gov-input w-full text-xs"
+              placeholder="เว้นว่างได้เพื่อเขียนด้วยมือ">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">ชื่อผู้ปกครองนักเรียน (ถ้าทราบ)</label>
-            <input type="text" id="inpParentName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างได้เพื่อเขียนด้วยมือ">
+            <input type="text" id="inpParentName" oninput="renderDocument()" class="gov-input w-full text-xs"
+              placeholder="เว้นว่างได้เพื่อเขียนด้วยมือ">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">ชื่อคณะกรรมการการจัดการเลือกตั้ง (ผู้รับเรื่อง)</label>
-            <input type="text" id="inpCommitteeName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างได้เพื่อเขียนด้วยมือ">
+            <input type="text" id="inpCommitteeName" oninput="renderDocument()" class="gov-input w-full text-xs"
+              placeholder="เว้นว่างได้เพื่อเขียนด้วยมือ">
           </div>
         </div>
       </div>
@@ -291,12 +339,16 @@
         <img src="assets/images/school-logo-transparent.png" alt="ตราโรงเรียนวชิรธรรมสาธิต"
           class="w-14 h-14 object-contain shrink-0" onerror="this.style.display='none'">
         <div>
-          <div class="text-[16px] font-extrabold text-slate-950 leading-tight">หนังสือขอสละสิทธิ์การลงสมัครรับเลือกตั้ง</div>
+          <div class="text-[16px] font-extrabold text-slate-950 leading-tight">หนังสือขอสละสิทธิ์การลงสมัครรับเลือกตั้ง
+          </div>
           <div class="text-[12.5px] font-bold text-slate-800">คณะกรรมการการจัดการเลือกตั้ง โรงเรียนวชิรธรรมสาธิต</div>
-          <div class="text-[11.5px] text-slate-600"><span id="docElectionSubtitle">การเลือกตั้งประธานสภานักเรียนและประธานคณะสี</span> ประจำปีการศึกษา <span id="docYear">2570</span></div>
+          <div class="text-[11.5px] text-slate-600"><span
+              id="docElectionSubtitle">การเลือกตั้งประธานสภานักเรียนและประธานคณะสี</span> ประจำปีการศึกษา <span
+              id="docYear">2570</span></div>
         </div>
       </div>
-      <div class="text-right text-[11.5px] leading-snug border border-slate-400 rounded px-2.5 py-1.5 bg-slate-50 min-w-[145px]">
+      <div
+        class="text-right text-[11.5px] leading-snug border border-slate-400 rounded px-2.5 py-1.5 bg-slate-50 min-w-[145px]">
         <div class="font-bold text-slate-800">สำหรับเจ้าหน้าที่ กกต.</div>
         <div>เลขรับที่: <span id="docNoOut" class="font-semibold">...........................</span></div>
         <div>วันที่รับ: <span id="docReceiveDateOut" class="font-semibold">...........................</span></div>
@@ -310,7 +362,8 @@
     </div>
 
     <div class="space-y-1 mb-3 text-[13px]">
-      <div><strong>เรื่อง</strong>&nbsp;&nbsp;&nbsp;ขอสละสิทธิ์และถอนตัวจากการลงสมัครรับเลือกตั้ง<span id="docSubjectTarget" class="font-bold"></span></div>
+      <div><strong>เรื่อง</strong>&nbsp;&nbsp;&nbsp;ขอสละสิทธิ์และถอนตัวจากการลงสมัครรับเลือกตั้ง<span
+          id="docSubjectTarget" class="font-bold"></span></div>
       <div><strong>เรียน</strong>&nbsp;&nbsp;&nbsp;คณะกรรมการการจัดการเลือกตั้ง โรงเรียนวชิรธรรมสาธิต</div>
     </div>
 
@@ -320,14 +373,19 @@
         ข้าพเจ้า <span id="docFullnameOut" class="dotted-line min-w-[205px] text-center font-bold"></span>
         นักเรียนชั้น <span id="docClassOut" class="dotted-line min-w-[65px] text-center font-bold"></span>
         เลขประจำตัวนักเรียน <span id="docStudentIdOut" class="dotted-line min-w-[78px] text-center font-bold"></span>
-        ผู้ลงสมัครรับเลือกตั้งตำแหน่ง <span id="docPositionOut" class="dotted-line min-w-[155px] text-center font-bold"></span>
-        <span id="docColorWrap">สังกัด <span id="docColorOut" class="dotted-line min-w-[115px] text-center font-bold"></span></span>
-        <span id="docPartyWrap">ชื่อพรรค/ทีม <span id="docPartyOut" class="dotted-line min-w-[130px] text-center font-bold"></span></span>
-        <strong>หมายเลขประจำตัวผู้สมัคร เบอร์ <span id="docCandidateNoOut" class="dotted-line min-w-[42px] text-center font-extrabold text-[15px]"></span></strong>
+        ผู้ลงสมัครรับเลือกตั้งตำแหน่ง <span id="docPositionOut"
+          class="dotted-line min-w-[155px] text-center font-bold"></span>
+        <span id="docColorWrap">สังกัด <span id="docColorOut"
+            class="dotted-line min-w-[115px] text-center font-bold"></span></span>
+        <span id="docPartyWrap">สังกัดพรรค/ทีม <span id="docPartyOut"
+            class="dotted-line min-w-[140px] text-center font-bold"></span></span>
+        <strong class="whitespace-nowrap">หมายเลขประจำตัวผู้สมัคร เบอร์ <span id="docCandidateNoOut"
+            class="dotted-line min-w-[42px] text-center font-extrabold text-[15px]"></span></strong>
       </p>
 
       <p class="indent-10">
-        มีความประสงค์ขอสละสิทธิ์และขอถอนตัวจากการลงสมัครรับเลือกตั้งดังกล่าว ประจำปีการศึกษา <span id="docYearBody">2570</span> เนื่องจากเหตุผลดังต่อไปนี้
+        มีความประสงค์ขอสละสิทธิ์และขอถอนตัวจากการลงสมัครรับเลือกตั้งดังกล่าว ประจำปีการศึกษา <span
+          id="docYearBody">2570</span> เนื่องจากเหตุผลดังต่อไปนี้
       </p>
 
       <!-- กล่องระบุเหตุผล -->
@@ -338,16 +396,25 @@
 
       <!-- ข้อความยืนยันความสมัครใจและหลักการคงหมายเลขเดิม -->
       <div class="border border-slate-700 rounded p-3 bg-white space-y-1.5 text-[12.2px]">
-        <div id="docDeclarationTitle" class="font-extrabold text-slate-950">คำรับรองของผู้ขอสละสิทธิ์ และแนวปฏิบัติการจัดการหมายเลขผู้สมัคร (เพื่อความโปร่งใส):</div>
+        <div id="docDeclarationTitle" class="font-extrabold text-slate-950">คำรับรองของผู้ขอสละสิทธิ์
+          และแนวปฏิบัติการจัดการหมายเลขผู้สมัคร (เพื่อความโปร่งใส):</div>
         <ol id="docDeclarationList" class="list-decimal pl-5 space-y-1">
           <li>
-            ข้าพเจ้าขอรับรองว่าการขอสละสิทธิ์ในครั้งนี้เป็นการตัดสินใจด้วย<strong>ความสมัครใจของข้าพเจ้าเองอย่างแท้จริง</strong> มิได้ถูกบังคับ ข่มขู่ หรือกดดันจากบุคคลหรือกลุ่มบุคคลใด และยินยอมให้การสละสิทธิ์มีผลทันทีนับแต่วันที่คณะกรรมการฯ ได้รับหนังสือฉบับนี้
+            ข้าพเจ้าขอรับรองว่าการขอสละสิทธิ์ในครั้งนี้เป็นการตัดสินใจด้วย<strong>ความสมัครใจของข้าพเจ้าเองอย่างแท้จริง</strong>
+            มิได้ถูกบังคับ ข่มขู่ หรือกดดันจากบุคคลหรือกลุ่มบุคคลใด
+            และยินยอมให้การสละสิทธิ์มีผลทันทีนับแต่วันที่คณะกรรมการฯ ได้รับหนังสือฉบับนี้
           </li>
           <li>
-            <strong>การจัดการหมายเลขผู้สมัคร (ห้ามเลื่อนเบอร์):</strong> ข้าพเจ้ารับทราบว่าเมื่อมีการจับสลากกำหนดหมายเลขผู้สมัครแล้ว <strong>หมายเลขประจำตัวของผู้สมัครรายอื่นจะยังคงเดิมทั้งหมด ไม่มีการเลื่อนหมายเลข</strong> เพื่อป้องกันความสับสนของนักเรียนผู้มีสิทธิ์เลือกตั้งและสื่อหาเสียง
+            <strong>การจัดการหมายเลขผู้สมัคร (ห้ามเลื่อนเบอร์):</strong>
+            ข้าพเจ้ารับทราบว่าเมื่อมีการจับสลากกำหนดหมายเลขผู้สมัครแล้ว
+            <strong>หมายเลขประจำตัวของผู้สมัครรายอื่นจะยังคงเดิมทั้งหมด ไม่มีการเลื่อนหมายเลข</strong>
+            เพื่อป้องกันความสับสนของนักเรียนผู้มีสิทธิ์เลือกตั้งและสื่อหาเสียง
           </li>
           <li>
-            <strong>การแสดงสถานะบนบัตร/ระบบลงคะแนน:</strong> คณะกรรมการการจัดการเลือกตั้งจะคงช่องหมายเลขประจำตัวผู้สมัครของข้าพเจ้าไว้ และระบุข้อความ <strong>"สละสิทธิ์"</strong> (หรือปิดปุ่มเลือกในระบบออนไลน์ / พิมพ์ทับหรือขีดฆ่าบนบัตรกระดาษและป้ายประกาศหน้าคูหาเลือกตั้ง) ให้ชัดเจน
+            <strong>การแสดงสถานะบนบัตร/ระบบลงคะแนน:</strong>
+            คณะกรรมการการจัดการเลือกตั้งจะคงช่องหมายเลขประจำตัวผู้สมัครของข้าพเจ้าไว้ และระบุข้อความ
+            <strong>"สละสิทธิ์"</strong> (หรือปิดปุ่มเลือกในระบบออนไลน์ /
+            พิมพ์ทับหรือขีดฆ่าบนบัตรกระดาษและป้ายประกาศหน้าคูหาเลือกตั้ง) ให้ชัดเจน
           </li>
         </ol>
       </div>
@@ -358,10 +425,12 @@
     </div>
 
     <!-- ช่องหัวหน้าพรรครับทราบ (แสดงเฉพาะกรณีกรรมการในพรรคขอสละสิทธิ์รายบุคคล และพรรคยังลงสมัครต่อ) -->
-    <div id="sigPartyLeaderBox" class="hidden mt-3 border border-blue-800/60 rounded p-2.5 bg-blue-50/30 text-[12px] flex items-center justify-between gap-4">
+    <div id="sigPartyLeaderBox"
+      class="hidden mt-3 border border-blue-800/60 rounded p-2.5 bg-blue-50/30 text-[12px] flex items-center justify-between gap-4">
       <div class="text-left leading-snug">
         <div class="font-extrabold text-slate-900">หัวหน้าพรรครับทราบ (ผู้สมัครประธานสภานักเรียน)</div>
-        <div class="text-[11px] text-slate-600">รับทราบการถอนตัวเฉพาะตำแหน่งของสมาชิก และยืนยันว่า<strong>พรรคยังคงลงสมัครรับเลือกตั้งต่อในหมายเลขเดิม</strong></div>
+        <div class="text-[11px] text-slate-600">รับทราบการถอนตัวเฉพาะตำแหน่งของสมาชิก
+          และยืนยันว่า<strong>พรรคยังคงลงสมัครรับเลือกตั้งต่อในหมายเลขเดิม</strong></div>
       </div>
       <div class="text-center shrink-0 min-w-[235px] space-y-1">
         <div>ลงชื่อ...........................................................</div>
@@ -374,17 +443,20 @@
     <div class="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 text-[12.2px]">
       <!-- ช่อง 1: ผู้สมัคร -->
       <div class="border border-slate-400 rounded p-3 text-center space-y-1.5">
-        <div class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">1. ลงชื่อผู้ขอสละสิทธิ์ (ผู้สมัคร)</div>
+        <div class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">1. ลงชื่อผู้ขอสละสิทธิ์ (ผู้สมัคร)
+        </div>
         <div class="text-[11px] text-slate-600">ยืนยันว่าเป็นการตัดสินใจด้วยความสมัครใจ</div>
         <div class="pt-4">ลงชื่อ.................................................................</div>
         <div>(<span id="sigApplicantOut" class="dotted-line min-w-[165px] text-center font-semibold"></span>)</div>
-        <div class="text-[11.5px]">ผู้ขอสละสิทธิ์ หมายเลข <span id="sigCandidateNoOut" class="font-bold">......</span></div>
+        <div class="text-[11.5px]">ผู้ขอสละสิทธิ์ หมายเลข <span id="sigCandidateNoOut" class="font-bold">......</span>
+        </div>
         <div class="text-[11px] text-slate-600">วันที่ ........../..................../............</div>
       </div>
 
       <!-- ช่อง 2: ครูที่ปรึกษา -->
       <div class="border border-slate-400 rounded p-3 text-center space-y-1.5">
-        <div id="sigAdvisorTitleOut" class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">2. ครูที่ปรึกษาพรรค / ครูที่ปรึกษาคณะสี</div>
+        <div id="sigAdvisorTitleOut" class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">2.
+          ครูที่ปรึกษาพรรค / ครูที่ปรึกษาคณะสี</div>
         <div class="text-[11px] text-slate-600">รับทราบและยืนยันว่านักเรียนสละสิทธิ์ด้วยความสมัครใจ</div>
         <div class="pt-4">ลงชื่อ.................................................................</div>
         <div>(<span id="sigAdvisorOut" class="dotted-line min-w-[165px] text-center font-semibold"></span>)</div>
@@ -421,7 +493,8 @@
   </div>
 
   <!-- เอกสารแนบท้าย หน้า 2 (A4): บัญชีรายชื่อและลายมือชื่อรับทราบของกรรมการในพรรคทั้ง 10 ตำแหน่ง -->
-  <div id="committeePage2" class="a4-page print-doc page-break-before-print mx-auto mt-4 print:mt-0 bg-white shadow-xl border border-slate-300"
+  <div id="committeePage2"
+    class="a4-page print-doc page-break-before-print mx-auto mt-4 print:mt-0 bg-white shadow-xl border border-slate-300"
     style="width: 210mm; min-height: 297mm; padding: 13mm 15mm 12mm 15mm;">
 
     <div class="flex items-start justify-between border-b-2 border-slate-900 pb-2 mb-3">
@@ -429,10 +502,13 @@
         <img src="assets/images/school-logo-transparent.png" alt="ตราโรงเรียนวชิรธรรมสาธิต"
           class="w-12 h-12 object-contain shrink-0" onerror="this.style.display='none'">
         <div>
-          <div class="text-[15px] font-extrabold text-slate-950 leading-tight">เอกสารแนบท้ายหนังสือขอสละสิทธิ์ (หน้า 2)</div>
-          <div class="text-[12.5px] font-bold text-slate-800">บัญชีรายชื่อและลายมือชื่อรับทราบการสละสิทธิ์ของคณะกรรมการในพรรคสภานักเรียน (10 ตำแหน่ง)</div>
+          <div class="text-[15px] font-extrabold text-slate-950 leading-tight">เอกสารแนบท้ายหนังสือขอสละสิทธิ์ (หน้า 2)
+          </div>
+          <div class="text-[12.5px] font-bold text-slate-800">
+            บัญชีรายชื่อและลายมือชื่อรับทราบการสละสิทธิ์ของคณะกรรมการในพรรคสภานักเรียน (10 ตำแหน่ง)</div>
           <div class="text-[11.5px] text-slate-600">
-            พรรค: <span id="p2PartyNameOut" class="font-bold text-slate-900">.......................................</span>
+            พรรค: <span id="p2PartyNameOut"
+              class="font-bold text-slate-900">.......................................</span>
             &nbsp;|&nbsp; หมายเลขพรรค: <span id="p2CandidateNoOut" class="font-bold text-slate-900">.......</span>
             &nbsp;|&nbsp; ประจำปีการศึกษา <span id="p2YearOut">2570</span>
           </div>
@@ -445,7 +521,9 @@
     </div>
 
     <p class="text-[12.2px] text-slate-800 mb-2.5 leading-relaxed">
-      ข้าพเจ้าซึ่งมีรายชื่อเป็นคณะกรรมการผู้ลงสมัครรับเลือกตั้งในนามพรรคดังกล่าว จำนวน 10 ตำแหน่ง ขอลงลายมือชื่อรับทราบและยืนยันว่าการขอสละสิทธิ์การลงสมัครรับเลือกตั้งในครั้งนี้เป็นไปด้วยความสมัครใจและได้รับความเห็นชอบร่วมกันภายในพรรค พร้อมรับทราบว่าหมายเลขพรรคเดิมจะยังคงไว้โดยไม่เลื่อนหมายเลขของพรรคอื่น
+      ข้าพเจ้าซึ่งมีรายชื่อเป็นคณะกรรมการผู้ลงสมัครรับเลือกตั้งในนามพรรคดังกล่าว จำนวน 10 ตำแหน่ง
+      ขอลงลายมือชื่อรับทราบและยืนยันว่าการขอสละสิทธิ์การลงสมัครรับเลือกตั้งในครั้งนี้เป็นไปด้วยความสมัครใจและได้รับความเห็นชอบร่วมกันภายในพรรค
+      พร้อมรับทราบว่าหมายเลขพรรคเดิมจะยังคงไว้โดยไม่เลื่อนหมายเลขของพรรคอื่น
     </p>
 
     <table class="withdraw-table w-full border-collapse text-[11.8px]">
@@ -473,7 +551,8 @@
         <div class="text-[11px] text-slate-600">วันที่ ........../..................../............</div>
       </div>
       <div class="border border-slate-400 rounded p-3 text-center space-y-1.5 bg-slate-50/60">
-        <div class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">คณะกรรมการการจัดการเลือกตั้งตรวจสอบ</div>
+        <div class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">คณะกรรมการการจัดการเลือกตั้งตรวจสอบ
+        </div>
         <div class="text-[11px] text-slate-600">ตรวจสอบเอกสารแนบท้ายครบถ้วนแล้ว</div>
         <div class="pt-4">ลงชื่อ.................................................................</div>
         <div>(<span id="p2SigCommitteeOut" class="dotted-line min-w-[165px] text-center font-semibold"></span>)</div>
@@ -595,34 +674,57 @@
 
     function populateCandidateDropdown() {
       const sel = document.getElementById('selCandidateSource');
+      const datalist = document.getElementById('partyNameSuggestions');
       if (!sel) return;
       const prevVal = sel.value;
-      const options = ['<option value="">-- เลือกพรรค / ผู้สมัครในระบบ (หรือกรอกข้อมูลด้วยตนเองด้านล่าง) --</option>'];
 
-      const sortedApps = [...cloudApplications].sort((a, b) => {
-        if (a.type === activeElectionMode && b.type !== activeElectionMode) return -1;
-        if (b.type === activeElectionMode && a.type !== activeElectionMode) return 1;
-        return 0;
+      const sortByNum = (a, b) => {
+        const na = parseInt(a.item.candidateNumber, 10);
+        const nb = parseInt(b.item.candidateNumber, 10);
+        if (!isNaN(na) && !isNaN(nb)) return na - nb;
+        return String(a.item.candidateNumber || '').localeCompare(String(b.item.candidateNumber || ''), 'th');
+      };
+
+      const councilApps = cloudApplications.filter(r => r.type === 'council').sort(sortByNum);
+      const colorApps = cloudApplications.filter(r => r.type === 'color').sort((a, b) => {
+        const cCmp = String(a.item.colorName || '').localeCompare(String(b.item.colorName || ''), 'th');
+        return cCmp !== 0 ? cCmp : sortByNum(a, b);
       });
 
-      sortedApps.forEach(rec => {
+      const buildOpt = (rec) => {
         const it = rec.item;
         const leader = rec.type === 'council' ? it.members?.president : it.leader;
         const name = leader?.fullname || '-';
         const numLabel = it.candidateNumber ? `เบอร์ ${it.candidateNumber}` : 'ยังไม่ระบุเบอร์';
         const statusTag = it.status === 'withdrawn' ? ' [สละสิทธิ์แล้ว]' : '';
         const groupLabel = rec.type === 'color'
-          ? `🚩 ${it.colorName || 'คณะสี'} (${numLabel})`
-          : `🏛️ สภานักเรียน (${numLabel})`;
-        const label = `${groupLabel} — ${it.partyName || '-'} | ${name}${statusTag}`;
+          ? `${it.colorName || 'คณะสี'} (${numLabel})`
+          : `เบอร์ ${it.candidateNumber || '-'}`;
         const opt = document.createElement('option');
         opt.value = rec.key;
-        opt.textContent = label;
-        options.push(opt.outerHTML);
-      });
+        opt.textContent = `${groupLabel} — ${it.partyName || '-'} | ${name}${statusTag}`;
+        return opt.outerHTML;
+      };
 
-      sel.innerHTML = options.join('');
+      const councilGroup = councilApps.length
+        ? `<optgroup label="🏛️ พรรคสภานักเรียน (${councilApps.length} พรรค)">${councilApps.map(buildOpt).join('')}</optgroup>`
+        : '';
+      const colorGroup = colorApps.length
+        ? `<optgroup label="🚩 ประธานคณะสี (${colorApps.length} ทีม)">${colorApps.map(buildOpt).join('')}</optgroup>`
+        : '';
+
+      sel.innerHTML = `<option value="">-- เลือกพรรคสภานักเรียน / ทีมคณะสีจากระบบ (ดึงชื่อพรรค เบอร์ และสมาชิกอัตโนมัติ) --</option>`
+        + (activeElectionMode === 'council' ? (councilGroup + colorGroup) : (colorGroup + councilGroup));
       if (prevVal) sel.value = prevVal;
+
+      if (datalist) {
+        const names = [...new Set(cloudApplications.map(r => (r.item.partyName || '').trim()).filter(Boolean))];
+        datalist.innerHTML = names.map(n => {
+          const opt = document.createElement('option');
+          opt.value = n;
+          return opt.outerHTML;
+        }).join('');
+      }
     }
 
     function onSelectCouncilMember(memberKey) {
@@ -822,9 +924,13 @@
         : 'ครูที่ปรึกษาคณะสี / ครูที่ปรึกษาพรรค';
 
       const subjectParts = [posType];
-      if (colorHouse) subjectParts.push(colorHouse);
-      if (isCouncilPos && partyName) subjectParts.push(`พรรค${partyName.replace(/^พรรค/, '')}`);
-      if (candidateNo) subjectParts.push(`หมายเลข ${candidateNo}`);
+      if (isCouncilPos) {
+        subjectParts.push(partyName ? `พรรค${partyName.replace(/^พรรค/, '')}` : 'พรรค ........................................');
+      } else {
+        subjectParts.push(colorHouse || 'คณะสี ............................');
+        if (partyName) subjectParts.push(`(${partyName})`);
+      }
+      subjectParts.push(candidateNo ? `หมายเลข ${candidateNo}` : 'หมายเลข ..........');
       document.getElementById('docSubjectTarget').textContent = ' ' + subjectParts.join(' ');
 
       document.getElementById('docFullnameOut').textContent = fullname;
@@ -983,7 +1089,7 @@
             color = Array.isArray(json.color) ? json.color : [];
           }
         }
-      } catch (e) {}
+      } catch (e) { }
 
       if (!council.length && !color.length && typeof WDSDB !== 'undefined') {
         council = WDSDB.getAll ? WDSDB.getAll('council') : [];
@@ -1038,4 +1144,5 @@
     });
   </script>
 </body>
+
 </html>
