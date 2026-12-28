@@ -114,15 +114,47 @@
           </div>
         </div>
 
+        <!-- แถวที่ 0: เลือกประเภทการเลือกตั้ง (ประธานสภานักเรียน / ประธานคณะสี) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" id="modeBtn_council" onclick="setElectionTypeMode('council')"
+            class="text-left p-3 rounded-xl border-2 border-[#16325c] bg-blue-50/70 transition cursor-pointer flex items-center gap-3">
+            <span class="w-10 h-10 rounded-lg bg-[#16325c] text-white flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid fa-landmark"></i>
+            </span>
+            <div>
+              <div class="font-extrabold text-[#16325c] text-xs sm:text-sm">ประธานสภานักเรียน / พรรคสภานักเรียน</div>
+              <div class="text-[11px] text-slate-600">ขอสละสิทธิ์ทั้งพรรค หรือรายบุคคลในพรรค (คงเบอร์พรรคเดิม ห้ามเลื่อนเบอร์)</div>
+            </div>
+          </button>
+          <button type="button" id="modeBtn_color" onclick="setElectionTypeMode('color')"
+            class="text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center gap-3">
+            <span class="w-10 h-10 rounded-lg bg-amber-500 text-white flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid fa-flag"></i>
+            </span>
+            <div>
+              <div class="font-extrabold text-slate-900 text-xs sm:text-sm">ประธานคณะสี (5 คณะสี)</div>
+              <div class="text-[11px] text-slate-600">อัญชัน • นนทรี • ปาริชาต • เอื้องช่อแสด • อินทนิล (คงเบอร์เดิม ห้ามเลื่อนเบอร์)</div>
+            </div>
+          </button>
+        </div>
+
         <!-- แถวที่ 1: ดึงข้อมูลผู้สมัครจากระบบคลาวด์ -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-800 mb-1">
-              <i class="fa-solid fa-users-viewfinder text-blue-700 mr-1"></i> ดึงข้อมูลผู้สมัครจากระบบอัตโนมัติ (ประธานคณะสี / สภานักเรียน)
+          <div class="space-y-2">
+            <label class="block font-bold text-slate-800">
+              <i class="fa-solid fa-users-viewfinder text-blue-700 mr-1"></i> ดึงข้อมูลผู้สมัครจากระบบอัตโนมัติ (สภานักเรียน / คณะสี)
             </label>
             <select id="selCandidateSource" onchange="onSelectCandidate(this.value)" class="gov-select w-full text-xs">
-              <option value="">-- เลือกผู้สมัครในระบบ (หรือกรอกข้อมูลด้วยตนเองด้านล่าง) --</option>
+              <option value="">-- เลือกพรรค / ผู้สมัครในระบบ (หรือกรอกข้อมูลด้วยตนเองด้านล่าง) --</option>
             </select>
+            <div id="councilMemberPickerWrap" class="hidden">
+              <label class="block font-semibold text-slate-700 mb-1 text-[11px]">
+                <i class="fa-solid fa-user-tag text-indigo-600 mr-1"></i> เลือกผู้ขอสละสิทธิ์ภายในพรรค (ประธานฯ หรือกรรมการตำแหน่งอื่น)
+              </label>
+              <select id="selCouncilMember" onchange="onSelectCouncilMember(this.value)" class="gov-select w-full text-xs">
+                <option value="president">-- ประธานสภานักเรียน (หัวหน้าพรรค) --</option>
+              </select>
+            </div>
           </div>
           <div>
             <label class="block font-bold text-slate-800 mb-1">
@@ -160,9 +192,9 @@
           <div>
             <label class="block font-bold text-slate-700 mb-1">ประเภทตำแหน่งที่ลงสมัคร</label>
             <select id="selPositionType" onchange="renderDocument()" class="gov-select w-full text-xs">
-              <option value="ประธานคณะสี">ประธานคณะสี</option>
               <option value="ประธานสภานักเรียน">ประธานสภานักเรียน</option>
               <option value="กรรมการสภานักเรียน">กรรมการสภานักเรียน</option>
+              <option value="ประธานคณะสี">ประธานคณะสี</option>
             </select>
           </div>
           <div>
@@ -220,7 +252,7 @@
         <div>
           <div class="text-[16px] font-extrabold text-slate-950 leading-tight">หนังสือขอสละสิทธิ์การลงสมัครรับเลือกตั้ง</div>
           <div class="text-[12.5px] font-bold text-slate-800">คณะกรรมการการจัดการเลือกตั้ง โรงเรียนวชิรธรรมสาธิต</div>
-          <div class="text-[11.5px] text-slate-600">การเลือกตั้งประธานสภานักเรียนและประธานคณะสี ประจำปีการศึกษา <span id="docYear">2570</span></div>
+          <div class="text-[11.5px] text-slate-600"><span id="docElectionSubtitle">การเลือกตั้งประธานสภานักเรียนและประธานคณะสี</span> ประจำปีการศึกษา <span id="docYear">2570</span></div>
         </div>
       </div>
       <div class="text-right text-[11.5px] leading-snug border border-slate-400 rounded px-2.5 py-1.5 bg-slate-50 min-w-[145px]">
@@ -298,11 +330,11 @@
 
       <!-- ช่อง 2: ครูที่ปรึกษา -->
       <div class="border border-slate-400 rounded p-3 text-center space-y-1.5">
-        <div class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">2. ครูที่ปรึกษาคณะสี / ครูที่ปรึกษาพรรค</div>
+        <div id="sigAdvisorTitleOut" class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">2. ครูที่ปรึกษาพรรค / ครูที่ปรึกษาคณะสี</div>
         <div class="text-[11px] text-slate-600">รับทราบและยืนยันว่านักเรียนสละสิทธิ์ด้วยความสมัครใจ</div>
         <div class="pt-4">ลงชื่อ.................................................................</div>
         <div>(<span id="sigAdvisorOut" class="dotted-line min-w-[165px] text-center font-semibold"></span>)</div>
-        <div class="text-[11.5px]">ครูที่ปรึกษาคณะสี / ครูที่ปรึกษาพรรค</div>
+        <div id="sigAdvisorRoleOut" class="text-[11.5px]">ครูที่ปรึกษาพรรค / ครูที่ปรึกษาคณะสี</div>
         <div class="text-[11px] text-slate-600">วันที่ ........../..................../............</div>
       </div>
 
@@ -376,21 +408,70 @@
       renderDocument();
     }
 
+    let activeElectionMode = 'council'; // 'council' | 'color'
+    const COUNCIL_ROLE_LABELS = {
+      president: 'ประธานสภานักเรียน',
+      vp1: 'รองประธานสภานักเรียน คนที่ 1',
+      vp2: 'รองประธานสภานักเรียน คนที่ 2',
+      secretary: 'เลขานุการ',
+      treasurer: 'เหรัญญิก',
+      pr: 'ฝ่ายประชาสัมพันธ์',
+      activity: 'ฝ่ายกิจกรรม',
+      discipline: 'ฝ่ายปกครองและระเบียบวินัย',
+      academic: 'ฝ่ายวิชาการ',
+      welfare: 'ฝ่ายสวัสดิการ / ปฏิคม'
+    };
+
+    function setElectionTypeMode(mode, skipResetSelection = false) {
+      activeElectionMode = mode === 'color' ? 'color' : 'council';
+      const btnC = document.getElementById('modeBtn_council');
+      const btnCol = document.getElementById('modeBtn_color');
+      if (btnC && btnCol) {
+        if (activeElectionMode === 'council') {
+          btnC.className = 'text-left p-3 rounded-xl border-2 border-[#16325c] bg-blue-50/70 transition cursor-pointer flex items-center gap-3';
+          btnCol.className = 'text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center gap-3';
+        } else {
+          btnCol.className = 'text-left p-3 rounded-xl border-2 border-amber-500 bg-amber-50/70 transition cursor-pointer flex items-center gap-3';
+          btnC.className = 'text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center gap-3';
+        }
+      }
+
+      if (!skipResetSelection) {
+        const selPos = document.getElementById('selPositionType');
+        const selColor = document.getElementById('selColorHouse');
+        if (activeElectionMode === 'council') {
+          if (selPos) selPos.value = 'ประธานสภานักเรียน';
+          if (selColor) selColor.value = '';
+        } else {
+          if (selPos) selPos.value = 'ประธานคณะสี';
+        }
+      }
+
+      populateCandidateDropdown();
+      renderDocument();
+    }
+
     function populateCandidateDropdown() {
       const sel = document.getElementById('selCandidateSource');
       if (!sel) return;
       const prevVal = sel.value;
-      const options = ['<option value="">-- เลือกผู้สมัครในระบบ (หรือกรอกข้อมูลด้วยตนเองด้านล่าง) --</option>'];
+      const options = ['<option value="">-- เลือกพรรค / ผู้สมัครในระบบ (หรือกรอกข้อมูลด้วยตนเองด้านล่าง) --</option>'];
 
-      cloudApplications.forEach(rec => {
+      const sortedApps = [...cloudApplications].sort((a, b) => {
+        if (a.type === activeElectionMode && b.type !== activeElectionMode) return -1;
+        if (b.type === activeElectionMode && a.type !== activeElectionMode) return 1;
+        return 0;
+      });
+
+      sortedApps.forEach(rec => {
         const it = rec.item;
         const leader = rec.type === 'council' ? it.members?.president : it.leader;
         const name = leader?.fullname || '-';
         const numLabel = it.candidateNumber ? `เบอร์ ${it.candidateNumber}` : 'ยังไม่ระบุเบอร์';
         const statusTag = it.status === 'withdrawn' ? ' [สละสิทธิ์แล้ว]' : '';
         const groupLabel = rec.type === 'color'
-          ? `${it.colorName || 'คณะสี'} (${numLabel})`
-          : `สภานักเรียน (${numLabel})`;
+          ? `🚩 ${it.colorName || 'คณะสี'} (${numLabel})`
+          : `🏛️ สภานักเรียน (${numLabel})`;
         const label = `${groupLabel} — ${it.partyName || '-'} | ${name}${statusTag}`;
         const opt = document.createElement('option');
         opt.value = rec.key;
@@ -402,17 +483,33 @@
       if (prevVal) sel.value = prevVal;
     }
 
+    function onSelectCouncilMember(memberKey) {
+      if (!selectedAppRecord || selectedAppRecord.type !== 'council') return;
+      const members = selectedAppRecord.item.members || {};
+      const m = members[memberKey] || {};
+      document.getElementById('inpFullname').value = m.fullname || '';
+      document.getElementById('inpClassRoom').value = m.room ? `ม.${m.grade || '4'}/${m.room}` : '';
+      document.getElementById('inpStudentId').value = m.studentId || '';
+      document.getElementById('selPositionType').value = memberKey === 'president' ? 'ประธานสภานักเรียน' : 'กรรมการสภานักเรียน';
+      renderDocument();
+    }
+
     function onSelectCandidate(key) {
       const saveBtn = document.getElementById('btnSaveWithdrawCloud');
+      const memberWrap = document.getElementById('councilMemberPickerWrap');
+      const memberSel = document.getElementById('selCouncilMember');
       if (!key) {
         selectedAppRecord = null;
         if (saveBtn) saveBtn.classList.add('hidden');
+        if (memberWrap) memberWrap.classList.add('hidden');
         renderDocument();
         return;
       }
       const found = cloudApplications.find(r => r.key === key);
       if (!found) return;
       selectedAppRecord = found;
+      setElectionTypeMode(found.type, true);
+
       if (saveBtn) {
         saveBtn.classList.remove('hidden');
         saveBtn.classList.add('inline-flex');
@@ -420,6 +517,23 @@
 
       const it = found.item;
       const leader = found.type === 'council' ? (it.members?.president || {}) : (it.leader || {});
+
+      if (found.type === 'council' && it.members && typeof it.members === 'object' && memberWrap && memberSel) {
+        const memberOpts = Object.entries(it.members)
+          .filter(([, m]) => m && (m.fullname || m.studentId))
+          .map(([k, m]) => {
+            const roleName = m.position || COUNCIL_ROLE_LABELS[k] || k;
+            const opt = document.createElement('option');
+            opt.value = k;
+            opt.textContent = `${roleName}: ${m.fullname || '-'}`;
+            return opt.outerHTML;
+          });
+        memberSel.innerHTML = memberOpts.length ? memberOpts.join('') : '<option value="president">ประธานสภานักเรียน</option>';
+        memberSel.value = it.members.president ? 'president' : (Object.keys(it.members)[0] || 'president');
+        memberWrap.classList.remove('hidden');
+      } else if (memberWrap) {
+        memberWrap.classList.add('hidden');
+      }
 
       document.getElementById('inpFullname').value = leader.fullname || '';
       document.getElementById('inpClassRoom').value = leader.room ? `ม.${leader.grade || '4'}/${leader.room}` : '';
@@ -452,6 +566,9 @@
       document.getElementById('docYearBody').textContent = year;
 
       if (isBlankMode) {
+        document.getElementById('docElectionSubtitle').textContent = 'การเลือกตั้งประธานสภานักเรียนและประธานคณะสี';
+        document.getElementById('sigAdvisorTitleOut').textContent = '2. ครูที่ปรึกษาพรรค / ครูที่ปรึกษาคณะสี';
+        document.getElementById('sigAdvisorRoleOut').textContent = 'ครูที่ปรึกษาพรรค / ครูที่ปรึกษาคณะสี';
         document.getElementById('docNoOut').textContent = '...........................';
         document.getElementById('docReceiveDateOut').textContent = '...........................';
         document.getElementById('docDateOut').textContent = '';
@@ -495,8 +612,20 @@
       document.getElementById('docReceiveDateOut').textContent = submitDate || '...........................';
       document.getElementById('docDateOut').textContent = submitDate || '';
 
+      const isCouncilPos = posType === 'ประธานสภานักเรียน' || posType === 'กรรมการสภานักเรียน';
+      document.getElementById('docElectionSubtitle').textContent = isCouncilPos
+        ? 'การเลือกตั้งประธานสภานักเรียน'
+        : 'การเลือกตั้งประธานคณะสี';
+      document.getElementById('sigAdvisorTitleOut').textContent = isCouncilPos
+        ? '2. ครูที่ปรึกษาพรรค'
+        : '2. ครูที่ปรึกษาคณะสี / ครูที่ปรึกษาพรรค';
+      document.getElementById('sigAdvisorRoleOut').textContent = isCouncilPos
+        ? 'ครูที่ปรึกษาพรรคสภานักเรียน'
+        : 'ครูที่ปรึกษาคณะสี / ครูที่ปรึกษาพรรค';
+
       const subjectParts = [posType];
       if (colorHouse) subjectParts.push(colorHouse);
+      if (isCouncilPos && partyName) subjectParts.push(`พรรค${partyName.replace(/^พรรค/, '')}`);
       if (candidateNo) subjectParts.push(`หมายเลข ${candidateNo}`);
       document.getElementById('docSubjectTarget').textContent = ' ' + subjectParts.join(' ');
 
@@ -648,6 +777,11 @@
 
       const paramType = params.get('type');
       const paramId = params.get('id');
+      if (paramType === 'council' || paramType === 'color') {
+        setElectionTypeMode(paramType);
+      } else {
+        setElectionTypeMode('council');
+      }
       if (paramType && paramId) {
         const key = `${paramType}:${paramId}`;
         const sel = document.getElementById('selCandidateSource');
