@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>หนังสือขอสละสิทธิ์การลงสมัครรับเลือกตั้ง (A4) | โรงเรียนวชิรธรรมสาธิต</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css?v=257212">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 10mm 14mm 10mm 14mm;
+    }
+    .print-doc {
+      font-family: 'Sarabun', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #000;
+    }
+    .dotted-line {
+      border-bottom: 1px dotted #222;
+      display: inline-block;
+      padding: 0 5px;
+      min-height: 1.2em;
+    }
+    .withdraw-table th,
+    .withdraw-table td {
+      border: 1px solid #1e293b;
+      padding: 5px 8px;
+      vertical-align: top;
+      line-height: 1.42;
+    }
+    @media print {
+      .a4-page {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-200 min-h-screen py-4 sm:py-6 print:py-0 print:bg-white font-formal">
+
+  <!-- แถบควบคุมหลักด้านบน (ซ่อนเมื่อสั่งพิมพ์) -->
+  <div class="no-print max-w-5xl mx-auto mb-3 px-2 sm:px-0">
+    <div class="bg-slate-900 text-white p-3 sm:p-3.5 rounded-xl flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs shadow-md">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a id="backNavBtn" href="admin.html" onclick="handleBackClick(event)"
+          class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-100 transition font-semibold inline-flex items-center">
+          <i class="fa-solid fa-arrow-left mr-1.5"></i> <span id="backNavLabel">กลับหน้าระบบหลัก</span>
+        </a>
+        <div>
+          <div class="font-bold text-sm text-amber-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-file-circle-xmark"></i>
+            <span>ระบบออกหนังสือขอสละสิทธิ์การลงสมัครรับเลือกตั้ง (ลายลักษณ์อักษร)</span>
+          </div>
+          <div class="text-[11px] text-slate-300">ขนาดมาตรฐานกระดาษ A4 • พร้อมส่วนลงนามผู้สมัคร ครูที่ปรึกษา ผู้ปกครอง และคณะกรรมการฯ</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="toggleEditorPanel()" id="btnToggleEditor"
+          class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold transition inline-flex items-center cursor-pointer shadow-xs">
+          <i class="fa-solid fa-pen-to-square mr-1.5"></i> กรอก / แก้ไขข้อมูลในหนังสือ
+        </button>
+        <button type="button" id="btnSaveWithdrawCloud" onclick="saveWithdrawalStatusToCloud()"
+          class="hidden px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold transition items-center cursor-pointer shadow-xs"
+          title="บันทึกสถานะสละสิทธิ์ลงระบบ โดยคงหมายเลขผู้สมัครเดิมไว้และไม่เลื่อนเบอร์อื่น">
+          <i class="fa-solid fa-user-slash mr-1.5"></i> บันทึกสถานะ "สละสิทธิ์" ลงระบบ
+        </button>
+        <button type="button" onclick="window.print()"
+          class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-extrabold transition inline-flex items-center cursor-pointer shadow-xs">
+          <i class="fa-solid fa-print mr-1.5"></i> พิมพ์ A4 / บันทึก PDF
+        </button>
+        <button type="button" onclick="toggleBlankMode()" id="btnBlankToggle"
+          class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold transition inline-flex items-center cursor-pointer">
+          <i class="fa-regular fa-file mr-1.5"></i> สลับเป็นแบบฟอร์มเปล่า
+        </button>
+      </div>
+    </div>
+
+    <!-- แผงกรอก/แก้ไขข้อมูลหนังสือขอสละสิทธิ์แบบเรียลไทม์ -->
+    <div id="withdrawEditorPanel" class="mt-3 bg-white border border-slate-300 rounded-xl shadow-md overflow-hidden text-xs">
+      <div class="bg-gradient-to-r from-[#16325c] to-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="font-bold flex items-center gap-2 text-xs sm:text-sm">
+          <i class="fa-solid fa-sliders text-amber-300"></i>
+          <span>กรอกข้อมูลหนังสือขอสละสิทธิ์ (อัปเดตเอกสาร A4 ด้านล่างแบบเรียลไทม์)</span>
+        </div>
+        <button type="button" onclick="toggleEditorPanel()" class="text-slate-300 hover:text-white text-xs font-semibold cursor-pointer">
+          <i class="fa-solid fa-chevron-up mr-1"></i> ซ่อนแผงแก้ไข
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- แถบแจ้งเตือนหลักการห้ามเลื่อนเบอร์ -->
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-rose-950 flex items-start gap-2.5">
+          <i class="fa-solid fa-triangle-exclamation text-rose-600 text-base mt-0.5 shrink-0"></i>
+          <div class="space-y-0.5 leading-relaxed">
+            <div class="font-extrabold">หลักการสำคัญ: ห้ามเลื่อนหมายเลขผู้สมัคร (คงเบอร์เดิมไว้)</div>
+            <div class="text-[11.5px] text-rose-900">
+              เมื่อผู้สมัครจับสลากได้หมายเลขแล้ว หากมีการขอสละสิทธิ์ ให้คงหมายเลขของผู้สมัครรายอื่นไว้ตามเดิมทั้งหมด เพื่อป้องกันความสับสนของนักเรียนและป้ายหาเสียง โดยในบัตรลงคะแนน/ระบบออนไลน์จะคงช่องหมายเลขนั้นไว้และระบุข้อความ <strong>"สละสิทธิ์"</strong> แทน
+            </div>
+          </div>
+        </div>
+
+        <!-- แถวที่ 1: ดึงข้อมูลผู้สมัครจากระบบคลาวด์ -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-800 mb-1">
+              <i class="fa-solid fa-users-viewfinder text-blue-700 mr-1"></i> ดึงข้อมูลผู้สมัครจากระบบอัตโนมัติ (ประธานคณะสี / สภานักเรียน)
+            </label>
+            <select id="selCandidateSource" onchange="onSelectCandidate(this.value)" class="gov-select w-full text-xs">
+              <option value="">-- เลือกผู้สมัครในระบบ (หรือกรอกข้อมูลด้วยตนเองด้านล่าง) --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-800 mb-1">
+              <i class="fa-solid fa-calendar-day text-amber-700 mr-1"></i> วันที่ยื่นหนังสือขอสละสิทธิ์ &amp; เลขรับเรื่อง
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="inpSubmitDate" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น 28 ธันวาคม 2569">
+              <input type="text" id="inpDocNo" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เลขรับ เช่น สส. 001/2570">
+            </div>
+          </div>
+        </div>
+
+        <!-- แถวที่ 2: ข้อมูลผู้สมัคร -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อ-นามสกุล ผู้ขอสละสิทธิ์ <span class="text-red-600">*</span></label>
+            <input type="text" id="inpFullname" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น นาย/นางสาว...">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชั้น / ห้อง</label>
+            <input type="text" id="inpClassRoom" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น ม.4/1">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">เลขประจำตัวนักเรียน</label>
+            <input type="text" id="inpStudentId" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เช่น 55123">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">หมายเลขประจำตัวผู้สมัคร (เบอร์) <span class="text-red-600">*</span></label>
+            <input type="text" id="inpCandidateNo" oninput="renderDocument()" class="gov-input w-full text-xs font-bold text-blue-900" placeholder="เช่น 2">
+          </div>
+        </div>
+
+        <!-- แถวที่ 3: ประเภทตำแหน่ง คณะสี พรรค -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ประเภทตำแหน่งที่ลงสมัคร</label>
+            <select id="selPositionType" onchange="renderDocument()" class="gov-select w-full text-xs">
+              <option value="ประธานคณะสี">ประธานคณะสี</option>
+              <option value="ประธานสภานักเรียน">ประธานสภานักเรียน</option>
+              <option value="กรรมการสภานักเรียน">กรรมการสภานักเรียน</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">สังกัดคณะสี (กรณีสมัครประธานคณะสี)</label>
+            <select id="selColorHouse" onchange="renderDocument()" class="gov-select w-full text-xs">
+              <option value="">-- ไม่ระบุ / สภานักเรียน --</option>
+              <option value="คณะสีอัญชัน">คณะสีอัญชัน (สีน้ำเงิน)</option>
+              <option value="คณะสีนนทรี">คณะสีนนทรี (สีเหลือง)</option>
+              <option value="คณะปาริชาต">คณะปาริชาต (สีแดง)</option>
+              <option value="คณะสีเอื้องช่อแสด">คณะสีเอื้องช่อแสด (สีแสด)</option>
+              <option value="คณะสีอินทนิล">คณะสีอินทนิล (สีม่วง)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อพรรค / ทีม (ถ้ามี)</label>
+            <input type="text" id="inpPartyName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="ระบุชื่อพรรค หรือชื่อทีม">
+          </div>
+        </div>
+
+        <!-- แถวที่ 4: เหตุผลสั้นๆ -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">เหตุผลสั้นๆ ที่ขอสละสิทธิ์ / ขอถอนตัว <span class="text-red-600">*</span></label>
+          <textarea id="inpReason" rows="2" oninput="renderDocument()" class="gov-input w-full text-xs"
+            placeholder="เช่น ติดภารกิจด้านการเรียนและกิจกรรมส่วนตัว ไม่สามารถปฏิบัติหน้าที่หาเสียงได้อย่างเต็มที่ / ปัญหาด้านสุขภาพ ฯลฯ"></textarea>
+        </div>
+
+        <!-- แถวที่ 5: รายชื่อผู้ลงนามรับทราบ -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อครูที่ปรึกษาคณะสี / ครูที่ปรึกษาพรรค</label>
+            <input type="text" id="inpAdvisorName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างได้เพื่อเขียนด้วยมือ">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อผู้ปกครองนักเรียน (ถ้าทราบ)</label>
+            <input type="text" id="inpParentName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างได้เพื่อเขียนด้วยมือ">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อคณะกรรมการการจัดการเลือกตั้ง (ผู้รับเรื่อง)</label>
+            <input type="text" id="inpCommitteeName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างได้เพื่อเขียนด้วยมือ">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- เอกสาร A4 ทางการ -->
+  <div class="a4-page print-doc mx-auto bg-white shadow-xl border border-slate-300"
+    style="width: 210mm; min-height: 297mm; padding: 13mm 16mm 12mm 16mm;">
+
+    <!-- ส่วนหัวหนังสือ -->
+    <div class="flex items-start justify-between border-b-2 border-slate-900 pb-2.5 mb-3">
+      <div class="flex items-center gap-3">
+        <img src="assets/images/school-logo-transparent.png" alt="ตราโรงเรียนวชิรธรรมสาธิต"
+          class="w-14 h-14 object-contain shrink-0" onerror="this.style.display='none'">
+        <div>
+          <div class="text-[16px] font-extrabold text-slate-950 leading-tight">หนังสือขอสละสิทธิ์การลงสมัครรับเลือกตั้ง</div>
+          <div class="text-[12.5px] font-bold text-slate-800">คณะกรรมการการจัดการเลือกตั้ง โรงเรียนวชิรธรรมสาธิต</div>
+          <div class="text-[11.5px] text-slate-600">การเลือกตั้งประธานสภานักเรียนและประธานคณะสี ประจำปีการศึกษา <span id="docYear">2570</span></div>
+        </div>
+      </div>
+      <div class="text-right text-[11.5px] leading-snug border border-slate-400 rounded px-2.5 py-1.5 bg-slate-50 min-w-[145px]">
+        <div class="font-bold text-slate-800">สำหรับเจ้าหน้าที่ กกต.</div>
+        <div>เลขรับที่: <span id="docNoOut" class="font-semibold">...........................</span></div>
+        <div>วันที่รับ: <span id="docReceiveDateOut" class="font-semibold">...........................</span></div>
+      </div>
+    </div>
+
+    <!-- วันที่ และ เรียน -->
+    <div class="text-right mb-2 text-[12.5px]">
+      เขียนที่ โรงเรียนวชิรธรรมสาธิต<br>
+      วันที่ <span id="docDateOut" class="dotted-line min-w-[155px] text-center font-semibold"></span>
+    </div>
+
+    <div class="space-y-1 mb-3 text-[13px]">
+      <div><strong>เรื่อง</strong>&nbsp;&nbsp;&nbsp;ขอสละสิทธิ์และถอนตัวจากการลงสมัครรับเลือกตั้ง<span id="docSubjectTarget" class="font-bold"></span></div>
+      <div><strong>เรียน</strong>&nbsp;&nbsp;&nbsp;คณะกรรมการการจัดการเลือกตั้ง โรงเรียนวชิรธรรมสาธิต</div>
+    </div>
+
+    <!-- เนื้อหาคำร้องขอสละสิทธิ์ -->
+    <div class="space-y-2.5 text-[13px] leading-[1.6] text-justify">
+      <p class="indent-10">
+        ข้าพเจ้า <span id="docFullnameOut" class="dotted-line min-w-[205px] text-center font-bold"></span>
+        นักเรียนชั้น <span id="docClassOut" class="dotted-line min-w-[65px] text-center font-bold"></span>
+        เลขประจำตัวนักเรียน <span id="docStudentIdOut" class="dotted-line min-w-[78px] text-center font-bold"></span>
+        ผู้ลงสมัครรับเลือกตั้งตำแหน่ง <span id="docPositionOut" class="dotted-line min-w-[155px] text-center font-bold"></span>
+        <span id="docColorWrap">สังกัด <span id="docColorOut" class="dotted-line min-w-[115px] text-center font-bold"></span></span>
+        <span id="docPartyWrap">ชื่อพรรค/ทีม <span id="docPartyOut" class="dotted-line min-w-[130px] text-center font-bold"></span></span>
+        <strong>หมายเลขประจำตัวผู้สมัคร เบอร์ <span id="docCandidateNoOut" class="dotted-line min-w-[42px] text-center font-extrabold text-[15px]"></span></strong>
+      </p>
+
+      <p class="indent-10">
+        มีความประสงค์ขอสละสิทธิ์และขอถอนตัวจากการลงสมัครรับเลือกตั้งดังกล่าว ประจำปีการศึกษา <span id="docYearBody">2570</span> เนื่องจากเหตุผลดังต่อไปนี้
+      </p>
+
+      <!-- กล่องระบุเหตุผล -->
+      <div class="border border-slate-800 rounded p-3 bg-slate-50/40 min-h-[74px]">
+        <div class="text-[11.5px] font-bold text-slate-700 mb-1">เหตุผลในการขอสละสิทธิ์ / ขอถอนตัว:</div>
+        <div id="docReasonOut" class="text-[13px] text-slate-950 whitespace-pre-line leading-relaxed"></div>
+      </div>
+
+      <!-- ข้อความยืนยันความสมัครใจและหลักการคงหมายเลขเดิม -->
+      <div class="border border-slate-700 rounded p-3 bg-white space-y-1.5 text-[12.2px]">
+        <div class="font-extrabold text-slate-950">คำรับรองของผู้ขอสละสิทธิ์ และแนวปฏิบัติการจัดการหมายเลขผู้สมัคร (เพื่อความโปร่งใส):</div>
+        <ol class="list-decimal pl-5 space-y-1">
+          <li>
+            ข้าพเจ้าขอรับรองว่าการขอสละสิทธิ์ในครั้งนี้เป็นการตัดสินใจด้วย<strong>ความสมัครใจของข้าพเจ้าเองอย่างแท้จริง</strong> มิได้ถูกบังคับ ข่มขู่ หรือกดดันจากบุคคลหรือกลุ่มบุคคลใด และยินยอมให้การสละสิทธิ์มีผลทันทีนับแต่วันที่คณะกรรมการฯ ได้รับหนังสือฉบับนี้
+          </li>
+          <li>
+            <strong>การจัดการหมายเลขผู้สมัคร (ห้ามเลื่อนเบอร์):</strong> ข้าพเจ้ารับทราบว่าเมื่อมีการจับสลากกำหนดหมายเลขผู้สมัครแล้ว <strong>หมายเลขประจำตัวของผู้สมัครรายอื่นจะยังคงเดิมทั้งหมด ไม่มีการเลื่อนหมายเลข</strong> เพื่อป้องกันความสับสนของนักเรียนผู้มีสิทธิ์เลือกตั้งและสื่อหาเสียง
+          </li>
+          <li>
+            <strong>การแสดงสถานะบนบัตร/ระบบลงคะแนน:</strong> คณะกรรมการการจัดการเลือกตั้งจะคงช่องหมายเลขประจำตัวผู้สมัครของข้าพเจ้าไว้ และระบุข้อความ <strong>"สละสิทธิ์"</strong> (หรือปิดปุ่มเลือกในระบบออนไลน์ / พิมพ์ทับหรือขีดฆ่าบนบัตรกระดาษและป้ายประกาศหน้าคูหาเลือกตั้ง) ให้ชัดเจน
+          </li>
+        </ol>
+      </div>
+
+      <p class="indent-10 pt-0.5">
+        จึงเรียนมาเพื่อโปรดพิจารณาดำเนินการและประกาศแจ้งให้นักเรียนทราบโดยทั่วกันต่อไป
+      </p>
+    </div>
+
+    <!-- ส่วนลงนาม 4 ช่อง (2x2 Grid) -->
+    <div class="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 text-[12.2px]">
+      <!-- ช่อง 1: ผู้สมัคร -->
+      <div class="border border-slate-400 rounded p-3 text-center space-y-1.5">
+        <div class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">1. ลงชื่อผู้ขอสละสิทธิ์ (ผู้สมัคร)</div>
+        <div class="text-[11px] text-slate-600">ยืนยันว่าเป็นการตัดสินใจด้วยความสมัครใจ</div>
+        <div class="pt-4">ลงชื่อ.................................................................</div>
+        <div>(<span id="sigApplicantOut" class="dotted-line min-w-[165px] text-center font-semibold"></span>)</div>
+        <div class="text-[11.5px]">ผู้ขอสละสิทธิ์ หมายเลข <span id="sigCandidateNoOut" class="font-bold">......</span></div>
+        <div class="text-[11px] text-slate-600">วันที่ ........../..................../............</div>
+      </div>
+
+      <!-- ช่อง 2: ครูที่ปรึกษา -->
+      <div class="border border-slate-400 rounded p-3 text-center space-y-1.5">
+        <div class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">2. ครูที่ปรึกษาคณะสี / ครูที่ปรึกษาพรรค</div>
+        <div class="text-[11px] text-slate-600">รับทราบและยืนยันว่านักเรียนสละสิทธิ์ด้วยความสมัครใจ</div>
+        <div class="pt-4">ลงชื่อ.................................................................</div>
+        <div>(<span id="sigAdvisorOut" class="dotted-line min-w-[165px] text-center font-semibold"></span>)</div>
+        <div class="text-[11.5px]">ครูที่ปรึกษาคณะสี / ครูที่ปรึกษาพรรค</div>
+        <div class="text-[11px] text-slate-600">วันที่ ........../..................../............</div>
+      </div>
+
+      <!-- ช่อง 3: ผู้ปกครอง -->
+      <div class="border border-slate-400 rounded p-3 text-center space-y-1.5">
+        <div class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">3. ผู้ปกครองนักเรียนรับทราบ</div>
+        <div class="text-[11px] text-slate-600">รับทราบการขอถอนตัวจากการลงสมัครรับเลือกตั้ง</div>
+        <div class="pt-4">ลงชื่อ.................................................................</div>
+        <div>(<span id="sigParentOut" class="dotted-line min-w-[165px] text-center font-semibold"></span>)</div>
+        <div class="text-[11.5px]">ผู้ปกครอง (ความเกี่ยวข้อง: ..............................)</div>
+        <div class="text-[11px] text-slate-600">วันที่ ........../..................../............</div>
+      </div>
+
+      <!-- ช่อง 4: คณะกรรมการการจัดการเลือกตั้ง -->
+      <div class="border border-slate-400 rounded p-3 text-center space-y-1.5 bg-slate-50/60">
+        <div class="font-extrabold text-slate-900 border-b border-slate-300 pb-1">4. คณะกรรมการการจัดการเลือกตั้ง</div>
+        <div class="text-[11px] text-slate-600">ตรวจสอบและรับทราบการสละสิทธิ์ (คงหมายเลขเดิม)</div>
+        <div class="pt-4">ลงชื่อ.................................................................</div>
+        <div>(<span id="sigCommitteeOut" class="dotted-line min-w-[165px] text-center font-semibold"></span>)</div>
+        <div class="text-[11.5px]">คณะกรรมการการจัดการเลือกตั้ง</div>
+        <div class="text-[11px] text-slate-600">วันที่ ........../..................../............</div>
+      </div>
+    </div>
+
+    <!-- ท้ายกระดาษ -->
+    <div class="mt-4 pt-2 border-t border-slate-300 flex items-center justify-between text-[10.5px] text-slate-500">
+      <span>ระบบเลือกตั้งประธานสภานักเรียนและประธานคณะสี โรงเรียนวชิรธรรมสาธิต</span>
+      <span id="docAppIdFooter">เอกสารอ้างอิง กกต.โรงเรียน (ห้ามเลื่อนหมายเลขผู้สมัคร)</span>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=257210"></script>
+  <script>
+    let isBlankMode = false;
+    let cloudApplications = []; // { key, type, id, item }
+    let selectedAppRecord = null;
+
+    function getThaiTodayString() {
+      return new Date().toLocaleDateString('th-TH', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    }
+
+    function handleBackClick(ev) {
+      const params = new URLSearchParams(window.location.search);
+      const from = params.get('from');
+      if (from === 'documents') {
+        ev.preventDefault();
+        window.location.href = 'documents.html';
+      } else if (from === 'index') {
+        ev.preventDefault();
+        window.location.href = 'index.html';
+      }
+    }
+
+    function toggleEditorPanel() {
+      const panel = document.getElementById('withdrawEditorPanel');
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function toggleBlankMode() {
+      isBlankMode = !isBlankMode;
+      const btn = document.getElementById('btnBlankToggle');
+      if (btn) {
+        btn.innerHTML = isBlankMode
+          ? '<i class="fa-solid fa-pen mr-1.5"></i> กลับโหมดกรอกข้อมูล'
+          : '<i class="fa-regular fa-file mr-1.5"></i> สลับเป็นแบบฟอร์มเปล่า';
+      }
+      renderDocument();
+    }
+
+    function populateCandidateDropdown() {
+      const sel = document.getElementById('selCandidateSource');
+      if (!sel) return;
+      const prevVal = sel.value;
+      const options = ['<option value="">-- เลือกผู้สมัครในระบบ (หรือกรอกข้อมูลด้วยตนเองด้านล่าง) --</option>'];
+
+      cloudApplications.forEach(rec => {
+        const it = rec.item;
+        const leader = rec.type === 'council' ? it.members?.president : it.leader;
+        const name = leader?.fullname || '-';
+        const numLabel = it.candidateNumber ? `เบอร์ ${it.candidateNumber}` : 'ยังไม่ระบุเบอร์';
+        const statusTag = it.status === 'withdrawn' ? ' [สละสิทธิ์แล้ว]' : '';
+        const groupLabel = rec.type === 'color'
+          ? `${it.colorName || 'คณะสี'} (${numLabel})`
+          : `สภานักเรียน (${numLabel})`;
+        const label = `${groupLabel} — ${it.partyName || '-'} | ${name}${statusTag}`;
+        const opt = document.createElement('option');
+        opt.value = rec.key;
+        opt.textContent = label;
+        options.push(opt.outerHTML);
+      });
+
+      sel.innerHTML = options.join('');
+      if (prevVal) sel.value = prevVal;
+    }
+
+    function onSelectCandidate(key) {
+      const saveBtn = document.getElementById('btnSaveWithdrawCloud');
+      if (!key) {
+        selectedAppRecord = null;
+        if (saveBtn) saveBtn.classList.add('hidden');
+        renderDocument();
+        return;
+      }
+      const found = cloudApplications.find(r => r.key === key);
+      if (!found) return;
+      selectedAppRecord = found;
+      if (saveBtn) {
+        saveBtn.classList.remove('hidden');
+        saveBtn.classList.add('inline-flex');
+      }
+
+      const it = found.item;
+      const leader = found.type === 'council' ? (it.members?.president || {}) : (it.leader || {});
+
+      document.getElementById('inpFullname').value = leader.fullname || '';
+      document.getElementById('inpClassRoom').value = leader.room ? `ม.${leader.grade || '4'}/${leader.room}` : '';
+      document.getElementById('inpStudentId').value = leader.studentId || '';
+      document.getElementById('inpCandidateNo').value = it.candidateNumber || '';
+      document.getElementById('inpPartyName').value = it.partyName || '';
+      document.getElementById('inpAdvisorName').value = it.advisorName || '';
+      document.getElementById('selPositionType').value = found.type === 'color' ? 'ประธานคณะสี' : 'ประธานสภานักเรียน';
+
+      const colorSel = document.getElementById('selColorHouse');
+      if (found.type === 'color') {
+        const cName = it.colorName || '';
+        const matchOpt = Array.from(colorSel.options).find(o => o.value && cName.includes(o.value.replace('คณะสี', '').replace('คณะ', '')));
+        colorSel.value = matchOpt ? matchOpt.value : '';
+      } else {
+        colorSel.value = '';
+      }
+
+      if (it.withdrawnReason) {
+        document.getElementById('inpReason').value = it.withdrawnReason;
+      }
+
+      renderDocument();
+    }
+
+    function renderDocument() {
+      const cfg = (typeof WDSDB !== 'undefined' && WDSDB.getConfig) ? WDSDB.getConfig() : {};
+      const year = cfg.academicYear || '2570';
+      document.getElementById('docYear').textContent = year;
+      document.getElementById('docYearBody').textContent = year;
+
+      if (isBlankMode) {
+        document.getElementById('docNoOut').textContent = '...........................';
+        document.getElementById('docReceiveDateOut').textContent = '...........................';
+        document.getElementById('docDateOut').textContent = '';
+        document.getElementById('docSubjectTarget').textContent = ' ............................................................';
+        document.getElementById('docFullnameOut').textContent = '';
+        document.getElementById('docClassOut').textContent = '';
+        document.getElementById('docStudentIdOut').textContent = '';
+        document.getElementById('docPositionOut').textContent = '';
+        document.getElementById('docColorWrap').style.display = '';
+        document.getElementById('docColorOut').textContent = '';
+        document.getElementById('docPartyWrap').style.display = '';
+        document.getElementById('docPartyOut').textContent = '';
+        document.getElementById('docCandidateNoOut').textContent = '';
+        document.getElementById('docReasonOut').innerHTML =
+          '<div class="border-b border-dotted border-slate-500 h-6"></div>' +
+          '<div class="border-b border-dotted border-slate-500 h-6"></div>';
+        document.getElementById('sigApplicantOut').textContent = '';
+        document.getElementById('sigCandidateNoOut').textContent = '......';
+        document.getElementById('sigAdvisorOut').textContent = '';
+        document.getElementById('sigParentOut').textContent = '';
+        document.getElementById('sigCommitteeOut').textContent = '';
+        document.getElementById('docAppIdFooter').textContent = 'แบบฟอร์มหนังสือขอสละสิทธิ์การลงสมัครรับเลือกตั้ง (ห้ามเลื่อนหมายเลขผู้สมัคร)';
+        return;
+      }
+
+      const submitDate = document.getElementById('inpSubmitDate').value.trim();
+      const docNo = document.getElementById('inpDocNo').value.trim();
+      const fullname = document.getElementById('inpFullname').value.trim();
+      const classRoom = document.getElementById('inpClassRoom').value.trim();
+      const studentId = document.getElementById('inpStudentId').value.trim();
+      const candidateNo = document.getElementById('inpCandidateNo').value.trim();
+      const posType = document.getElementById('selPositionType').value;
+      const colorHouse = document.getElementById('selColorHouse').value;
+      const partyName = document.getElementById('inpPartyName').value.trim();
+      const reason = document.getElementById('inpReason').value.trim();
+      const advisorName = document.getElementById('inpAdvisorName').value.trim();
+      const parentName = document.getElementById('inpParentName').value.trim();
+      const committeeName = document.getElementById('inpCommitteeName').value.trim();
+
+      document.getElementById('docNoOut').textContent = docNo || '...........................';
+      document.getElementById('docReceiveDateOut').textContent = submitDate || '...........................';
+      document.getElementById('docDateOut').textContent = submitDate || '';
+
+      const subjectParts = [posType];
+      if (colorHouse) subjectParts.push(colorHouse);
+      if (candidateNo) subjectParts.push(`หมายเลข ${candidateNo}`);
+      document.getElementById('docSubjectTarget').textContent = ' ' + subjectParts.join(' ');
+
+      document.getElementById('docFullnameOut').textContent = fullname;
+      document.getElementById('docClassOut').textContent = classRoom;
+      document.getElementById('docStudentIdOut').textContent = studentId;
+      document.getElementById('docPositionOut').textContent = posType;
+
+      const colorWrap = document.getElementById('docColorWrap');
+      if (posType === 'ประธานคณะสี' || colorHouse) {
+        colorWrap.style.display = '';
+        document.getElementById('docColorOut').textContent = colorHouse;
+      } else {
+        colorWrap.style.display = 'none';
+      }
+
+      const partyWrap = document.getElementById('docPartyWrap');
+      if (partyName || posType !== 'ประธานคณะสี') {
+        partyWrap.style.display = '';
+        document.getElementById('docPartyOut').textContent = partyName;
+      } else {
+        partyWrap.style.display = 'none';
+      }
+
+      document.getElementById('docCandidateNoOut').textContent = candidateNo;
+
+      const reasonEl = document.getElementById('docReasonOut');
+      if (reason) {
+        reasonEl.textContent = reason;
+      } else {
+        reasonEl.innerHTML =
+          '<div class="border-b border-dotted border-slate-500 h-6"></div>' +
+          '<div class="border-b border-dotted border-slate-500 h-6"></div>';
+      }
+
+      document.getElementById('sigApplicantOut').textContent = fullname;
+      document.getElementById('sigCandidateNoOut').textContent = candidateNo || '......';
+      document.getElementById('sigAdvisorOut').textContent = advisorName;
+      document.getElementById('sigParentOut').textContent = parentName;
+      document.getElementById('sigCommitteeOut').textContent = committeeName;
+
+      document.getElementById('docAppIdFooter').textContent = selectedAppRecord
+        ? `รหัสใบสมัครอ้างอิง: ${selectedAppRecord.id} • คงหมายเลขเดิม (ห้ามเลื่อนเบอร์)`
+        : 'เอกสารอ้างอิง กกต.โรงเรียน (ห้ามเลื่อนหมายเลขผู้สมัคร)';
+    }
+
+    async function saveWithdrawalStatusToCloud() {
+      if (!selectedAppRecord) {
+        alert('กรุณาเลือกผู้สมัครจากรายการด้านบนก่อนบันทึกสถานะลงระบบ');
+        return;
+      }
+      const candidateNo = document.getElementById('inpCandidateNo').value.trim() || selectedAppRecord.item.candidateNumber || '';
+      const reason = document.getElementById('inpReason').value.trim();
+      const submitDate = document.getElementById('inpSubmitDate').value.trim() || getThaiTodayString();
+
+      const ok = confirm(
+        `ยืนยันการบันทึกสถานะ "สละสิทธิ์" สำหรับ ${document.getElementById('inpFullname').value || selectedAppRecord.id}?\n\n` +
+        `• หมายเลขผู้สมัครเดิม (${candidateNo || 'ยังไม่ระบุ'}) จะถูกคงไว้ ไม่มีการเลื่อนหมายเลขของผู้สมัครรายอื่น\n` +
+        `• บนระบบและหน้าตรวจสอบสถานะจะแสดงข้อความ "สละสิทธิ์" ชัดเจน`
+      );
+      if (!ok) return;
+
+      const btn = document.getElementById('btnSaveWithdrawCloud');
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> กำลังบันทึก...';
+
+      try {
+        const noteSummary = reason
+          ? `ยื่นหนังสือขอสละสิทธิ์เมื่อ ${submitDate} — เหตุผล: ${reason} (คงหมายเลขเดิม ห้ามเลื่อนเบอร์)`
+          : `ยื่นหนังสือขอสละสิทธิ์เมื่อ ${submitDate} (คงหมายเลขเดิม ห้ามเลื่อนเบอร์)`;
+
+        const resp = await fetch('/api/storage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'updateStatus',
+            type: selectedAppRecord.type,
+            id: selectedAppRecord.id,
+            status: 'withdrawn',
+            candidateNumber: candidateNo,
+            notes: noteSummary,
+            withdrawnReason: reason,
+            withdrawnAt: submitDate,
+            reviewedAt: new Date().toLocaleDateString('th-TH')
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || 'ไม่สามารถบันทึกสถานะลงคลาวด์ได้');
+        }
+        selectedAppRecord.item = data.entry || { ...selectedAppRecord.item, status: 'withdrawn', candidateNumber: candidateNo, notes: noteSummary, withdrawnReason: reason, withdrawnAt: submitDate };
+        populateCandidateDropdown();
+        alert('บันทึกสถานะ "สละสิทธิ์" ลงระบบเรียบร้อยแล้วครับ (คงหมายเลขผู้สมัครเดิมไว้และไม่เลื่อนเบอร์อื่น)');
+      } catch (err) {
+        alert('เกิดข้อผิดพลาด: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
+    }
+
+    async function loadCloudApplications() {
+      let council = [];
+      let color = [];
+      try {
+        const res = await fetch('/api/storage?type=all', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.ok) {
+            council = Array.isArray(json.council) ? json.council : [];
+            color = Array.isArray(json.color) ? json.color : [];
+          }
+        }
+      } catch (e) {}
+
+      if (!council.length && !color.length && typeof WDSDB !== 'undefined') {
+        council = WDSDB.getAll ? WDSDB.getAll('council') : [];
+        color = WDSDB.getAll ? WDSDB.getAll('color') : [];
+      }
+
+      cloudApplications = [
+        ...color.map(item => ({ key: `color:${item.id}`, type: 'color', id: item.id, item })),
+        ...council.map(item => ({ key: `council:${item.id}`, type: 'council', id: item.id, item }))
+      ];
+      populateCandidateDropdown();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      const from = params.get('from');
+      if (from === 'documents') {
+        document.getElementById('backNavBtn').href = 'documents.html';
+        document.getElementById('backNavLabel').textContent = 'กลับหน้าดาวน์โหลดเอกสาร';
+      } else if (from === 'index') {
+        document.getElementById('backNavBtn').href = 'index.html';
+        document.getElementById('backNavLabel').textContent = 'กลับหน้าแรกเว็บไซต์';
+      }
+
+      document.getElementById('inpSubmitDate').value = getThaiTodayString();
+
+      await loadCloudApplications();
+
+      if (params.get('blank') === '1') {
+        isBlankMode = true;
+        document.getElementById('withdrawEditorPanel').classList.add('hidden');
+        document.getElementById('btnBlankToggle').innerHTML = '<i class="fa-solid fa-pen mr-1.5"></i> กลับโหมดกรอกข้อมูล';
+      }
+
+      const paramType = params.get('type');
+      const paramId = params.get('id');
+      if (paramType && paramId) {
+        const key = `${paramType}:${paramId}`;
+        const sel = document.getElementById('selCandidateSource');
+        if (cloudApplications.some(r => r.key === key)) {
+          sel.value = key;
+          onSelectCandidate(key);
+        }
+      }
+
+      renderDocument();
+    });
+  </script>
+</body>
+</html>

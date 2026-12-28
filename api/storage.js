@@ -159,6 +159,11 @@ export async function POST(request) {
       if (body.candidateNumber !== undefined) updated.candidateNumber = body.candidateNumber;
       if (body.notes !== undefined) updated.notes = body.notes;
       if (body.reviewedAt !== undefined) updated.reviewedAt = body.reviewedAt;
+      if (body.withdrawnReason !== undefined) updated.withdrawnReason = String(body.withdrawnReason || '').trim();
+      if (body.withdrawnAt !== undefined) updated.withdrawnAt = String(body.withdrawnAt || '').trim();
+      if (body.status === 'withdrawn' && !updated.withdrawnAt) {
+        updated.withdrawnAt = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+      }
       if (type === 'color' && body.extra && body.extra.colorId) {
         updated.colorId = body.extra.colorId;
         if (body.extra.colorName) updated.colorName = body.extra.colorName;

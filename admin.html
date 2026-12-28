@@ -663,6 +663,9 @@
             <button onclick="exportCurrentTable()" class="gov-btn gov-btn-gray text-xs">
               <i class="fa-solid fa-file-csv mr-1"></i> ทะเบียนสรุป (CSV)
             </button>
+            <a href="print-withdrawal.html?from=admin" target="_blank" class="gov-btn bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 font-bold text-xs shadow-2xs" title="ออกหนังสือขอสละสิทธิ์การลงสมัครรับเลือกตั้ง (A4)">
+              <i class="fa-solid fa-file-circle-xmark mr-1"></i> หนังสือขอสละสิทธิ์ A4
+            </a>
           </div>
         </nav>
 
@@ -6773,9 +6776,15 @@
           statusBadge = '<span class="badge-approved">ผ่านคุณสมบัติ</span>';
         } else if (item.status === 'rejected') {
           statusBadge = '<span class="badge-rejected">เอกสารต้องแก้ไข</span>';
+        } else if (item.status === 'withdrawn') {
+          statusBadge = '<span class="badge-withdrawn"><i class="fa-solid fa-ban mr-1 text-rose-600"></i>สละสิทธิ์</span>';
         }
 
-        const candidateNum = item.candidateNumber ? `<span class="font-bold text-blue-900 bg-blue-100 px-2 py-0.5 rounded border border-blue-200">เบอร์ ${item.candidateNumber}</span>` : '<span class="text-slate-400">-</span>';
+        const candidateNum = item.candidateNumber
+          ? (item.status === 'withdrawn'
+            ? `<div class="inline-flex flex-col items-center"><span class="font-bold text-slate-600 bg-slate-200 px-2 py-0.5 rounded border border-slate-300 line-through" title="คงหมายเลขเดิม ห้ามเลื่อนเบอร์">เบอร์ ${item.candidateNumber}</span><span class="text-[10px] font-extrabold text-rose-700 mt-0.5">สละสิทธิ์</span></div>`
+            : `<span class="font-bold text-blue-900 bg-blue-100 px-2 py-0.5 rounded border border-blue-200">เบอร์ ${item.candidateNumber}</span>`)
+          : '<span class="text-slate-400">-</span>';
 
         let colorHouseBadge = '';
         if (activeTab === 'color') {
@@ -6814,6 +6823,9 @@
               <a href="print-application.html?type=${activeTab}&id=${item.id}&from=admin" target="_blank" class="gov-btn gov-btn-gray" title="พิมพ์ใบสมัคร A4">
                 พิมพ์
               </a>
+              <a href="print-withdrawal.html?type=${activeTab}&id=${item.id}&from=admin" target="_blank" class="gov-btn bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200" title="ออกหนังสือขอสละสิทธิ์ A4 (คงหมายเลขเดิม)">
+                สละสิทธิ์
+              </a>
               <button onclick="deleteApp('${item.id}')" class="text-red-700 hover:text-red-900 text-xs px-1" title="ลบรายการ">
                 <i class="fa-solid fa-trash"></i>
               </button>
@@ -6833,8 +6845,11 @@
           let statusBadge = '<span class="badge-pending">รอการตรวจสอบ</span>';
           if (item.status === 'approved') statusBadge = '<span class="badge-approved">ผ่านคุณสมบัติ</span>';
           else if (item.status === 'rejected') statusBadge = '<span class="badge-rejected">เอกสารต้องแก้ไข</span>';
+          else if (item.status === 'withdrawn') statusBadge = '<span class="badge-withdrawn"><i class="fa-solid fa-ban mr-1 text-rose-600"></i>สละสิทธิ์</span>';
           const candidateNum = item.candidateNumber
-            ? `<span class="font-bold text-blue-900 bg-blue-100 px-2 py-0.5 rounded border border-blue-200 text-[11px]">เบอร์ ${escapeHTML(item.candidateNumber)}</span>`
+            ? (item.status === 'withdrawn'
+              ? `<span class="font-bold text-slate-600 bg-slate-200 px-2 py-0.5 rounded border border-slate-300 text-[11px] line-through">เบอร์ ${escapeHTML(item.candidateNumber)}</span><span class="text-[10px] font-extrabold text-rose-700">สละสิทธิ์</span>`
+              : `<span class="font-bold text-blue-900 bg-blue-100 px-2 py-0.5 rounded border border-blue-200 text-[11px]">เบอร์ ${escapeHTML(item.candidateNumber)}</span>`)
             : '';
           let colorTag = '';
           if (activeTab === 'color' && item.colorName) {
@@ -6868,6 +6883,9 @@
                 </button>
                 <a href="print-application.html?type=${activeTab}&id=${encodeURIComponent(item.id)}&from=admin" target="_blank" class="gov-btn gov-btn-gray text-xs justify-center">
                   <i class="fa-solid fa-print mr-1"></i> พิมพ์
+                </a>
+                <a href="print-withdrawal.html?type=${activeTab}&id=${encodeURIComponent(item.id)}&from=admin" target="_blank" class="gov-btn bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs justify-center" title="หนังสือขอสละสิทธิ์ A4">
+                  <i class="fa-solid fa-file-circle-xmark mr-1"></i> สละสิทธิ์
                 </a>
                 <button type="button" onclick="deleteApp('${escapeHTML(item.id)}')" class="w-9 h-9 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center justify-center cursor-pointer" title="ลบรายการ">
                   <i class="fa-solid fa-trash"></i>
@@ -7157,16 +7175,24 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block font-semibold text-slate-700 mb-1">ผลการตรวจสอบคุณสมบัติ <span class="text-red-600">*</span></label>
-                <select id="modalStatus" class="gov-select w-full">
+                <select id="modalStatus" onchange="const h=document.getElementById('modalWithdrawnHint'); if(h) h.classList.toggle('hidden', this.value!=='withdrawn');" class="gov-select w-full">
                   <option value="pending" ${item.status === 'pending' ? 'selected' : ''}>รอการตรวจสอบ</option>
                   <option value="approved" ${item.status === 'approved' ? 'selected' : ''}>ผ่านคุณสมบัติ (อนุมัติ)</option>
                   <option value="rejected" ${item.status === 'rejected' ? 'selected' : ''}>เอกสารไม่ครบ / ต้องแก้ไข</option>
+                  <option value="withdrawn" ${item.status === 'withdrawn' ? 'selected' : ''}>สละสิทธิ์ (คงหมายเลขเดิม ห้ามเลื่อนเบอร์)</option>
                 </select>
               </div>
 
               <div>
                 <label class="block font-semibold text-slate-700 mb-1">หมายเลขประจำตัวผู้สมัคร / หมายเลขพรรค</label>
                 <input type="text" id="modalCandidateNumber" value="${escapeHTML(item.candidateNumber || '')}" placeholder="เช่น 1 หรือ 2" class="gov-input w-full">
+              </div>
+            </div>
+
+            <div id="modalWithdrawnHint" class="${item.status === 'withdrawn' ? '' : 'hidden'} p-3 rounded-lg bg-rose-50 border border-rose-300 text-rose-900 text-xs flex items-start gap-2">
+              <i class="fa-solid fa-triangle-exclamation text-rose-600 mt-0.5 shrink-0"></i>
+              <div>
+                <strong>แนวปฏิบัติเมื่อผู้สมัครขอสละสิทธิ์:</strong> ห้ามลบหมายเลขและห้ามเลื่อนเบอร์ของผู้สมัครรายอื่น (เช่น หากเบอร์ 2 สละสิทธิ์ เบอร์ 1 และเบอร์ 3 ยังใช้หมายเลขเดิม) บนบัตรลงคะแนนหรือระบบออนไลน์ให้คงช่องเบอร์นี้ไว้และระบุข้อความ <strong>"สละสิทธิ์"</strong> พร้อมแนบหนังสือขอสละสิทธิ์ที่เป็นลายลักษณ์อักษร
               </div>
             </div>
 
@@ -7191,9 +7217,14 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
-              <a href="print-application.html?type=${activeTab}&id=${item.id}&from=admin" target="_blank" class="gov-btn gov-btn-gray">
-                <i class="fa-solid fa-print mr-1"></i> เปิดดูและพิมพ์แบบฟอร์ม A4
-              </a>
+              <div class="flex flex-wrap items-center gap-2">
+                <a href="print-application.html?type=${activeTab}&id=${item.id}&from=admin" target="_blank" class="gov-btn gov-btn-gray">
+                  <i class="fa-solid fa-print mr-1"></i> พิมพ์ใบสมัคร A4
+                </a>
+                <a href="print-withdrawal.html?type=${activeTab}&id=${item.id}&from=admin" target="_blank" class="gov-btn bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 font-bold">
+                  <i class="fa-solid fa-file-circle-xmark mr-1"></i> หนังสือขอสละสิทธิ์ A4
+                </a>
+              </div>
               <div class="flex space-x-2">
                 <button type="button" onclick="closeReviewModal()" class="gov-btn gov-btn-gray">
                   ปิดหน้าต่าง
@@ -7458,7 +7489,7 @@
             item.id,
             item.candidateNumber || '',
             item.partyName,
-            item.status === 'approved' ? 'ผ่านคุณสมบัติ' : (item.status === 'pending' ? 'รอตรวจสอบ' : 'ต้องแก้ไข'),
+            item.status === 'approved' ? 'ผ่านคุณสมบัติ' : (item.status === 'withdrawn' ? 'สละสิทธิ์ (คงเบอร์เดิม)' : (item.status === 'pending' ? 'รอตรวจสอบ' : 'ต้องแก้ไข')),
             item.submittedAt,
             pres.fullname || '',
             'ม.4',
@@ -7481,7 +7512,7 @@
             item.colorName || '',
             item.candidateNumber || '',
             item.partyName || '',
-            item.status === 'approved' ? 'ผ่านคุณสมบัติ' : (item.status === 'pending' ? 'รอตรวจสอบ' : 'ต้องแก้ไข'),
+            item.status === 'approved' ? 'ผ่านคุณสมบัติ' : (item.status === 'withdrawn' ? 'สละสิทธิ์ (คงเบอร์เดิม)' : (item.status === 'pending' ? 'รอตรวจสอบ' : 'ต้องแก้ไข')),
             item.submittedAt,
             leader.fullname || '',
             'ม.4',
