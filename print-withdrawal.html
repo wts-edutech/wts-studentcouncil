@@ -156,15 +156,15 @@
             <label class="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-blue-200 cursor-pointer hover:bg-blue-50/40">
               <input type="radio" name="councilScope" id="scopePartyAll" value="party" checked onchange="onCouncilScopeChange()" class="mt-0.5 accent-[#16325c]">
               <div>
-                <div class="font-bold text-slate-900 text-xs">สละสิทธิ์ทั้งพรรค (ประธานฯ + กรรมการ 10 ตำแหน่ง)</div>
-                <div class="text-[11px] text-slate-600">เพิ่ม <strong>เอกสารแนบท้าย หน้า 2 (A4)</strong> ตารางรายชื่อและช่องลงชื่อยินยอมของกรรมการในพรรคครบทั้ง 10 ตำแหน่ง</div>
+                <div class="font-bold text-slate-900 text-xs">สละสิทธิ์ทั้งพรรค (ประธานฯ รองประธานฯ และกรรมการพรรค 10 ตำแหน่ง)</div>
+                <div class="text-[11px] text-slate-600">เพิ่ม <strong>เอกสารแนบท้าย หน้า 2 (A4)</strong> ตารางรายชื่อและช่องลงชื่อยินยอมของประธานฯ รองประธานฯ และกรรมการพรรคครบทั้ง 10 ตำแหน่ง</div>
               </div>
             </label>
             <label class="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-blue-200 cursor-pointer hover:bg-blue-50/40">
               <input type="radio" name="councilScope" id="scopeSingleMember" value="member" onchange="onCouncilScopeChange()" class="mt-0.5 accent-[#16325c]">
               <div>
-                <div class="font-bold text-slate-900 text-xs">กรรมการในพรรคขอสละสิทธิ์รายบุคคล (เฉพาะตำแหน่ง)</div>
-                <div class="text-[11px] text-slate-600">เลือกตำแหน่งกรรมการในพรรค (รองประธานฯ, ฝ่ายวิชาการ, สันทนาการ, ทั่วไป, ประชาสัมพันธ์, เลขานุการ)</div>
+                <div class="font-bold text-slate-900 text-xs">ขอสละสิทธิ์รายบุคคล (รองประธานสภานักเรียน / กรรมการพรรค)</div>
+                <div class="text-[11px] text-slate-600">ถอนตัวเฉพาะตำแหน่งของตนเอง — <strong>หัวหน้าพรรคและพรรคยังคงลงสมัครต่อในหมายเลขเดิม</strong></div>
               </div>
             </label>
           </div>
@@ -224,17 +224,20 @@
           <div>
             <label class="block font-bold text-slate-700 mb-1">ประเภทตำแหน่งที่ลงสมัคร</label>
             <select id="selPositionType" onchange="renderDocument()" class="gov-select w-full text-xs">
-              <optgroup label="พรรคสภานักเรียน (10 ตำแหน่ง)">
+              <optgroup label="สภานักเรียน (ตำแหน่งหลัก)">
                 <option value="ประธานสภานักเรียน">ประธานสภานักเรียน (หัวหน้าพรรค)</option>
-                <option value="รองประธานพรรค">รองประธานพรรค</option>
-                <option value="ฝ่ายวิชาการ (คนที่ 1)">ฝ่ายวิชาการ (คนที่ 1)</option>
-                <option value="ฝ่ายวิชาการ (คนที่ 2)">ฝ่ายวิชาการ (คนที่ 2)</option>
-                <option value="ฝ่ายสันทนาการ (คนที่ 1)">ฝ่ายสันทนาการ (คนที่ 1)</option>
-                <option value="ฝ่ายสันทนาการ (คนที่ 2)">ฝ่ายสันทนาการ (คนที่ 2)</option>
-                <option value="ฝ่ายทั่วไป">ฝ่ายทั่วไป</option>
-                <option value="ฝ่ายประชาสัมพันธ์ (คนที่ 1)">ฝ่ายประชาสัมพันธ์ (คนที่ 1)</option>
-                <option value="ฝ่ายประชาสัมพันธ์ (คนที่ 2)">ฝ่ายประชาสัมพันธ์ (คนที่ 2)</option>
-                <option value="เลขานุการ">เลขานุการ</option>
+                <option value="รองประธานสภานักเรียน">รองประธานสภานักเรียน</option>
+                <option value="กรรมการพรรค">กรรมการพรรค (ทั่วไป)</option>
+              </optgroup>
+              <optgroup label="กรรมการพรรค (ระบุฝ่าย)">
+                <option value="กรรมการพรรค (ฝ่ายวิชาการ คนที่ 1)">กรรมการพรรค (ฝ่ายวิชาการ คนที่ 1)</option>
+                <option value="กรรมการพรรค (ฝ่ายวิชาการ คนที่ 2)">กรรมการพรรค (ฝ่ายวิชาการ คนที่ 2)</option>
+                <option value="กรรมการพรรค (ฝ่ายสันทนาการ คนที่ 1)">กรรมการพรรค (ฝ่ายสันทนาการ คนที่ 1)</option>
+                <option value="กรรมการพรรค (ฝ่ายสันทนาการ คนที่ 2)">กรรมการพรรค (ฝ่ายสันทนาการ คนที่ 2)</option>
+                <option value="กรรมการพรรค (ฝ่ายทั่วไป)">กรรมการพรรค (ฝ่ายทั่วไป)</option>
+                <option value="กรรมการพรรค (ฝ่ายประชาสัมพันธ์ คนที่ 1)">กรรมการพรรค (ฝ่ายประชาสัมพันธ์ คนที่ 1)</option>
+                <option value="กรรมการพรรค (ฝ่ายประชาสัมพันธ์ คนที่ 2)">กรรมการพรรค (ฝ่ายประชาสัมพันธ์ คนที่ 2)</option>
+                <option value="กรรมการพรรค (เลขานุการ)">กรรมการพรรค (เลขานุการ)</option>
               </optgroup>
               <optgroup label="ประธานคณะสี">
                 <option value="ประธานคณะสี">ประธานคณะสี</option>
@@ -540,15 +543,15 @@
     let activeCouncilScope = 'party'; // 'party' (ทั้งพรรค 10 ตำแหน่ง + หน้า 2) | 'member' (รายบุคคล)
     const COUNCIL_ROLE_LABELS = {
       president: 'ประธานสภานักเรียน',
-      vice_president: 'รองประธานพรรค',
-      academic_1: 'ฝ่ายวิชาการ (คนที่ 1)',
-      academic_2: 'ฝ่ายวิชาการ (คนที่ 2)',
-      recreation_1: 'ฝ่ายสันทนาการ (คนที่ 1)',
-      recreation_2: 'ฝ่ายสันทนาการ (คนที่ 2)',
-      general: 'ฝ่ายทั่วไป',
-      pr_1: 'ฝ่ายประชาสัมพันธ์ (คนที่ 1)',
-      pr_2: 'ฝ่ายประชาสัมพันธ์ (คนที่ 2)',
-      secretary: 'เลขานุการ'
+      vice_president: 'รองประธานสภานักเรียน',
+      academic_1: 'กรรมการพรรค (ฝ่ายวิชาการ คนที่ 1)',
+      academic_2: 'กรรมการพรรค (ฝ่ายวิชาการ คนที่ 2)',
+      recreation_1: 'กรรมการพรรค (ฝ่ายสันทนาการ คนที่ 1)',
+      recreation_2: 'กรรมการพรรค (ฝ่ายสันทนาการ คนที่ 2)',
+      general: 'กรรมการพรรค (ฝ่ายทั่วไป)',
+      pr_1: 'กรรมการพรรค (ฝ่ายประชาสัมพันธ์ คนที่ 1)',
+      pr_2: 'กรรมการพรรค (ฝ่ายประชาสัมพันธ์ คนที่ 2)',
+      secretary: 'กรรมการพรรค (เลขานุการ)'
     };
 
     function getCouncilPositionList() {
