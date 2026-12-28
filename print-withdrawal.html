@@ -84,6 +84,9 @@
           title="บันทึกสถานะสละสิทธิ์ลงระบบ โดยคงหมายเลขผู้สมัครเดิมไว้และไม่เลื่อนเบอร์อื่น">
           <i class="fa-solid fa-user-slash mr-1.5"></i> บันทึกสถานะ "สละสิทธิ์" ลงระบบ
         </button>
+        <span id="individualSafeBadge" class="hidden px-3 py-2 rounded-lg bg-emerald-700 text-white font-bold inline-flex items-center text-[11px]">
+          <i class="fa-solid fa-shield-halved mr-1.5"></i> รายบุคคล: พรรคยังลงสมัครต่อ (เบอร์เดิม)
+        </span>
         <button type="button" onclick="window.print()"
           class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-extrabold transition inline-flex items-center cursor-pointer shadow-xs">
           <i class="fa-solid fa-print mr-1.5"></i> พิมพ์ A4 / บันทึก PDF
@@ -263,7 +266,11 @@
         </div>
 
         <!-- แถวที่ 5: รายชื่อผู้ลงนามรับทราบ -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div id="inpPartyLeaderWrap" class="hidden">
+            <label class="block font-bold text-slate-700 mb-1">ชื่อหัวหน้าพรรค (ผู้สมัครประธานฯ รับทราบ)</label>
+            <input type="text" id="inpPartyLeaderName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="ดึงอัตโนมัติ / เว้นว่างเขียนมือ">
+          </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">ชื่อครูที่ปรึกษาคณะสี / ครูที่ปรึกษาพรรค</label>
             <input type="text" id="inpAdvisorName" oninput="renderDocument()" class="gov-input w-full text-xs" placeholder="เว้นว่างได้เพื่อเขียนด้วยมือ">
@@ -338,8 +345,8 @@
 
       <!-- ข้อความยืนยันความสมัครใจและหลักการคงหมายเลขเดิม -->
       <div class="border border-slate-700 rounded p-3 bg-white space-y-1.5 text-[12.2px]">
-        <div class="font-extrabold text-slate-950">คำรับรองของผู้ขอสละสิทธิ์ และแนวปฏิบัติการจัดการหมายเลขผู้สมัคร (เพื่อความโปร่งใส):</div>
-        <ol class="list-decimal pl-5 space-y-1">
+        <div id="docDeclarationTitle" class="font-extrabold text-slate-950">คำรับรองของผู้ขอสละสิทธิ์ และแนวปฏิบัติการจัดการหมายเลขผู้สมัคร (เพื่อความโปร่งใส):</div>
+        <ol id="docDeclarationList" class="list-decimal pl-5 space-y-1">
           <li>
             ข้าพเจ้าขอรับรองว่าการขอสละสิทธิ์ในครั้งนี้เป็นการตัดสินใจด้วย<strong>ความสมัครใจของข้าพเจ้าเองอย่างแท้จริง</strong> มิได้ถูกบังคับ ข่มขู่ หรือกดดันจากบุคคลหรือกลุ่มบุคคลใด และยินยอมให้การสละสิทธิ์มีผลทันทีนับแต่วันที่คณะกรรมการฯ ได้รับหนังสือฉบับนี้
           </li>
@@ -355,6 +362,19 @@
       <p class="indent-10 pt-0.5">
         จึงเรียนมาเพื่อโปรดพิจารณาดำเนินการและประกาศแจ้งให้นักเรียนทราบโดยทั่วกันต่อไป
       </p>
+    </div>
+
+    <!-- ช่องหัวหน้าพรรครับทราบ (แสดงเฉพาะกรณีกรรมการในพรรคขอสละสิทธิ์รายบุคคล และพรรคยังลงสมัครต่อ) -->
+    <div id="sigPartyLeaderBox" class="hidden mt-3 border border-blue-800/60 rounded p-2.5 bg-blue-50/30 text-[12px] flex items-center justify-between gap-4">
+      <div class="text-left leading-snug">
+        <div class="font-extrabold text-slate-900">หัวหน้าพรรครับทราบ (ผู้สมัครประธานสภานักเรียน)</div>
+        <div class="text-[11px] text-slate-600">รับทราบการถอนตัวเฉพาะตำแหน่งของสมาชิก และยืนยันว่า<strong>พรรคยังคงลงสมัครรับเลือกตั้งต่อในหมายเลขเดิม</strong></div>
+      </div>
+      <div class="text-center shrink-0 min-w-[235px] space-y-1">
+        <div>ลงชื่อ...........................................................</div>
+        <div>(<span id="sigPartyLeaderOut" class="dotted-line min-w-[155px] text-center font-semibold"></span>)</div>
+        <div class="text-[10.5px] text-slate-600">หัวหน้าพรรค • วันที่ ......../................/........</div>
+      </div>
     </div>
 
     <!-- ส่วนลงนาม 4 ช่อง (2x2 Grid) -->
@@ -680,6 +700,8 @@
       document.getElementById('inpCandidateNo').value = it.candidateNumber || '';
       document.getElementById('inpPartyName').value = it.partyName || '';
       document.getElementById('inpAdvisorName').value = it.advisorName || '';
+      const leaderInp = document.getElementById('inpPartyLeaderName');
+      if (leaderInp) leaderInp.value = found.type === 'council' ? (it.members?.president?.fullname || '') : '';
       document.getElementById('selPositionType').value = found.type === 'color' ? 'ประธานคณะสี' : 'ประธานสภานักเรียน';
 
       const colorSel = document.getElementById('selColorHouse');
@@ -753,6 +775,48 @@
       document.getElementById('docDateOut').textContent = submitDate || '';
 
       const isCouncilPos = posType !== 'ประธานคณะสี';
+      const isIndividualMemberMode = isCouncilPos && activeCouncilScope === 'member';
+
+      const partyLeaderWrap = document.getElementById('inpPartyLeaderWrap');
+      const sigPartyLeaderBox = document.getElementById('sigPartyLeaderBox');
+      const saveBtn = document.getElementById('btnSaveWithdrawCloud');
+      const safeBadge = document.getElementById('individualSafeBadge');
+      if (partyLeaderWrap) partyLeaderWrap.classList.toggle('hidden', !isIndividualMemberMode);
+      if (sigPartyLeaderBox) sigPartyLeaderBox.classList.toggle('hidden', !isIndividualMemberMode);
+      if (safeBadge) safeBadge.classList.toggle('hidden', !isIndividualMemberMode);
+      if (saveBtn) {
+        if (isIndividualMemberMode || !selectedAppRecord) {
+          saveBtn.classList.add('hidden');
+          saveBtn.classList.remove('inline-flex');
+        } else {
+          saveBtn.classList.remove('hidden');
+          saveBtn.classList.add('inline-flex');
+        }
+      }
+      const partyLeaderName = (document.getElementById('inpPartyLeaderName')?.value || '').trim();
+      const sigLeaderOut = document.getElementById('sigPartyLeaderOut');
+      if (sigLeaderOut) sigLeaderOut.textContent = partyLeaderName;
+
+      const declTitle = document.getElementById('docDeclarationTitle');
+      const declList = document.getElementById('docDeclarationList');
+      if (declTitle && declList) {
+        if (isIndividualMemberMode) {
+          declTitle.textContent = 'คำรับรองของผู้ขอสละสิทธิ์เฉพาะตำแหน่ง (พรรคยังคงลงสมัครรับเลือกตั้งตามเดิม):';
+          declList.innerHTML = `
+            <li>ข้าพเจ้าขอรับรองว่าการขอสละสิทธิ์และถอนตัวเฉพาะตำแหน่งในพรรคครั้งนี้ เป็นการตัดสินใจด้วย<strong>ความสมัครใจของข้าพเจ้าเองอย่างแท้จริง</strong> มิได้ถูกบังคับ ข่มขู่ หรือกดดันจากบุคคลหรือกลุ่มบุคคลใด</li>
+            <li><strong>สิทธิ์ของพรรคและหมายเลขพรรคยังคงเดิม:</strong> การสละสิทธิ์ครั้งนี้มีผล<strong>เฉพาะตัวข้าพเจ้าเท่านั้น</strong> ไม่มีผลทำให้พรรคต้องยุบหรือสละสิทธิ์ทั้งพรรค และ<strong>หมายเลขประจำตัวพรรคยังคงเดิมทุกประการ</strong> (ช่องลงคะแนนของพรรคยังคงใช้งานได้ตามปกติ)</li>
+            <li><strong>การดำเนินการภายในพรรค:</strong> ข้าพเจ้ารับทราบว่าหัวหน้าพรรคและครูที่ปรึกษาพรรคจะดำเนินการยื่นคำร้องขอปรับเปลี่ยน/ทดแทนสมาชิก หรือคงตำแหน่งว่างไว้ตามหลักเกณฑ์ที่คณะกรรมการการจัดการเลือกตั้งกำหนดต่อไป</li>
+          `;
+        } else {
+          declTitle.textContent = 'คำรับรองของผู้ขอสละสิทธิ์ และแนวปฏิบัติการจัดการหมายเลขผู้สมัคร (เพื่อความโปร่งใส):';
+          declList.innerHTML = `
+            <li>ข้าพเจ้าขอรับรองว่าการขอสละสิทธิ์ในครั้งนี้เป็นการตัดสินใจด้วย<strong>ความสมัครใจของข้าพเจ้าเองอย่างแท้จริง</strong> มิได้ถูกบังคับ ข่มขู่ หรือกดดันจากบุคคลหรือกลุ่มบุคคลใด และยินยอมให้การสละสิทธิ์มีผลทันทีนับแต่วันที่คณะกรรมการฯ ได้รับหนังสือฉบับนี้</li>
+            <li><strong>การจัดการหมายเลขผู้สมัคร (ห้ามเลื่อนเบอร์):</strong> ข้าพเจ้ารับทราบว่าเมื่อมีการจับสลากกำหนดหมายเลขผู้สมัครแล้ว <strong>หมายเลขประจำตัวของผู้สมัครรายอื่นจะยังคงเดิมทั้งหมด ไม่มีการเลื่อนหมายเลข</strong> เพื่อป้องกันความสับสนของนักเรียนผู้มีสิทธิ์เลือกตั้งและสื่อหาเสียง</li>
+            <li><strong>การแสดงสถานะบนบัตร/ระบบลงคะแนน:</strong> คณะกรรมการการจัดการเลือกตั้งจะคงช่องหมายเลขประจำตัวผู้สมัครของข้าพเจ้าไว้ และระบุข้อความ <strong>"สละสิทธิ์"</strong> (หรือปิดปุ่มเลือกในระบบออนไลน์ / พิมพ์ทับหรือขีดฆ่าบนบัตรกระดาษและป้ายประกาศหน้าคูหาเลือกตั้ง) ให้ชัดเจน</li>
+          `;
+        }
+      }
+
       document.getElementById('docElectionSubtitle').textContent = isCouncilPos
         ? 'การเลือกตั้งประธานสภานักเรียนและคณะกรรมการสภานักเรียน'
         : 'การเลือกตั้งประธานคณะสี';
